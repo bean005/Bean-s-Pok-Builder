@@ -8362,6 +8362,7 @@ function rgOpen() {
         const nb = ov.querySelector('.rg-body'); if (nb) nb.scrollTop = keepY;
     };
     ov.addEventListener('click', e => {
+        if (e.target === ov) return close();   // tap/click on the dark area outside the box closes it
         const t = e.target.closest('[data-t],[data-i],[data-f],[data-g],.rg-x,#rgUse,#rgClrMiss'); if (!t) return;
         if (t.classList.contains('rg-x')) return close();
         if (t.id === 'rgClrMiss') { if (confirm('Clear your whole missed list?')) { try { localStorage.removeItem('beanRangerMissed'); } catch (er) {} draw(); } return; }
