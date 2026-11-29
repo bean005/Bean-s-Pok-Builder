@@ -3213,9 +3213,16 @@ function deathBoxToggle() {
 }
 function faintToggle(key) {
     const p = find(key); if (!p) return;
-    p.fainted = !p.fainted;
-    if (p.fainted) p.active = false;   // a fainted Pokémon leaves the team
-    render(); showToast(p.fainted ? `${p.name} fainted — moved to the bottom of the pool.` : `${p.name} revived!`);
+    if (!p.fainted) {
+        showConfirm('Send to the Faint Box?', `Send <b>${calcEsc(p.name)}</b> to the Faint Box? It will move to the bottom of the pool${p.active ? ' and come off your team' : ''}. You can revive it any time.`, () => {
+            const q = find(key); if (!q) return;
+            q.fainted = true; q.active = false;   // a fainted Pokémon leaves the team
+            render(); showToast(`${q.name} fainted — moved to the bottom of the pool.`);
+        }, 'Send to Faint Box');
+        return;
+    }
+    p.fainted = false;
+    render(); showToast(`${p.name} revived!`);
 }
 
 function makePokemon(name, data) {
@@ -4408,8 +4415,8 @@ function buildCard(p) {
     <div class="summary-moves">${p.moves.map(m=>`<div>${m||'—'}</div>`).join('')}</div>
     <div class="action-buttons">
         <button class="${p.active?'rem-btn':'add-btn'}" onclick="handleToggleTeam('${p.uid}')" title="${p.active?'Remove from team':'Add to team'}">${p.active?'−':'+'}</button>
-        ${deathBoxOn()?`<button class="faint-btn${isFainted(p)?' on':''}" onclick="faintToggle('${p.uid}')" title="${isFainted(p)?'Revive':'Mark as fainted'}">${isFainted(p)?'↺':'☠'}</button>`:''}
         <button onclick="toggleExpand('${p.uid}')" title="${p.expanded?'Collapse':'Expand'}">${p.expanded?'▲':'▼'}</button>
+        ${deathBoxOn()?`<button class="faint-btn${isFainted(p)?' on':''}" onclick="faintToggle('${p.uid}')" title="${isFainted(p)?'Revive':'Mark as fainted'}">${isFainted(p)?'↺':'☠'}</button>`:''}
         <button class="del-btn" onclick="confirmRemovePokemon('${p.uid}')" title="Remove">✕</button>
     </div>
 </div>`;
