@@ -6279,6 +6279,11 @@ async function calcLoadGame(gid, ti) {
 
 /* ===== Mega evolve / devolve, Devolve button, Z-A mega sprite fallbacks ===== */
 const MEGA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.2 7.2c6.5 2.2 1.8 7.4 7.6 9.6M15.8 7.2c-6.5 2.2-1.8 7.4-7.6 9.6"/></svg>';
+let _megaT = 0;
+function megaRefresh() {   // several Pokémon finishing their Mega lookup at once (a trainer's whole team) = one redraw instead of one each
+    clearTimeout(_megaT);
+    _megaT = setTimeout(() => { try { render(); } catch (e) {} try { renderCalc(); } catch (e) {} }, 250);
+}
 const megaCache = {}, megaPending = {};
 const isMegaName = n => /-Mega(-[XYZ]|-Curly|-Droopy|-Stretchy)?$/i.test(n || '');
 const megaBase = n => String(n).replace(/-Mega-(Curly|Droopy|Stretchy)$/i, '-$1').replace(/-Mega(-[XYZ])?$/i, '');
@@ -6295,7 +6300,7 @@ function megaKick(name) {
             });
         } catch (e) {}
         megaCache[name] = forms;
-        if (forms.length) { try { render(); } catch (e) {} try { renderCalc(); } catch (e) {} }
+        if (forms.length) megaRefresh();
     })();
     return megaPending[name];
 }
@@ -8002,6 +8007,8 @@ const RG_SIG = {
     888: ['Behemoth Blade', 'dash', '#93c5fd'], 889: ['Behemoth Bash', 'ring', '#f87171'], 890: ['Eternabeam', 'beam', '#c084fc', 'x'], 1007: ['Collision Course', 'dash', '#fb923c'], 1008: ['Electro Drift', 'beam', '#22d3ee', 'v'],
     289: ['Giga Impact', 'ring', '#f59e0b'], 486: ['Crush Grip', 'ring', '#fbbf24'], 386: ['Psycho Boost', 'dash', '#f87171'], 718: ['Core Enforcer', 'beam', '#86efac', 'v'], 800: ['Photon Geyser', 'beam', '#fde68a', 'x']
 };
+/* remakes use their own region's Pokémon instead of their generation number */
+const RG_REGION = { hgss: [152, 251], frlg: [1, 151], oras: [252, 386], bdsp: [387, 493], cb_kanto: [1, 151], cb_johto: [152, 251], cb_hoenn: [252, 386], cb_sinnoh: [387, 493] };
 const rgTier = id => RG_LEGS.has(id) ? 2 : RG_PSEUDO.has(id) ? 1 : 0;   // 2 = legendary/mythical boss, 1 = mini-boss
 const rgIsBoss = id => rgTier(id) > 0;
 const RG_ENV = { normal:['','Open field','#a8a77a'], fire:['','Volcano','#ee8130'], water:['','Shoreline','#6390f0'], electric:['','Power plant','#f7d02c'], grass:['','Tall grass','#7ac74c'], ice:['','Snowfield','#96d9d6'], fighting:['','Dojo','#c22e28'], poison:['','Swamp','#a33ea1'], ground:['','Canyon','#e2bf65'], flying:['','Sky','#a98ff3'], psychic:['','Mystic ruins','#f95587'], bug:['','Forest','#a6b91a'], rock:['','Cave','#b6a136'], ghost:['','Haunted tower','#735797'], dragon:['','Dragon’s den','#6f35fc'], dark:['','Night alley','#705746'], steel:['','Iron works','#b7b7ce'], fairy:['','Flower meadow','#d685ad'] };
@@ -8052,8 +8059,13 @@ function rgPick() {
     if (n >= 25 && Math.random() < 0.07) { const b = Array.from(RG_LEGS); return b[(Math.random() * b.length) | 0]; }
     if (n >= 12 && Math.random() < 0.08) { const b = Array.from(RG_PSEUDO); return b[(Math.random() * b.length) | 0]; }
     for (let t = 0; t < 4; t++) {
-        let lo = 1, hi = 1025; const gm = guideState.view === 'guide' && GAME_TEAMS[guideState.game];
-        if (gm && DEX_GENS[gm.gen] && Math.random() < 0.7) { lo = DEX_GENS[gm.gen][0]; hi = DEX_GENS[gm.gen][1]; }
+        let lo = 1, hi = 1025; const gm = guideState.view === 'guide' && (typeof currentSection === 'undefined' || currentSection === 'guide') && GAME_TEAMS[guideState.game];
+        const rr = gm && (RG_REGION[guideState.game] || (DEX_GENS[gm.gen] && DEX_GENS[gm.gen]));
+        if (rr && Math.random() < 0.7) { lo = rr[0]; hi = rr[1]; }
+        else if (!rr && typeof currentSection !== 'undefined' && currentSection === 'dex' && dexState.sel != null && Math.random() < 0.5) {   // viewing a Pokémon in the Dex: 50% chance of its home region
+            const sid = Number(dexState.sel), dg = Object.values(DEX_GENS).find(g => sid >= g[0] && sid <= g[1]);
+            if (dg) { lo = dg[0]; hi = dg[1]; }
+        }
         const id = lo + ((Math.random() * (hi - lo + 1)) | 0); if (!rgIsBoss(id) && (!c[id] || t === 3 || Math.random() < 0.3)) return id;
     }
     return 25;
