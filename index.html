@@ -40,8 +40,7 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
 .home-subtitle { font-size:.95rem; color:var(--muted2); margin-bottom:48px; text-align:center; }
 .mode-cards { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; margin-bottom:48px; }
 .mode-card { background:var(--bg2); border:2px solid var(--border2); border-radius:16px; padding:32px 28px; width:240px; text-align:center; cursor:pointer; transition:border-color .2s,transform .15s,box-shadow .2s; position:relative; overflow:hidden; }
-.mode-card:hover { border-color:var(--accent); box-shadow:0 12px 40px rgba(0,0,0,.5); }
-@media (hover:hover){ .mode-card:hover { transform:translateY(-4px); } }
+.mode-card:hover { border-color:var(--accent); transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,.5); }
 .mode-card .mode-icon { margin-bottom:14px; display:block; color:var(--text,#e8ecf4); }
 .mode-svg { width:64px; height:64px; display:block; margin:0 auto; }
 .mode-img { display:block; margin:0 auto; width:auto; height:auto; max-width:88px; max-height:64px; }
@@ -562,11 +561,8 @@ body { overflow-x:hidden; }
 .cx-pick { position:relative; }
 .cx-pickbox { display:flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:0 6px; min-height:34px; }
 .cx-pickbox input[type="text"], .cx-move .cx-pickbox input[type="text"] { flex:1; min-width:0; background:transparent; border:none; padding:7px 2px; color:var(--text); font-size:.82rem; outline:none; }
-.cx-cat { height:16px; width:16px; object-fit:contain; flex-shrink:0; }
-.cx-cat-sym { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; line-height:1; font-size:.85rem; flex-shrink:0; }
-/* match Special / Status to the Physical icon's size (tweak these two numbers if needed) */
-.cx-sym-special { font-size:1.2rem; }
-.cx-sym-status { font-size:.78rem; }
+.cx-cat { height:16px; width:auto; flex-shrink:0; }
+.cx-cat-sym { font-size:.85rem; flex-shrink:0; }
 .cx-pick-bp { font-size:.66rem; color:var(--muted); white-space:nowrap; }
 .cx-pick-x { background:none; border:none; color:var(--muted); cursor:pointer; font-size:.7rem; padding:2px 4px; }
 .cx-pick-x:hover { color:var(--red); }
@@ -763,6 +759,7 @@ body { overflow-x:hidden; }
 .guide-tile{flex:1 1 240px;text-align:left;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px;color:var(--text);cursor:pointer}
 .guide-tile:hover:not(.off){border-color:var(--accent);background:#1a4a7a}
 .guide-tile.off{opacity:.5;cursor:default;border-style:dashed}
+.rg-btn#homeSyncBtn{min-width:88px;justify-content:center;text-align:center}
 .home-qrow{position:absolute;top:62px;right:14px;z-index:5;display:flex;align-items:center;gap:6px}
 .rg-btn{position:static;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--muted2);font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit}
 .rg-btn:hover{border-color:var(--accent);color:var(--text)}
@@ -772,8 +769,6 @@ body { overflow-x:hidden; }
 .rg-x{width:44px;height:44px}.rg-roam{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rg-hint{margin-top:8px;text-align:center;font-size:.74rem;font-weight:700;color:#ffe9a8;background:rgba(0,0,0,.32);border-radius:10px;padding:7px 9px;line-height:1.35}.rg-hint small{font-weight:600;color:#cfe0ff;font-size:.66rem}
 .rg-btn{display:inline-flex;align-items:center;gap:5px}.rg-ico{width:18px;height:18px;flex:none}
-button,.rg-cell,.dx-mv,.mode-card,.mini-tile,.pill-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.rg-cell img,.rz-row img,.tk-cell img{-webkit-user-drag:none;user-select:none;backface-visibility:hidden}
 body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow-y:scroll}
 .rg-ov{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,10,25,.86);overscroll-behavior:contain;touch-action:none}
 .rg-box{position:relative;width:min(380px,100%);max-height:100%;overflow:auto;box-sizing:border-box;border-radius:16px;border:2px solid var(--border2);padding:12px;color:#fff;background:linear-gradient(160deg,var(--rg1,#16264a),var(--rg2,#0b1530));touch-action:none}
@@ -960,7 +955,7 @@ body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow
 .dx-chip{display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:3px 10px 3px 6px;min-height:48px}
 .dx-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.dx-tx .t{max-width:100%}
 .dx-sub{display:block;font-size:.66rem;font-weight:700;color:var(--accent);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
-.dx-chip .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dx-chip img{width:44px;height:44px;object-fit:contain;flex-shrink:0;image-rendering:auto}
+.dx-chip .t{overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.15;max-height:3.5em}.dx-chip .t small{display:block;margin:0 0 1px;font-size:.66rem}.dx-chip img{width:44px;height:44px;object-fit:contain;flex-shrink:0;image-rendering:auto}
 .dx-h{align-items:flex-start}.dx-h>img{width:120px;height:120px;object-fit:contain;flex-shrink:0}
 .dx-info{flex:1;min-width:0}.dx-row{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.82rem;align-items:center}
 .dx-row>span{color:var(--muted)}.dx-row b{font-weight:600}.dx-row small{color:var(--muted)}.dx-formtag{font-size:.7rem;font-weight:800;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
@@ -990,8 +985,7 @@ body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow
 .dx-radar{flex:1 1 260px}.dx-tiles{flex:1 1 220px}
 .dx-abnote{padding:2px 8px;border-radius:12px;font-size:.66rem;font-weight:700;border:1px dashed var(--accent);color:var(--accent);background:rgba(160,196,255,.06)}
 .dx-tc{margin:4px 0 8px}.dx-tcab{margin:6px 0;font-size:.8rem}.dx-tcab small{color:var(--muted)}.dx-tcab .indiv-chips{margin-top:4px}
-@media (max-width:480px){.dx-ca small{display:none}}
-@media (max-width:760px){.dx-mv{display:flex;flex-wrap:wrap;gap:6px 6px}.dx-mv .dx-n,.dx-mv .dx-ca,.dx-mv .dx-ty{flex:none;white-space:nowrap}.dx-mv .dx-n{min-width:24px}.dx-mn{flex:1 1 70px}.dx-mvh{display:none}.dx-ef{flex-basis:100%;white-space:normal}.dx-i{display:none}.dx-pills{min-width:0}.dx-mn{flex:1}.dx-h>img{width:92px;height:92px}.dx-row{grid-template-columns:82px 1fr}}
+@media (max-width:760px){.dx-mv{display:flex;flex-wrap:wrap;gap:6px 10px}.dx-mvh{display:none}.dx-ef{flex-basis:100%;white-space:normal}.dx-i{display:none}.dx-pills{min-width:0}.dx-mn{flex:1}.dx-h>img{width:92px;height:92px}.dx-row{grid-template-columns:82px 1fr}}
 
 
 .dx-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.dx-nav .sp{flex:1}
@@ -1035,8 +1029,6 @@ img.dx-link:hover{filter:brightness(1.18) drop-shadow(0 0 4px color-mix(in srgb,
 .pill-btn:hover{background:var(--bg3);border-color:var(--accent);color:var(--text)}
 .pill-btn.danger:hover{border-color:var(--red);color:#fff}
 .home-tools{display:flex;justify-content:center;margin:10px 0 0}
-.home-tools .pill-btn{height:34px;padding:0 15px 0 9px}
-.pill-ico{width:24px;height:24px;image-rendering:pixelated;flex:none;display:block}
 .bk-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .bk-row[hidden]{display:none}
 .bk-h{font-size:.74rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 0}
@@ -1118,8 +1110,7 @@ html{scrollbar-gutter:stable}
 .ab-dex:hover{background:var(--accent);border-color:var(--accent);color:var(--bg4)}
 
 .all-level{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px;font-size:.78rem;color:var(--muted2)}
-.all-level input,.all-level select{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-size:.82rem;font-family:inherit;height:auto;min-height:36px;line-height:1.5;box-sizing:border-box}   /* was a fixed 30px, which clipped letters like the y in Everyone */
-.all-level select{appearance:none;-webkit-appearance:none;cursor:pointer;padding:6px 30px 6px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px}
+.all-level input,.all-level select{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-size:.82rem;font-family:inherit;height:30px;box-sizing:border-box}
 .all-level input{width:78px}
 .all-level input:focus,.all-level select:focus{outline:none;border-color:var(--accent)}
 .confirm-yes.ok{background:#1a3a5e;color:#7ec8e3}
@@ -1136,8 +1127,7 @@ html{scrollbar-gutter:stable}
 
 /* V2.52 additions */
 .mode-card.dex-card{border-color:#3a5a8e}.mode-card.dex-card:hover{border-color:#60a5fa;box-shadow:0 12px 40px rgba(96,165,250,.15)}.mode-card.dex-card .mode-badge{background:#60a5fa}
-.home-tools{gap:8px;flex-wrap:nowrap}
-@media (max-width:560px){.home-tools{gap:5px}.home-tools .pill-btn{height:32px;padding:0 9px 0 5px;gap:4px;font-size:.68rem}.pill-ico{width:20px;height:20px}}
+.home-tools{gap:8px;flex-wrap:wrap}
 .cx-hpf{grid-column:span 2}
 .cx-hprow{display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
 .cx-hprow input{width:100%;min-width:0;text-align:center}
@@ -1250,6 +1240,20 @@ details.prof-sec[open]{padding-bottom:10px}
 .home-bar .rg-btn{padding:0 9px;white-space:nowrap}
 .home-bar .prof-btn{height:40px;max-width:150px}
 }
+/* Rangers: boss and mini-boss effects */
+@keyframes rgIntro{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}16%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
+.rg-intro{position:absolute;left:0;right:0;top:40%;z-index:9;padding:10px 0;text-align:center;font-weight:900;letter-spacing:.2em;font-size:1.25rem;text-transform:uppercase;color:#fff;pointer-events:none;animation:rgIntro 1.9s ease both;background:linear-gradient(90deg,transparent,rgba(220,38,38,.88) 18%,rgba(220,38,38,.88) 82%,transparent);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.rg-intro.mini{background:linear-gradient(90deg,transparent,rgba(234,88,12,.88) 18%,rgba(234,88,12,.88) 82%,transparent)}
+.rg-intro.sig{--sc:#fff;top:15%;padding:6px 0;font-size:.95rem;letter-spacing:.12em;animation-duration:1.5s;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sc) 65%,#111) 18%,color-mix(in srgb,var(--sc) 65%,#111) 82%,transparent)}
+.rg-intro.rage{background:linear-gradient(90deg,transparent,rgba(127,29,29,.92) 18%,rgba(127,29,29,.92) 82%,transparent);animation-duration:1.5s}
+@keyframes rgGlow2{0%,100%{box-shadow:0 0 0 1px rgba(248,113,113,.45),0 0 14px rgba(248,113,113,.2)}50%{box-shadow:0 0 0 1px rgba(248,113,113,.9),0 0 26px rgba(248,113,113,.5)}}
+@keyframes rgGlow1{0%,100%{box-shadow:0 0 0 1px rgba(251,146,60,.4),0 0 12px rgba(251,146,60,.18)}50%{box-shadow:0 0 0 1px rgba(251,146,60,.85),0 0 22px rgba(251,146,60,.42)}}
+.rg-box.rg-t2{animation:rgGlow2 2.2s ease-in-out infinite}.rg-box.rg-t1{animation:rgGlow1 2.6s ease-in-out infinite}
+@keyframes rgShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+canvas.rg-shake{animation:rgShake .32s linear}
+@keyframes rgConf{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(330px) rotate(540deg);opacity:0}}
+.rg-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8}.rg-conf i{position:absolute;top:0;width:7px;height:11px;border-radius:2px;animation:rgConf 2.2s ease-in both}
+@media (prefers-reduced-motion:reduce){.rg-box.rg-t1,.rg-box.rg-t2{animation:none}canvas.rg-shake{animation:none}}
 @media (max-width:768px){#homeScreen{padding-top:128px}.prof-nm{max-width:80px}}
 
 /* scenes redrawn: forest, swamp, cliffs, desert, sky (layered, original artwork) */
@@ -1352,8 +1356,7 @@ details.prof-sec[open]{padding-bottom:10px}
 .gv-bd img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;filter:grayscale(1) brightness(.3);opacity:.75;transition:filter .2s,opacity .2s}
 .gv-bd.on{border:2px solid transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 24%,var(--bg2)),color-mix(in srgb,var(--g2) 24%,var(--bg2))) padding-box,linear-gradient(135deg,var(--g1),var(--g2)) border-box;box-shadow:-3px 0 10px color-mix(in srgb,var(--g1) 50%,transparent),3px 0 10px color-mix(in srgb,var(--g2) 50%,transparent)}.gv-bd.on:hover{border-color:transparent}
 .gv-bd.on img{filter:none;opacity:1}
-.gv-bd:hover{border-color:var(--accent)}
-@media (hover:hover){ .gv-bd:hover{transform:translateY(-2px)} }
+.gv-bd:hover{transform:translateY(-2px);border-color:var(--accent)}
 .gv-bn{font-size:.78rem;font-weight:800;color:var(--muted)}.gv-bd.on .gv-bn{color:var(--text)}
 .gv-bc{font-size:.72rem;font-weight:800;color:var(--muted2);margin-left:auto}
 /* tiles + route */
@@ -1425,8 +1428,6 @@ details.prof-sec[open]{padding-bottom:10px}
 .tk-tabs{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
 .tk-tab{height:28px;padding:0 13px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;color:var(--muted2);font-size:.76rem;font-weight:600;font-family:inherit;cursor:pointer}
 .tk-tab.on{border-color:var(--accent);color:var(--text);background:var(--bg3)}
-.tk-box select{appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer;background-color:var(--bg3);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px;padding-right:30px;text-overflow:ellipsis}
-.tk-box select:hover,.tk-box select:focus{outline:none;border-color:var(--accent)}
 .tk-in{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:6px 8px;font-size:.8rem;font-family:inherit;min-width:0;box-sizing:border-box}
 .tk-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
 .tk-form .wide{grid-column:1/-1}
@@ -1448,10 +1449,6 @@ details.prof-sec[open]{padding-bottom:10px}
 .tk-cell{aspect-ratio:1;padding:0;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;cursor:pointer;touch-action:manipulation}
 .tk-cell img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:grayscale(1) brightness(.55);opacity:.55;display:block}
 .tk-cell.on img{filter:none;opacity:1}.tk-cell.on{border-color:#fbbf24}.tk-cell.on.liv{border-color:#4ade80}
-/* randomizer: options left, results right on desktop so 6+ Pokémon show without scrolling */
-.rz-cols{display:block}
-@media (min-width:900px){.tk-box:has(.rz-cols){width:960px;max-width:96vw}.rz-cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}.rz-right{max-height:calc(88vh - 130px);min-height:380px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}}
-@media (max-width:899px){.rz-row{padding:3px 0;gap:6px}.rz-row img{width:44px;height:44px}}
 .rz-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
 .rz-opts label,.rz-opts2 label{font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .rz-opts2{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
@@ -1606,7 +1603,7 @@ details.prof-sec[open]{padding-bottom:10px}
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="thOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/prism-scale.png" alt="" onerror="this.remove()">Theme</button><button type="button" class="pill-btn" onclick="bkOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/pokemon-box-link.png" alt="" onerror="this.remove()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/vs-seeker.png" alt="" onerror="this.remove()">Showdown</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -2509,7 +2506,7 @@ let calcItemTok = 0;
 
 function calcCatIcon(cat) {
     if (!cat || !CALC_CAT_IMG[cat]) return '';
-    return `<img class="cx-cat" src="${CALC_CAT_IMG[cat]}" alt="${CALC_CAT_SYM[cat]}" title="${cat}" onerror="this.outerHTML='<span class=&quot;cx-cat-sym cx-sym-${cat.toLowerCase()}&quot; style=&quot;color:${CALC_CAT_COL[cat]}&quot;>${CALC_CAT_SYM[cat]}</span>'">`;
+    return `<img class="cx-cat" src="${CALC_CAT_IMG[cat]}" alt="${CALC_CAT_SYM[cat]}" title="${cat}" onerror="this.outerHTML='<span class=&quot;cx-cat-sym&quot; style=&quot;color:${CALC_CAT_COL[cat]}&quot;>${CALC_CAT_SYM[cat]}</span>'">`;
 }
 function calcMoveIndex() {
     if (calcMoveIdx && calcMoveIdx.gen === calcState.gen) return calcMoveIdx.list;
@@ -5968,7 +5965,8 @@ function profileRender() {
     if (!syncWanted()) { el._sig = ''; el.innerHTML = '<button type="button" class="prof-btn prof-in" onclick="syncOpen()">Sign in</button>'; return; }
     const p = profileGet(), dot = { syncing: 'sy', idle: 'ok', paused: 'pa', error: 'er' }[sync.status] || 'ok';
     const chipHtml = `<button type="button" class="prof-btn" onclick="profileOpen()" title="Your profile and sync"><span class="prof-ava ${p.bd === 'w' ? 'wh' : 'bk'}"><img class="zk-${profileAv(p).k}" onload="profileFit(this)" src="${profileAv(p).src}" alt="" onerror="this.onerror=null;this.className='zk-b';this.src='${PROFILE_BALL}'"></span><span class="prof-nm"><span class="prof-wel">Welcome, </span>${calcEsc(p.name || 'Trainer')}</span><i class="prof-dot ${dot}"></i></button>`;
-    if (el._sig !== chipHtml) { el._sig = chipHtml; el.innerHTML = chipHtml; }
+    const base = chipHtml.replace(/<i class="prof-dot [a-z]+"><\/i>/, '<i class="prof-dot"></i>');   // only the status dot changes while syncing, so don't rebuild the avatar (that made it jitter)
+    if (el._sig !== base) { el._sig = base; el.innerHTML = chipHtml; } else { const d = el.querySelector('.prof-dot'); if (d) d.className = 'prof-dot ' + dot; }
 }
 function profileOpen() {
     const st = profileGet();
@@ -5981,7 +5979,7 @@ function profileOpen() {
         <div id="profGrid"></div>
         <div class="prof-find"><input id="profFind" class="ab-modal-input" list="profList" placeholder="Search any Pokémon…" autocomplete="off"><label class="prof-shiny"><input type="checkbox" id="profShiny"> Shiny</label></div>
         <datalist id="profList"></datalist></details>
-        <details class="prof-sec"><summary>Favorites</summary>
+        <details class="prof-sec"><summary><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/heart-scale.png" alt="" onerror="this.remove()">Favorites</summary>
         <div class="bk-h">Favorite Pokémon</div>
         <div class="prof-find"><input id="profFav" class="ab-modal-input" list="profList" placeholder="Search a Pokémon…" autocomplete="off"><button type="button" class="pill-btn prof-clr" id="profFavX" title="Clear">✕</button></div>
         <div class="bk-h">Favorite region</div>
@@ -7016,7 +7014,7 @@ function dexAbilSug(v) {
 }
 function dexHold(body) { const h = body.offsetHeight; if (h) body.style.minHeight = h + 'px'; }   // keep the page from shrinking (and snapping to the top) while a view loads
 function dexPlace(body, y) {
-    if (dexState.arrive && y == null) { dexState.arrive = false; window.scrollTo(0, Math.max(0, body.getBoundingClientRect().top + window.scrollY - 12)); return; }   // keep the reader where they were; only pull the page up if the new view starts above the screen
+    if (dexState.arrive && y == null) { dexState.arrive = false; window.scrollTo(0, Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70)); return; }   // keep the reader where they were; only pull the page up if the new view starts above the screen
     if (y != null) { window.scrollTo(0, y); return; }
     const t = Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70);
     if (window.scrollY > t) window.scrollTo(0, t);
@@ -7032,7 +7030,7 @@ function dexPickMove(m) {
     dexUpdate();
 }
 function dexClearMove() { dexState.move = null; dexState.from = null; const inp = document.getElementById('dxM'); if (inp) inp.value = ''; dexUpdate(); }
-function dexOpen(id) { dexState.y = window.scrollY; dexState.sel = id; dexState.form = null; dexState.arrive = true; setTimeout(() => { dexState.arrive = false; }, 5000); dexUpdate(); }   // arrive: scroll down to the Pokémon instead of leaving you above it
+function dexOpen(id) { dexState.y = window.scrollY; dexState.sel = id; dexState.form = null; dexUpdate(); }
 function dexNav(id, form) { dexState.sel = id; dexState.form = form || null; dexUpdate(); }
 function dexBack() { dexState.sel = null; dexState.ret = null; const y = dexState.y || 0; window.scrollTo(0, y); Promise.resolve(dexUpdate()).then(() => window.scrollTo(0, y)); }
 function dexBackToMon() { dexState.abil = null; { const ia = document.getElementById('dxA'); if (ia) ia.value = ''; } const y = dexState.pickY || 0; dexState.sel = dexState.from; dexState.form = dexState.fromForm; Promise.resolve(dexUpdate()).then(() => window.scrollTo(0, y)); }
@@ -7353,7 +7351,7 @@ async function dexDetail(body) {
     const abilTxt = abil.map(a => a.is_hidden ? `${calcEsc(dexName(a.ability.name))} <small>(hidden ability)</small>` : `${norm.length > 1 ? (norm.indexOf(a) + 1) + '. ' : ''}${calcEsc(dexName(a.ability.name))}`).join('<br>');
     const oa = d.sprites.other && d.sprites.other['official-artwork'], art = (dexState.shiny ? ((oa && oa.front_shiny) || d.sprites.front_shiny) : '') || (oa && oa.front_default) || d.sprites.front_default || '';
     const prev = dexCache.species.find(p => p.id === id - 1), next = dexCache.species.find(p => p.id === id + 1);
-    const nav = `<div class="dx-nav">${dexState.ret ? `<button onclick="dexReturn()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexState.ret.lab || DEX_RET_LABEL[dexState.ret.sec] || 'app')}</span></button>` : ''}${dexState.move ? `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexName(dexState.move))}</span></button>` : `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>List</span></button>`}<span class="sp"></span>${prev ? `<button onclick="dexNav(${prev.id})"><span class="pb-ico">‹</span><span>#${dexPad(prev.id)} ${calcEsc(dexName(prev.n))}</span></button>` : ''}${next ? `<button onclick="dexNav(${next.id})"><span>#${dexPad(next.id)} ${calcEsc(dexName(next.n))}</span><span class="pb-ico">›</span></button>` : ''}</div>`;
+    const nav = `<div class="dx-nav">${dexState.ret ? `<button onclick="dexReturn()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexState.ret.lab || DEX_RET_LABEL[dexState.ret.sec] || 'app')}</span></button>` : ''}${dexState.move ? `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexName(dexState.move))}</span></button>` : `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>List</span></button>`}<span class="sp"></span>${prev ? `<button onclick="dexNav(${prev.id})"><span class="pb-ico">‹</span><span>#${dexPad(prev.id)} ${calcEsc(dexName(prev.n))}</span></button>` : ''}${next ? `<button onclick="dexNav(${next.id})">#${dexPad(next.id)} ${calcEsc(dexName(next.n))}<span class="pb-ico">›</span></button>` : ''}</div>`;
     const formRow = forms.length > 1 ? `<div class="dx-forms"><span class="dx-note">Forms</span>${forms.map(f => `<button class="dx-form${f.name === d.name ? ' on' : ''}${f.kind === 'x' ? ' mega' : ''}" onclick="dexState.form='${f.name}';dexUpdate()">${calcEsc(f.label)}</button>`).join('')}</div>` : '';
     // ---- learnset (selected game)
     const vgs = DEX_VG.filter(v => mvSrc.moves.some(mm => mm.version_group_details.some(x => x.version_group.name === v)));
@@ -7569,7 +7567,6 @@ const tkSpName = id => { const p = (dexCache.species || []).find(x => x.id === i
 const RZ = { mode: 'both', n: 6, gens: [1, 2, 3, 4, 5, 6, 7, 8, 9], type: '', bmax: '', bmin: '', legs: false, abil: 'own', hid: true, rows: [], abRows: [], busy: false };
 function rzOpen() {
     const ui = tkOverlay(`<h3><img class="tk-h-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="" onerror="this.remove()">Randomizer</h3><p>Roll random Pokémon, Pokémon with abilities, or just a list of abilities. Each slot can be re-rolled on its own, and 🔒 keeps one.</p>
-<div class="rz-cols"><div class="rz-left">
         <div class="rz-top"><label>Randomize<select class="tk-in" id="rzMode"><option value="mon" ${RZ.mode === 'mon' ? 'selected' : ''}>Pokémon</option><option value="both" ${RZ.mode === 'both' ? 'selected' : ''}>Pokémon + abilities</option><option value="abil" ${RZ.mode === 'abil' ? 'selected' : ''}>Abilities</option></select></label><label>How many<input class="tk-in" type="number" id="rzN" min="1" max="30" value="${RZ.n}"></label></div>
         <div id="rzFilters">
             <div class="rz-opts" style="grid-template-columns:repeat(3,1fr)">
@@ -7586,11 +7583,10 @@ function rzOpen() {
             <label class="ck"><input type="checkbox" id="rzHid" ${RZ.hid ? 'checked' : ''}> Allow hidden abilities</label>
         </div>
         <div class="bk-row"><button type="button" class="pill-btn" id="rzRollBtn" data-a="roll">Roll Pokémon</button><button type="button" class="pill-btn" id="rzAbRoll" data-a="rollabs" hidden>Roll abilities</button><button type="button" class="pill-btn" id="rzAbBtn" data-a="rollab">Re-roll all abilities</button></div>
-        </div><div class="rz-right">
         <div id="rzList"></div>
         <div class="bk-row" id="rzAct" hidden><button type="button" class="pill-btn" id="rzPoolBtn" data-a="pick">Add to a draft</button><button type="button" class="pill-btn" id="rzNewBtn" data-a="newdraft">🆕 New draft</button><button type="button" class="pill-btn" data-a="copy">⧉ Copy list</button></div>
         <div id="rzPick" hidden></div>
-        <div class="bk-msg" id="rzMsg" role="status"></div></div></div>`);
+        <div class="bk-msg" id="rzMsg" role="status"></div>`);
     const $ = id => ui.box.querySelector('#' + id), say = (t, c) => { const m = $('rzMsg'); if (m) { m.textContent = t; m.className = 'bk-msg ' + (c || ''); } };
     const read = () => {
         RZ.n = Math.max(1, Math.min(30, parseInt($('rzN').value, 10) || 6)); RZ.type = $('rzT').value;
@@ -7643,7 +7639,6 @@ function rzOpen() {
             else if (a === 'm') { const r = await rzTake(await rzPool(), new Set(RZ.rows.map(x => x.id)), 1); if (r) { await rzAbil(r); RZ.rows[i] = r; } else warn = 'Nothing else fits those filters.'; }
             else if (a === 'a') await rzAbil(RZ.rows[i]);
             draw(); say(warn, warn ? 'bad' : '');
-            if ((a === 'roll' || a === 'rollabs') && window.matchMedia('(max-width:899px)').matches) { const bar = (a === 'roll' ? $('rzRollBtn') : $('rzAbRoll')); if (bar && bar.parentElement) bar.parentElement.scrollIntoView({ block: 'start', behavior: 'smooth' }); }   // phone: show the rolled list right away
         } catch (x) { say('Something went wrong. Check your connection and try again.', 'bad'); }
         RZ.busy = false;
     });
@@ -7990,6 +7985,16 @@ document.addEventListener('keydown', e => {
 /* ===================== RANGER SIDE GAME ===================== */
 const RG_LEGS = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
 const RG_PSEUDO = new Set([149,248,373,376,445,635,706,784,887,998]);   // Dragonite, Tyranitar, Salamence, Metagross, Garchomp, Hydreigon, Goodra, Kommo-o, Dragapult, Baxcalibur
+/* signature moves for the cover legendaries and the other Pokémon over 600 base stats: [move, pattern, colour, option] */
+const RG_SIG = {
+    150: ['Psystrike', 'vanish', '#f0abfc'], 249: ['Aeroblast', 'beam', '#93c5fd', 'h'], 250: ['Sacred Fire', 'blast', '#fb923c'], 245: ['Aurora Beam', 'beam', '#a5f3fc', 'h'],
+    382: ['Origin Pulse', 'rain', '#60a5fa'], 383: ['Precipice Blades', 'rain', '#ef4444', 'up'], 384: ['Dragon Ascent', 'dash', '#34d399'],
+    483: ['Roar of Time', 'beam', '#60a5fa', 'v'], 484: ['Spacial Rend', 'beam', '#f472b6', 'x'], 487: ['Shadow Force', 'vanish', '#a78bfa'], 493: ['Judgment', 'blast', '#fde68a'],
+    643: ['Blue Flare', 'ring', '#f87171'], 644: ['Bolt Strike', 'rain', '#fde047'], 646: ['Glaciate', 'ring', '#bae6fd'],
+    716: ['Geomancy', 'blast', '#f9a8d4'], 717: ['Oblivion Wing', 'beam', '#fca5a5', 'h'], 791: ['Sunsteel Strike', 'dash', '#fbbf24'], 792: ['Moongeist Beam', 'beam', '#c4b5fd', 'v'],
+    888: ['Behemoth Blade', 'dash', '#93c5fd'], 889: ['Behemoth Bash', 'ring', '#f87171'], 890: ['Eternabeam', 'beam', '#c084fc', 'x'], 1007: ['Collision Course', 'dash', '#fb923c'], 1008: ['Electro Drift', 'beam', '#22d3ee', 'v'],
+    289: ['Giga Impact', 'ring', '#f59e0b'], 486: ['Crush Grip', 'ring', '#fbbf24'], 386: ['Psycho Boost', 'dash', '#f87171'], 718: ['Core Enforcer', 'beam', '#86efac', 'v'], 800: ['Photon Geyser', 'beam', '#fde68a', 'x']
+};
 const rgTier = id => RG_LEGS.has(id) ? 2 : RG_PSEUDO.has(id) ? 1 : 0;   // 2 = legendary/mythical boss, 1 = mini-boss
 const rgIsBoss = id => rgTier(id) > 0;
 const RG_ENV = { normal:['','Open field','#a8a77a'], fire:['','Volcano','#ee8130'], water:['','Shoreline','#6390f0'], electric:['','Power plant','#f7d02c'], grass:['','Tall grass','#7ac74c'], ice:['','Snowfield','#96d9d6'], fighting:['','Dojo','#c22e28'], poison:['','Swamp','#a33ea1'], ground:['','Canyon','#e2bf65'], flying:['','Sky','#a98ff3'], psychic:['','Mystic ruins','#f95587'], bug:['','Forest','#a6b91a'], rock:['','Cave','#b6a136'], ghost:['','Haunted tower','#735797'], dragon:['','Dragon’s den','#6f35fc'], dark:['','Night alley','#705746'], steel:['','Iron works','#b7b7ce'], fairy:['','Flower meadow','#d685ad'] };
@@ -8006,10 +8011,10 @@ const _rgHab = {};
 const rgHab = id => _rgHab[id] || (_rgHab[id] = fetch('https://pokeapi.co/api/v2/pokemon-species/' + id).then(r => r.json()).then(d => d.habitat ? d.habitat.name : '').catch(() => ''));
 const _rgBst = {}, _rgBstP = {};   // base stat totals, fetched ahead of time so the fight starts at the right difficulty
 const rgBstLoad = id => _rgBstP[id] || (_rgBstP[id] = fetch('https://pokeapi.co/api/v2/pokemon/' + id).then(r => r.json()).then(d => (_rgBst[id] = d.stats.reduce((a, x) => a + x.base_stat, 0))).catch(() => 0));
-const rgCircles = b => b > 600 ? 8 : b >= 550 ? 6 : b >= 500 ? 5 : b >= 450 ? 4 : 3;   // under 450 = 3, 450-499 = 4, 500-549 = 5, 550-600 = 6, over 600 = 8
+const rgCircles = b => b > 600 ? 10 : b >= 550 ? 7 : b >= 500 ? 6 : b >= 450 ? 5 : 4;   // under 450 = 4, 450-499 = 5, 500-549 = 6, 550-600 = 7, over 600 = 10
 const rgSecs = b => b >= 550 ? 20 : b >= 400 ? 25 : 30;   // timer: 0-399 = 30s, 400-549 = 25s, 550+ = 20s
 const rgTimeFor = (id, tier) => _rgBst[id] ? rgSecs(_rgBst[id]) : (tier > 0 ? 20 : 30);
-const rgHpFor = (id, tier) => _rgBst[id] ? rgCircles(_rgBst[id]) : (tier === 2 ? 6 : tier === 1 ? 5 : 3);
+const rgHpFor = (id, tier) => _rgBst[id] ? rgCircles(_rgBst[id]) : (tier === 2 ? 7 : tier === 1 ? 6 : 4);
 const _rgTypes = {};
 const rgTypes = id => _rgTypes[id] || (_rgTypes[id] = fetch('https://pokeapi.co/api/v2/pokemon/' + id).then(r => r.json()).then(d => d.types.map(t => t.type.name)).catch(() => []));
 /* titles for the Trainer Guide's title list; self-contained so it works whenever the profile is drawn */
@@ -8111,6 +8116,21 @@ function rgBattle(id, shiny) {
     const m = { x: 160, y: 160, vx: 40, vy: 30 }, tv = { x: 40, y: 30 }; let hitW = false, nt = 0, path = [], drawing = false, hp = hpMax, done = false, raf = 0, flash = 0, nextW = 3, waves = [];
     let elapsed = 0, started = false, last = performance.now();     // the clock starts on your first touch, so you have time to read
     let closed = false;
+    let parts = [], enraged = false, jit = 0, tt = 0; const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const banner = (txt, cls, col) => { const d = document.createElement('div'); d.className = 'rg-intro ' + cls; d.textContent = txt; if (col) d.style.setProperty('--sc', col); box.appendChild(d); d.addEventListener('animationend', () => d.remove()); setTimeout(() => d.remove(), 2300); };
+    const shake = () => { if (calm) return; cv.classList.remove('rg-shake'); void cv.offsetWidth; cv.classList.add('rg-shake'); try { navigator.vibrate && navigator.vibrate(20); } catch (er) {} };
+    const burst = () => { jit = 6; const col = tier === 2 ? ['#ff8a80', '#ffd180', '#fff'] : ['#ffb74d', '#ffe082', '#fff']; for (let q = 0; q < 12; q++) { const a = Math.random() * 6.283, v = 50 + Math.random() * 90; parts.push({ x: m.x, y: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.3, c: col[q % 3] }); } };
+    const confetti = () => { if (calm) return; const d = document.createElement('div'); d.className = 'rg-conf'; const cs = ['#ffd54f', '#ff8a65', '#4fc3f7', '#ba68c8', '#81c784']; for (let q = 0; q < 28; q++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100) + '%'; e.style.background = cs[q % 5]; e.style.animationDelay = (Math.random() * 0.5) + 's'; d.appendChild(e); } box.appendChild(d); setTimeout(() => d.remove(), 3000); };
+    const sig = RG_SIG[id]; let nextS = 2.5, proj = [], beams = [], drops = [], vanish = 0, tele = false, dash = 0, trail = []; const dv = { x: 0, y: 0 };
+    const brk = () => { path = []; flash = 10; hitW = true; try { navigator.vibrate && navigator.vibrate(25); } catch (er) {} };
+    const sigGo = () => { banner(sig[0] + '!', 'sig', sig[2]); const p = sig[1];
+        if (p === 'beam') { if (sig[3] === 'x') { beams.push({ o: 'h', pos: 50 + Math.random() * 220, age: 0 }, { o: 'v', pos: 50 + Math.random() * 220, age: 0 }); } else beams.push({ o: sig[3] || 'h', pos: 50 + Math.random() * 220, age: 0 }); }
+        else if (p === 'rain') { for (let q = 0; q < 6; q++) drops.push({ x: 25 + (q + Math.random() * 0.8) * 45, y: sig[3] === 'up' ? 330 : -14, up: sig[3] === 'up', age: -Math.random() * 0.4 }); }
+        else if (p === 'blast') { const a0 = Math.random() * 6.283; for (let q = 0; q < 10; q++) { const a = a0 + q * 6.283 / 10; proj.push({ x: m.x, y: m.y, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95 }); } }
+        else if (p === 'vanish') { vanish = 1.2; tele = false; }
+        else if (p === 'dash') { dash = 0.55; const a = Math.random() * 6.283; dv.x = Math.cos(a) * 320; dv.y = Math.sin(a) * 320; }
+        else { waves.push({ x: m.x, y: m.y, age: 0 }); setTimeout(() => { if (!done) waves.push({ x: m.x, y: m.y, age: 0 }); }, 700); } };   // ring: a double shockwave
+    if (boss) { box.classList.add(tier === 2 ? 'rg-t2' : 'rg-t1'); banner(tier === 2 ? 'Boss' : 'Mini-boss', tier === 2 ? '' : 'mini'); }
     const close = () => { if (closed) return; closed = true; done = true; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', esc); rgUnlock(); }, esc = e => { if (e.key === 'Escape') close(); };
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => {            // the background is a scene that matches the Pokémon's habitat
         if (done) return; const sc = rgScene(ty, hab); box.dataset.env = sc[0];
@@ -8126,7 +8146,7 @@ function rgBattle(id, shiny) {
         const hh = ov.querySelector('#rgHint'); if (hh) hh.remove(); const note = won ? rgRecord(id, shiny) : '';
         const res = document.createElement('div'); res.className = 'rg-res';
         res.innerHTML = won ? `<h3>Caught ${calcEsc(rgName(id))}!</h3><p>${note ? calcEsc(note) : 'Added to Bean’s Pokédex.'}</p>` : '<h3>It got away…</h3><p>Try again next time!</p>';
-        const b = document.createElement('button'); b.className = 'rg-btn2'; b.textContent = 'OK'; b.onclick = close; res.appendChild(b); cv.replaceWith(res); };
+        const b = document.createElement('button'); b.className = 'rg-btn2'; b.textContent = 'OK'; b.onclick = close; res.appendChild(b); cv.replaceWith(res); if (won && boss) confetti(); };
     document.addEventListener('keydown', esc); ov.querySelector('.rg-x').onclick = close;
     ov.addEventListener('touchmove', e => { if (e.target === cv || e.target === ov) e.preventDefault(); }, { passive: false });
     const pt = e => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * 320 / b.width, y: (e.clientY - b.top) * 320 / b.height }; };
@@ -8134,7 +8154,7 @@ function rgBattle(id, shiny) {
     const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i].y > p.y) !== (poly[j].y > p.y) && p.x < (poly[j].x - poly[i].x) * (p.y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x) c = !c; return c; };
     cv.addEventListener('pointerdown', e => { if (done) return; if (!started) { started = true; const h = ov.querySelector('#rgHint'); if (h) h.remove(); } drawing = true; path = [pt(e)]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
     cv.addEventListener('pointermove', e => { if (!drawing || done) return; const p = pt(e), l = path[path.length - 1]; if (!l) { path = [p]; return; } if (Math.hypot(p.x - l.x, p.y - l.y) < 4) return; path.push(p); const k = path.length;   // after a loop the line restarts under your finger
-        for (let j = 0; j < k - 4; j++) if (seg(path[j], path[j + 1], path[k - 2], path[k - 1])) { if (inPoly(m, path.slice(j, k))) { hp--; flash = 8; path = []; if (hp <= 0) end(true); } else path = path.slice(-1); break; }
+        for (let j = 0; j < k - 4; j++) if (seg(path[j], path[j + 1], path[k - 2], path[k - 1])) { if (inPoly(m, path.slice(j, k))) { hp--; flash = 8; path = []; if (boss) burst(); if (hp <= 0) end(true); } else path = path.slice(-1); break; }
         if (path.length > 160) path.splice(0, path.length - 160); });
     const up = () => { drawing = false; path = []; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     const loop = now => {
@@ -8146,9 +8166,14 @@ function rgBattle(id, shiny) {
         if (m.x < M || m.x > 320 - M) { m.vx *= -1; tv.x *= -1; m.x = Math.max(M, Math.min(320 - M, m.x)); } if (m.y < M || m.y > 320 - M) { m.vy *= -1; tv.y *= -1; m.y = Math.max(M, Math.min(320 - M, m.y)); }
         if (drawing && path.length > 3) for (let i = Math.max(0, path.length - 50); i < path.length; i++) if (Math.hypot(path[i].x - m.x, path[i].y - m.y) < r * 0.5) { path = []; break; }
         cx.clearRect(0, 0, 320, 320);
+        if (boss) { tt += dt;
+            if (!enraged && hpMax >= 4 && hp > 0 && hp <= hpMax / 2) { enraged = true; spd *= 1.25; nextW = Math.min(nextW, 1); banner('Enraged!', 'rage'); shake(); }
+            const pu = 0.5 + 0.5 * Math.sin(tt * (enraged ? 6 : 3)), ac = enraged ? '255,40,40' : tier === 2 ? '255,110,90' : '255,160,70';     // a breathing aura, redder and faster once it's enraged
+            const ag = cx.createRadialGradient(m.x, m.y, r * 0.4, m.x, m.y, r * (1.9 + 0.3 * pu)); ag.addColorStop(0, `rgba(${ac},${0.22 + 0.2 * pu})`); ag.addColorStop(1, `rgba(${ac},0)`);
+            cx.fillStyle = ag; cx.beginPath(); cx.arc(m.x, m.y, r * 2.3, 0, 6.283); cx.fill(); }
         if (boss) {                                                  // shockwave: a dashed warning ring, then a ring that breaks any line it crosses
             if (started) nextW -= dt; if (started && nextW <= 0) { waves.push({ x: m.x, y: m.y, age: 0 }); nextW = (tier === 2 ? 3.2 : 4.8) + Math.random() * 1.4; }
-            for (let q = waves.length - 1; q >= 0; q--) { const w = waves[q]; w.age += dt;
+            for (let q = waves.length - 1; q >= 0; q--) { const w = waves[q]; w.age += dt; if (!w.rel && w.age >= 0.7) { w.rel = true; shake(); }
                 if (w.age < 0.7) {                               // charging: red glow around the Pokémon + a pulsing dashed ring
                     const gl = cx.createRadialGradient(m.x, m.y, r * 0.5, m.x, m.y, r * 2.1); gl.addColorStop(0, `rgba(255,70,50,${0.18 + 0.32 * (w.age / 0.7)})`); gl.addColorStop(1, 'rgba(255,70,50,0)');
                     cx.fillStyle = gl; cx.beginPath(); cx.arc(m.x, m.y, r * 2.1, 0, 6.283); cx.fill();
@@ -8161,7 +8186,30 @@ function rgBattle(id, shiny) {
                     if (drawing) for (let i = 0; i < path.length; i++) if (Math.abs(Math.hypot(path[i].x - w.x, path[i].y - w.y) - rad) < 8) { path = []; flash = 10; hitW = true; try { navigator.vibrate && navigator.vibrate(25); } catch (er) {} break; }
                 } }
         }
-        const sz = r * 2.6; if (img.complete && img.naturalWidth) { cx.imageSmoothingEnabled = false; cx.drawImage(img, Math.round(m.x - sz / 2), Math.round(m.y - sz / 2), sz, sz); }   // whole pixels: no shimmer
+        if (sig && started) { nextS -= dt; if (nextS <= 0) { nextS = 4.6 + Math.random() * 1.6; sigGo(); } }
+        if (dash > 0) { dash -= dt; tv.x = dv.x; tv.y = dv.y; nt = 0.2; trail.push({ x: m.x, y: m.y }); if (trail.length > 6) trail.shift(); } else if (trail.length) trail.shift();
+        if (vanish > 0) { vanish -= dt; if (!tele && vanish < 0.6) { tele = true; burst(); m.x = 70 + Math.random() * 180; m.y = 70 + Math.random() * 180; burst(); } if (vanish <= 0) tele = false; }
+        for (let q = beams.length - 1; q >= 0; q--) { const b = beams[q]; b.age += dt; if (b.age > 1.5) { beams.splice(q, 1); continue; }
+            const fire = b.age >= 0.9, hz = b.o === 'h'; cx.save(); cx.lineCap = 'butt';
+            if (!fire) { cx.strokeStyle = `rgba(255,255,255,${0.3 + 0.3 * Math.sin(b.age * 24)})`; cx.lineWidth = 2; cx.setLineDash([8, 6]); }
+            else { cx.strokeStyle = sig[2]; cx.shadowColor = sig[2]; cx.shadowBlur = 16; cx.lineWidth = 4 + 12 * (1 - (b.age - 0.9) / 0.6); }
+            cx.beginPath(); if (hz) { cx.moveTo(0, b.pos); cx.lineTo(320, b.pos); } else { cx.moveTo(b.pos, 0); cx.lineTo(b.pos, 320); } cx.stroke(); cx.restore();
+            if (fire && drawing) for (let i = 0; i < path.length; i++) if (Math.abs((hz ? path[i].y : path[i].x) - b.pos) < 9) { brk(); break; } }
+        for (let q = drops.length - 1; q >= 0; q--) { const d = drops[q]; d.age += dt;
+            if (d.age < 0.8) { const my = d.up ? 312 : 8; cx.fillStyle = `rgba(255,255,255,${0.35 + 0.35 * Math.sin(d.age * 24)})`; cx.beginPath(); cx.moveTo(d.x - 6, my - (d.up ? -6 : 6)); cx.lineTo(d.x + 6, my - (d.up ? -6 : 6)); cx.lineTo(d.x, my + (d.up ? -6 : 6)); cx.fill(); continue; }
+            d.y += (d.up ? -1 : 1) * 380 * dt; if (d.y < -50 || d.y > 370) { drops.splice(q, 1); continue; }
+            const y0 = d.up ? d.y + 34 : d.y - 34; cx.save(); cx.strokeStyle = sig[2]; cx.shadowColor = sig[2]; cx.shadowBlur = 10; cx.lineWidth = 7; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(d.x, y0); cx.lineTo(d.x, d.y); cx.stroke(); cx.restore();
+            if (drawing) for (let i = 0; i < path.length; i++) if (Math.abs(path[i].x - d.x) < 9 && path[i].y >= Math.min(y0, d.y) - 4 && path[i].y <= Math.max(y0, d.y) + 4) { brk(); break; } }
+        for (let q = proj.length - 1; q >= 0; q--) { const p = proj[q]; p.x += p.vx * dt; p.y += p.vy * dt; if (p.x < -12 || p.x > 332 || p.y < -12 || p.y > 332) { proj.splice(q, 1); continue; }
+            cx.save(); cx.fillStyle = sig[2]; cx.shadowColor = sig[2]; cx.shadowBlur = 12; cx.beginPath(); cx.arc(p.x, p.y, 5.5, 0, 6.283); cx.fill(); cx.restore();
+            if (drawing) for (let i = 0; i < path.length; i++) if (Math.hypot(path[i].x - p.x, path[i].y - p.y) < 9) { brk(); break; } }
+        const va = vanish > 0 ? 0.12 + 0.88 * Math.min(1, Math.abs(vanish - 0.6) / 0.6) : 1;
+        if (trail.length && img.complete && img.naturalWidth) { trail.forEach((tp, i) => { cx.globalAlpha = 0.06 + i * 0.05; cx.drawImage(img, Math.round(tp.x - r * 1.3), Math.round(tp.y - r * 1.3), r * 2.6, r * 2.6); }); cx.globalAlpha = 1; }
+        const sz = r * 2.6; const jx = jit > 0 ? Math.round((Math.random() - 0.5) * 6) : 0, jy = jit > 0 ? Math.round((Math.random() - 0.5) * 6) : 0; if (jit > 0) jit--;   // the sprite shudders when you land a loop
+        if (img.complete && img.naturalWidth) { cx.imageSmoothingEnabled = false; cx.globalAlpha = va; cx.drawImage(img, Math.round(m.x - sz / 2) + jx, Math.round(m.y - sz / 2) + jy, sz, sz); cx.globalAlpha = 1; }
+        if (boss) { const n = tier === 2 ? 5 : 3; for (let q = 0; q < n; q++) { const a = tt * (enraged ? 3.2 : 1.8) + q * 6.283 / n, ex = m.x + Math.cos(a) * r * 1.35, ey = m.y + Math.sin(a) * r * 0.9;     // embers circling the boss
+                cx.fillStyle = enraged ? 'rgba(255,80,60,.9)' : 'rgba(255,210,140,.9)'; cx.shadowColor = enraged ? '#ff3b30' : '#ffb74d'; cx.shadowBlur = 8; cx.beginPath(); cx.arc(ex, ey, 3, 0, 6.283); cx.fill(); } cx.shadowBlur = 0; }
+        for (let q = parts.length - 1; q >= 0; q--) { const p = parts[q]; p.life -= dt; if (p.life <= 0) { parts.splice(q, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; cx.globalAlpha = Math.min(1, p.life * 2.2); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.6, 0, 6.283); cx.fill(); } cx.globalAlpha = 1;   // whole pixels: no shimmer
         if (path.length > 1) { cx.save(); cx.strokeStyle = 'rgba(0,0,0,.45)'; cx.lineWidth = 7; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(path[0].x, path[0].y); path.forEach(p => cx.lineTo(p.x, p.y)); cx.stroke(); cx.restore(); cx.strokeStyle = flash > 0 ? (hitW ? '#ff6b6b' : '#ffd54f') : '#7ec8ff'; cx.lineWidth = 4; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(path[0].x, path[0].y); path.forEach(p => cx.lineTo(p.x, p.y)); cx.stroke(); }
         if (flash > 0) { flash--; if (!flash) hitW = false; } hpEl.style.width = (hp / hpMax * 100) + '%'; tmEl.style.width = Math.max(0, left / tMax * 100) + '%'; if (hpN) hpN.textContent = Math.max(0, hp) + '/' + hpMax; if (tmN) tmN.textContent = Math.max(0, Math.ceil(left)) + 's';
         if (left <= 0) { end(false); return; } raf = requestAnimationFrame(loop);
@@ -8180,18 +8228,18 @@ function rgOpen() {
         const c = rgCaught(), set = rgSet(), ids = Object.keys(c), sh = ids.reduce((a, k) => a + c[k][1], 0), tot = ids.reduce((a, k) => a + c[k][0], 0); let body = '';
         if (_rgTab === 'caught') {
             const gens = Object.entries(DEX_GENS).map(([g, v]) => { const have = ids.map(Number).filter(k => k >= v[0] && k <= v[1]).sort((a, b) => a - b); return { g: +g, v, have, size: v[1] - v[0] + 1, miss: v[1] - v[0] + 1 - have.length }; });
-            const cell = i => { const e = c[i], f = set.fav.includes(i); return `<button class="rg-cell${f ? ' fav' : ''}${e[1] ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))} ×${e[0]}"><img src="${profileImg(i, e[1] > 0)}" alt="" decoding="sync" draggable="false"></button>`; };
+            const cell = i => { const e = c[i], f = set.fav.includes(i); return `<button class="rg-cell${f ? ' fav' : ''}${e[1] ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))} ×${e[0]}"><img loading="lazy" src="${profileImg(i, e[1] > 0)}" alt=""></button>`; };
             body = ids.length
                 ? `<div class="rg-miss">${gens.map(x => `<button class="rg-chip${x.miss ? '' : ' full'}" data-g="${x.g}">${x.v[2]} ${x.have.length}/${x.size}${x.miss && x.have.length ? ' · missing ' + x.miss : x.miss ? '' : ' ✓'}</button>`).join('')}</div>`
                   + gens.filter(x => x.have.length).map(x => `<div class="rg-gh"><span>${x.v[2]} · Gen ${x.g}<small>${x.have.length} caught · ${x.miss ? x.miss + ' still missing' : 'complete!'}</small></span><button class="rg-link" data-g="${x.g}">See all ›</button></div><div class="rg-grid">${x.have.map(cell).join('')}</div>`).join('')
                   + `<p>Tap a Pokémon to favorite it (max 6). Tap a region to see exactly which ones you're missing.</p>`
                 : `<p>You haven't caught anything yet. Tap a Pokémon that peeks or runs onto your screen to start your collection!</p>`;
         } else if (_rgTab === 'dex') {
-            const [lo, hi] = DEX_GENS[_rgGen], cells = [], favRow = set.fav.length ? `<div class="rg-gh"><span><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/heart-scale.png" alt="" onerror="this.remove()">Favorites<small>${set.fav.length}/6 · tap one to remove it</small></span></div><div class="rg-grid" style="margin-bottom:12px">${set.fav.map(i => `<button class="rg-cell fav${c[i] && c[i][1] > 0 ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))}"><img src="${profileImg(i, c[i] && c[i][1] > 0)}" alt="" decoding="sync" draggable="false"></button>`).join('')}</div>` : ''; for (let i = lo; i <= hi; i++) { const e = c[i], f = set.fav.includes(i); cells.push(e ? `<button class="rg-cell${f ? ' fav' : ''}${e[1] ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))} ×${e[0]}"><img src="${profileImg(i, e[1] > 0)}" alt="" decoding="sync" draggable="false"></button>` : '<button class="rg-cell" disabled>?</button>'); }
+            const [lo, hi] = DEX_GENS[_rgGen], cells = [], favRow = set.fav.length ? `<div class="rg-gh"><span><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/heart-scale.png" alt="" onerror="this.remove()">Favorites<small>${set.fav.length}/6 · tap one to remove it</small></span></div><div class="rg-grid" style="margin-bottom:12px">${set.fav.map(i => `<button class="rg-cell fav${c[i] && c[i][1] > 0 ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))}"><img loading="lazy" src="${profileImg(i, c[i] && c[i][1] > 0)}" alt=""></button>`).join('')}</div>` : ''; for (let i = lo; i <= hi; i++) { const e = c[i], f = set.fav.includes(i); cells.push(e ? `<button class="rg-cell${f ? ' fav' : ''}${e[1] ? ' shiny' : ''}" data-i="${i}" title="${calcEsc(rgName(i))} ×${e[0]}"><img loading="lazy" src="${profileImg(i, e[1] > 0)}" alt=""></button>` : '<button class="rg-cell" disabled>?</button>'); }
             body = favRow + `<select id="rgGen" class="ab-modal-input" style="margin-bottom:8px">${Object.entries(DEX_GENS).map(([g, v]) => `<option value="${g}" ${+g === _rgGen ? 'selected' : ''}>Gen ${g} · ${v[2]} (${ids.filter(k => +k >= v[0] && +k <= v[1]).length}/${v[1] - v[0] + 1})</option>`).join('')}</select><div class="rg-grid">${cells.join('')}</div><p>Tap a caught Pokémon to favorite it (max 6). The Caught tab shows only what you have.</p>`;
         } else if (_rgTab === 'fav') {
-            body = `<div class="rg-grid" style="grid-template-columns:repeat(6,1fr)">${[0, 1, 2, 3, 4, 5].map(i => { const f = set.fav[i]; return f ? `<button class="rg-cell fav${c[f] && c[f][1] > 0 ? ' shiny' : ''}" data-f="${i}"><img src="${profileImg(f, c[f] && c[f][1] > 0)}" alt="" decoding="sync" draggable="false"></button>` : '<button class="rg-cell" disabled>+</button>'; }).join('')}</div><p>Pick favorites in the Pokédex tab. Tap one here to remove it.</p><button class="rg-btn2" id="rgUse" ${set.fav.length ? '' : 'disabled'}>Use as my Top 6</button>`;
-        } else body = `<p><b>How to play</b></p><ul><li>About every 5 minutes a Pokémon sits at the bottom of your screen, peeks in from the side, or (less often) runs across for ~10 seconds. Tap it to start a catch. There's a ✕ to let it go, and the page behind never scrolls.</li><li>Draw a loop around it with your finger or mouse. Each closed loop takes 1 HP off the red bar. Empty the bar to catch it. Stronger Pokémon take more loops, based on total base stats: under 450 = 3 loops, 450–499 = 4, 500–549 = 5, 550–600 = 6, over 600 = 8.</li><li>The timer (blue bar) starts when you first touch the screen. Stronger Pokémon give you less time: 30 seconds under 400 base stats, 25 seconds for 400–549, 20 seconds for 550 and up.</li><li>If the Pokémon touches your line, the line breaks and you restart that loop.</li><li><b>Mini-bosses</b> (pseudo-legendaries like Garchomp and Dragonite) show up after 12 species caught: loops by their base stats (usually 5–6), and now and then a shockwave.</li><li><b>Bosses</b> (legendaries and mythicals) show up after 25 species: usually 6–8 loops, faster, with shockwaves. A dashed ring warns you, then a ring sweeps out and breaks any line it touches.</li><li>The background matches the Pokémon's habitat (or the game you have open in the Guide).</li><li>Shiny odds are 1 in 151. Shinies get a gold outline, and your first one unlocks the Shiny Spotter title.</li><li>Ranger titles unlock at 1, 20, 50, 100, 150 and 200 species caught. Pick them in your profile.</li><li>Tap a caught Pokémon in the Pokédex tab to favorite it (up to 6), then use them as your Top 6 from the Favorites tab.</li><li>Use the Rangers switch above to turn the roaming Pokémon on or off.</li></ul>`;
+            body = `<div class="rg-grid" style="grid-template-columns:repeat(6,1fr)">${[0, 1, 2, 3, 4, 5].map(i => { const f = set.fav[i]; return f ? `<button class="rg-cell fav${c[f] && c[f][1] > 0 ? ' shiny' : ''}" data-f="${i}"><img src="${profileImg(f, c[f] && c[f][1] > 0)}" alt=""></button>` : '<button class="rg-cell" disabled>+</button>'; }).join('')}</div><p>Pick favorites in the Pokédex tab. Tap one here to remove it.</p><button class="rg-btn2" id="rgUse" ${set.fav.length ? '' : 'disabled'}>Use as my Top 6</button>`;
+        } else body = `<p><b>How to play</b></p><ul><li>About every 5 minutes a Pokémon sits at the bottom of your screen, peeks in from the side, or (less often) runs across for ~10 seconds. Tap it to start a catch. There's a ✕ to let it go, and the page behind never scrolls.</li><li>Draw a loop around it with your finger or mouse. Each closed loop takes 1 HP off the red bar. Empty the bar to catch it. Stronger Pokémon take more loops, based on total base stats: under 450 = 4 loops, 450–499 = 5, 500–549 = 6, 550–600 = 7, over 600 = 10. Cover legendaries and a few other giants also use a signature move, like Kyogre’s Origin Pulse, so watch for the name flashing on screen.</li><li>The timer (blue bar) starts when you first touch the screen. Stronger Pokémon give you less time: 30 seconds under 400 base stats, 25 seconds for 400–549, 20 seconds for 550 and up.</li><li>If the Pokémon touches your line, the line breaks and you restart that loop.</li><li><b>Mini-bosses</b> (pseudo-legendaries like Garchomp and Dragonite) show up after 12 species caught: loops by their base stats (usually 5–6), and now and then a shockwave.</li><li><b>Bosses</b> (legendaries and mythicals) show up after 25 species: usually 6–8 loops, faster, with shockwaves. A dashed ring warns you, then a ring sweeps out and breaks any line it touches.</li><li>The background matches the Pokémon's habitat (or the game you have open in the Guide).</li><li>Shiny odds are 1 in 151. Shinies get a gold outline, and your first one unlocks the Shiny Spotter title.</li><li>Ranger titles unlock at 1, 20, 50, 100, 150 and 200 species caught. Pick them in your profile.</li><li>Tap a caught Pokémon in the Pokédex tab to favorite it (up to 6), then use them as your Top 6 from the Favorites tab.</li><li>Use the Rangers switch above to turn the roaming Pokémon on or off.</li></ul>`;
         ov.innerHTML = `<div class="rg-box rg-win"><button class="rg-x" aria-label="Close">✕</button><div class="rg-hd"><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/safari-ball.png" alt="" onerror="this.remove()">Bean’s Rangers<small>Roaming Pokémon side game</small></div><div class="rg-stats"><span>Caught: <b>${ids.length}/1025</b></span><span><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/shiny-charm.png" alt="" onerror="this.remove()">Shinies: <b>${sh}</b></span><span>Catches: <b>${tot}</b></span><label class="rg-sw"><input type="checkbox" id="rgOn" ${set.on ? 'checked' : ''}> Rangers on</label></div><div class="rg-tabs">${[['caught', 'Caught'], ['dex', 'Pokédex'], ['fav', 'Favorites'], ['how', 'How to play']].map(([k, l]) => `<button class="rg-tab${_rgTab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('')}</div>${body}</div>`;
         const nb = ov.querySelector('.rg-box'); if (nb) nb.scrollTop = keepY;
     };
@@ -8201,15 +8249,7 @@ function rgOpen() {
         if (t.dataset.t) { _rgTab = t.dataset.t; return draw(); }
         if (t.dataset.g) { _rgGen = +t.dataset.g; _rgTab = 'dex'; return draw(); }
         const set = rgSet();
-        if (t.dataset.i) {
-            const i = +t.dataset.i, k = set.fav.indexOf(i);
-            const same = () => [...ov.querySelectorAll('.rg-box [data-i="' + i + '"]')];   // anchor: keep the tapped sprite in the same spot even if the Favorites row above appears/disappears
-            const before = same(), isMain = before[before.length - 1] === t, top0 = t.getBoundingClientRect().top;
-            if (k >= 0) set.fav.splice(k, 1); else if (set.fav.length < 6) set.fav.push(i); else { showToast('6 favorites max'); return; }
-            rgSetSave(set); draw();
-            if (isMain) { const a = same().pop(), nb = ov.querySelector('.rg-box'); if (a && nb) nb.scrollTop += a.getBoundingClientRect().top - top0; }
-            return;
-        }
+        if (t.dataset.i) { const i = +t.dataset.i, k = set.fav.indexOf(i); if (k >= 0) set.fav.splice(k, 1); else if (set.fav.length < 6) set.fav.push(i); else showToast('6 favorites max'); rgSetSave(set); return draw(); }
         if (t.dataset.f) { set.fav.splice(+t.dataset.f, 1); rgSetSave(set); return draw(); }
         if (t.id === 'rgUse') { const c = rgCaught(), p = profileGet(), names = set.fav.map(id => allPokemonNames.find(n => pokemonIdMap[n.toLowerCase()] === id) || ''); p.top = [0, 1, 2, 3, 4, 5].map(i => names[i] || ''); p.ts = [0, 1, 2, 3, 4, 5].map(i => !!(set.fav[i] && c[set.fav[i]] && c[set.fav[i]][1] > 0)); profileSave(p); profileRender(); showToast('Top 6 updated'); }
     });
