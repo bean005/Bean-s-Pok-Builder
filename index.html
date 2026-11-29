@@ -141,6 +141,13 @@ h2 { font-size:.95rem; font-weight:700; letter-spacing:.08em; text-transform:upp
 .pokemon.dragging { opacity:.4; cursor:grabbing; border-color:var(--accent); }
 .pokemon.drag-over { border-color:#c084fc; border-style:dashed; }
 .pokemon.active { background:#0d3b2e; border-color:var(--green); }
+.pokemon.fainted { opacity:.55; border-color:#5e1a1a; background:#1a1020; }
+.pokemon.fainted .poke-img { filter:grayscale(1); }
+.pokemon.fainted .poke-name { text-decoration:line-through; }
+.action-buttons button.faint-btn { background:#3a2438; color:#e0b0ff; }
+.action-buttons button.faint-btn.on { background:#1a5e3a; color:var(--green); }
+.db-toggle { margin-left:auto; font-family:inherit; font-size:.68rem; font-weight:800; letter-spacing:.04em; padding:4px 10px; border-radius:999px; border:1px solid var(--border2); background:var(--bg3); color:var(--muted); cursor:pointer; text-transform:none; }
+.db-toggle.on { border-color:#7a3aa8; background:#3a1a4e; color:#e0b0ff; }
 .pokemon:hover { border-color:var(--accent); }
 .pokemon *:focus { outline:none!important; box-shadow:none!important; }
 .pokemon-summary { display:grid; grid-template-columns:72px 1fr 1fr 1fr 60px; align-items:center; gap:8px; }
@@ -1630,7 +1637,7 @@ canvas.rg-shake{animation:rgShake .32s linear}
             <div id="team"></div>
         </div>
         <div class="panel">
-            <h2><img class="hd-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="" onerror="this.style.display='none'"> <span id="poolLabel">Draft Pool</span> <span class="pool-count" id="poolCount">(0)</span></h2>
+            <h2><img class="hd-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png" alt="" onerror="this.style.display='none'"> <span id="poolLabel">Draft Pool</span> <span class="pool-count" id="poolCount">(0)</span><button type="button" class="db-toggle" id="dbToggle" onclick="deathBoxToggle()" title="Turn the Death Box (fainted Pokémon) on or off">☠ Death Box: Off</button></h2>
             <div class="poke-search-bar">
                 <div class="poke-search-wrap">
                     <input type="text" id="pokeSearchInput" placeholder="Search Pokémon…"
@@ -3175,6 +3182,7 @@ function evoFlagsFor(p) {      // {up, down} once known; null (and a background 
     return null;
 }
 function evoRowHTML(p) {
+    if (isOgerName(p.name)) return `<div class="evo-row"><button class="evo-btn" onclick="ogerPick('${p.uid}')" title="Switch Ogerpon's mask (form)">Change Form</button></div>`;
     const f = evoFlagsFor(p); if (!f || (!f.up && !f.down)) return '';
     return `<div class="evo-row">${f.down ? `<button class="evo-btn" onclick="devolvePokemon('${p.uid}')" title="Devolve to the previous stage">‹ Devolve</button>` : ''}${f.up ? `<button class="evo-btn" onclick="evolvePokemon('${p.uid}')" title="Evolve this Pokémon">Evolve ›</button>` : ''}</div>`;
 }
@@ -3196,7 +3204,19 @@ function getFinalStats(p) {
     return s;
 }
 function getActiveTeam() { return pokemonList.filter(p=>p.active); }
-function getPool() { return pokemonList.filter(p=>!p.active); }
+function deathBoxOn() { try { return localStorage.getItem('pokeDeathBox') !== 'off'; } catch (e) { return true; } }
+function isFainted(p) { return !!p.fainted && deathBoxOn(); }
+function getPool() { const l = pokemonList.filter(p=>!p.active); return deathBoxOn() ? l.filter(p=>!p.fainted).concat(l.filter(p=>p.fainted)) : l; }   // fainted sink to the bottom
+function deathBoxToggle() {
+    try { localStorage.setItem('pokeDeathBox', deathBoxOn() ? 'off' : 'on'); } catch (e) {}
+    render(); showToast(deathBoxOn() ? 'Death Box on' : 'Death Box off');
+}
+function faintToggle(key) {
+    const p = find(key); if (!p) return;
+    p.fainted = !p.fainted;
+    if (p.fainted) p.active = false;   // a fainted Pokémon leaves the team
+    render(); showToast(p.fainted ? `${p.name} fainted — moved to the bottom of the pool.` : `${p.name} revived!`);
+}
 
 function makePokemon(name, data) {
     const defaultAbility = (data.abilities[0]&&data.abilities[0].startsWith('Unknown'))
@@ -4349,7 +4369,8 @@ function render() {
     pool.forEach(p=>poolEl.appendChild(buildCard(p)));
     addDragHandlers();
     if(teamCount) teamCount.textContent=`(${active.length}/6)`;
-    if(poolCount) poolCount.textContent=`(${pool.length}${currentMode==='draft'?' / 30':''})`;
+    if(poolCount) poolCount.textContent=`(${pool.length}${currentMode==='draft'?' / 30':''})`+(deathBoxOn()&&pool.some(p=>p.fainted)?` · ☠ ${pool.filter(p=>p.fainted).length}`:'');
+    const dbT=document.getElementById('dbToggle'); if(dbT){ dbT.textContent=`☠ Death Box: ${deathBoxOn()?'On':'Off'}`; dbT.classList.toggle('on',deathBoxOn()); }
     renderWeaknesses();
     autoSave();
     // Re-fetch item sprites/descriptions that aren't cached yet (e.g. after page reload)
@@ -4369,7 +4390,7 @@ function render() {
 function buildCard(p) {
     const wrap=document.createElement('div');
     wrap.dataset.uid=p.uid;
-    wrap.className='pokemon'+(p.active?' active':'')+(p.expanded?' is-expanded':'');
+    wrap.className='pokemon'+(p.active?' active':'')+(isFainted(p)?' fainted':'')+(p.expanded?' is-expanded':'');
     const stats=getFinalStats(p);
     wrap.innerHTML=`
 <div class="pokemon-summary">
@@ -4387,6 +4408,7 @@ function buildCard(p) {
     <div class="summary-moves">${p.moves.map(m=>`<div>${m||'—'}</div>`).join('')}</div>
     <div class="action-buttons">
         <button class="${p.active?'rem-btn':'add-btn'}" onclick="handleToggleTeam('${p.uid}')" title="${p.active?'Remove from team':'Add to team'}">${p.active?'−':'+'}</button>
+        ${deathBoxOn()?`<button class="faint-btn${isFainted(p)?' on':''}" onclick="faintToggle('${p.uid}')" title="${isFainted(p)?'Revive':'Mark as fainted'}">${isFainted(p)?'↺':'☠'}</button>`:''}
         <button onclick="toggleExpand('${p.uid}')" title="${p.expanded?'Collapse':'Expand'}">${p.expanded?'▲':'▼'}</button>
         <button class="del-btn" onclick="confirmRemovePokemon('${p.uid}')" title="Remove">✕</button>
     </div>
@@ -4960,6 +4982,7 @@ function confirmRemovePokemon(key) {
 function handleToggleTeam(name) {
     const p=find(name); if(!p)return;
     if(p.active){p.active=false;render();return;}
+    if(isFainted(p)){showToast(`${p.name} has fainted — revive it first.`);return;}
     if(getActiveTeam().length<6){p.active=true;render();return;}
     showReplaceModal(name);
 }
@@ -6348,6 +6371,34 @@ async function megaToggle(key) {
     if (!np) { showToast(was ? "Couldn't revert that Mega." : `${name} has no Mega form.`); return; }
     { const j = pokemonList.findIndex(p => p.uid === key); if (j < 0) return; pokemonList[j] = np; } render(); try { prefetchAbilityData(np); } catch (e) {}
     showToast(was ? `Reverted to ${np.name}` : `Mega evolved into ${np.name}!`);
+}
+/* ---- Ogerpon: switch mask (form) in place instead of adding each form separately ---- */
+const OGER_FORMS = [['ogerpon', 'Teal Mask'], ['ogerpon-wellspring-mask', 'Wellspring Mask'], ['ogerpon-hearthflame-mask', 'Hearthflame Mask'], ['ogerpon-cornerstone-mask', 'Cornerstone Mask']];
+function isOgerName(n) { return /^Ogerpon(-(Wellspring|Hearthflame|Cornerstone)-Mask)?$/i.test(String(n || '').trim().replace(/\s+/g, '-')); }
+function ogerPickModal(curSlug) {
+    return new Promise(res => {
+        const ov = document.createElement('div'); ov.className = 'modal-overlay';
+        ov.innerHTML = `<div class="modal-box"><h3>Change Ogerpon's form</h3><div class="modal-list">${OGER_FORMS.map(([slug, label]) => `<button class="modal-pokemon-btn" data-f="${slug}">${label}${slug === curSlug ? ' (current)' : ''}</button>`).join('')}</div><button class="modal-cancel">Cancel</button></div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { ov.remove(); res(b.dataset.f); } else if (e.target === ov || e.target.classList.contains('modal-cancel')) { ov.remove(); res(null); } });
+    });
+}
+async function ogerPick(key) {
+    const p = find(key); if (!p) return;
+    const curSlug = String(p.name).toLowerCase().replace(/\s+/g, '-');
+    const slug = await ogerPickModal(curSlug);
+    if (!slug || slug === curSlug) return;
+    const m = await fetchPokemonFromAPI(slug);
+    if (!m) { showToast("Couldn't load that form."); return; }
+    const j = pokemonList.findIndex(q => q.uid === key); if (j < 0) return;
+    const old = pokemonList[j];
+    // keep moves, item, EVs, nature etc.; the form swaps name, typing, stats and its natural ability
+    const np = Object.assign({}, old, { name: m.name, _data: m._data, ability: isCustomAb(old, old.ability) ? old.ability : m.ability });
+    if (!np._learnset || !np._learnset.length) np._learnset = m._learnset;
+    pokemonList[j] = np; render();
+    try { prefetchAbilityData(np); } catch (e) {}
+    const lbl = (OGER_FORMS.find(f => f[0] === slug) || [])[1] || m.name;
+    showToast(`Ogerpon switched to ${lbl}!`);
 }
 async function calcMegaToggle(side, i) {
     const p = calcState[side].roster[i]; if (!p) return;
