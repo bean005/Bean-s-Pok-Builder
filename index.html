@@ -561,8 +561,11 @@ body { overflow-x:hidden; }
 .cx-pick { position:relative; }
 .cx-pickbox { display:flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:0 6px; min-height:34px; }
 .cx-pickbox input[type="text"], .cx-move .cx-pickbox input[type="text"] { flex:1; min-width:0; background:transparent; border:none; padding:7px 2px; color:var(--text); font-size:.82rem; outline:none; }
-.cx-cat { height:16px; width:auto; flex-shrink:0; }
-.cx-cat-sym { font-size:.85rem; flex-shrink:0; }
+.cx-cat { height:16px; width:16px; object-fit:contain; flex-shrink:0; }
+.cx-cat-sym { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; line-height:1; font-size:.85rem; flex-shrink:0; }
+/* match Special / Status to the Physical icon's size (tweak these two numbers if needed) */
+.cx-sym-special { font-size:1.2rem; }
+.cx-sym-status { font-size:.78rem; }
 .cx-pick-bp { font-size:.66rem; color:var(--muted); white-space:nowrap; }
 .cx-pick-x { background:none; border:none; color:var(--muted); cursor:pointer; font-size:.7rem; padding:2px 4px; }
 .cx-pick-x:hover { color:var(--red); }
@@ -984,7 +987,8 @@ body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow
 .dx-radar{flex:1 1 260px}.dx-tiles{flex:1 1 220px}
 .dx-abnote{padding:2px 8px;border-radius:12px;font-size:.66rem;font-weight:700;border:1px dashed var(--accent);color:var(--accent);background:rgba(160,196,255,.06)}
 .dx-tc{margin:4px 0 8px}.dx-tcab{margin:6px 0;font-size:.8rem}.dx-tcab small{color:var(--muted)}.dx-tcab .indiv-chips{margin-top:4px}
-@media (max-width:760px){.dx-mv{display:flex;flex-wrap:wrap;gap:6px 10px}.dx-mvh{display:none}.dx-ef{flex-basis:100%;white-space:normal}.dx-i{display:none}.dx-pills{min-width:0}.dx-mn{flex:1}.dx-h>img{width:92px;height:92px}.dx-row{grid-template-columns:82px 1fr}}
+@media (max-width:480px){.dx-ca small{display:none}}
+@media (max-width:760px){.dx-mv{display:flex;flex-wrap:wrap;gap:6px 6px}.dx-mv .dx-n,.dx-mv .dx-ca,.dx-mv .dx-ty{flex:none;white-space:nowrap}.dx-mv .dx-n{min-width:24px}.dx-mn{flex:1 1 70px}.dx-mvh{display:none}.dx-ef{flex-basis:100%;white-space:normal}.dx-i{display:none}.dx-pills{min-width:0}.dx-mn{flex:1}.dx-h>img{width:92px;height:92px}.dx-row{grid-template-columns:82px 1fr}}
 
 
 .dx-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.dx-nav .sp{flex:1}
@@ -1028,6 +1032,8 @@ img.dx-link:hover{filter:brightness(1.18) drop-shadow(0 0 4px color-mix(in srgb,
 .pill-btn:hover{background:var(--bg3);border-color:var(--accent);color:var(--text)}
 .pill-btn.danger:hover{border-color:var(--red);color:#fff}
 .home-tools{display:flex;justify-content:center;margin:10px 0 0}
+.home-tools .pill-btn{height:34px;padding:0 15px 0 9px}
+.pill-ico{width:24px;height:24px;image-rendering:pixelated;flex:none;display:block}
 .bk-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .bk-row[hidden]{display:none}
 .bk-h{font-size:.74rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 0}
@@ -1588,7 +1594,7 @@ details.prof-sec[open]{padding-bottom:10px}
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/pokemon-box-link.png" alt="" onerror="this.remove()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/vs-seeker.png" alt="" onerror="this.remove()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/prism-scale.png" alt="" onerror="this.remove()">Theme</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -2491,7 +2497,7 @@ let calcItemTok = 0;
 
 function calcCatIcon(cat) {
     if (!cat || !CALC_CAT_IMG[cat]) return '';
-    return `<img class="cx-cat" src="${CALC_CAT_IMG[cat]}" alt="${CALC_CAT_SYM[cat]}" title="${cat}" onerror="this.outerHTML='<span class=&quot;cx-cat-sym&quot; style=&quot;color:${CALC_CAT_COL[cat]}&quot;>${CALC_CAT_SYM[cat]}</span>'">`;
+    return `<img class="cx-cat" src="${CALC_CAT_IMG[cat]}" alt="${CALC_CAT_SYM[cat]}" title="${cat}" onerror="this.outerHTML='<span class=&quot;cx-cat-sym cx-sym-${cat.toLowerCase()}&quot; style=&quot;color:${CALC_CAT_COL[cat]}&quot;>${CALC_CAT_SYM[cat]}</span>'">`;
 }
 function calcMoveIndex() {
     if (calcMoveIdx && calcMoveIdx.gen === calcState.gen) return calcMoveIdx.list;
@@ -5963,7 +5969,7 @@ function profileOpen() {
         <div id="profGrid"></div>
         <div class="prof-find"><input id="profFind" class="ab-modal-input" list="profList" placeholder="Search any Pokémon…" autocomplete="off"><label class="prof-shiny"><input type="checkbox" id="profShiny"> Shiny</label></div>
         <datalist id="profList"></datalist></details>
-        <details class="prof-sec"><summary><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/heart-scale.png" alt="" onerror="this.remove()">Favorites</summary>
+        <details class="prof-sec"><summary>Favorites</summary>
         <div class="bk-h">Favorite Pokémon</div>
         <div class="prof-find"><input id="profFav" class="ab-modal-input" list="profList" placeholder="Search a Pokémon…" autocomplete="off"><button type="button" class="pill-btn prof-clr" id="profFavX" title="Clear">✕</button></div>
         <div class="bk-h">Favorite region</div>
@@ -6998,7 +7004,7 @@ function dexAbilSug(v) {
 }
 function dexHold(body) { const h = body.offsetHeight; if (h) body.style.minHeight = h + 'px'; }   // keep the page from shrinking (and snapping to the top) while a view loads
 function dexPlace(body, y) {
-    if (dexState.arrive && y == null) { dexState.arrive = false; window.scrollTo(0, Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70)); return; }   // keep the reader where they were; only pull the page up if the new view starts above the screen
+    if (dexState.arrive && y == null) { dexState.arrive = false; window.scrollTo(0, Math.max(0, body.getBoundingClientRect().top + window.scrollY - 12)); return; }   // keep the reader where they were; only pull the page up if the new view starts above the screen
     if (y != null) { window.scrollTo(0, y); return; }
     const t = Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70);
     if (window.scrollY > t) window.scrollTo(0, t);
@@ -7014,7 +7020,7 @@ function dexPickMove(m) {
     dexUpdate();
 }
 function dexClearMove() { dexState.move = null; dexState.from = null; const inp = document.getElementById('dxM'); if (inp) inp.value = ''; dexUpdate(); }
-function dexOpen(id) { dexState.y = window.scrollY; dexState.sel = id; dexState.form = null; dexUpdate(); }
+function dexOpen(id) { dexState.y = window.scrollY; dexState.sel = id; dexState.form = null; dexState.arrive = true; setTimeout(() => { dexState.arrive = false; }, 5000); dexUpdate(); }   // arrive: scroll down to the Pokémon instead of leaving you above it
 function dexNav(id, form) { dexState.sel = id; dexState.form = form || null; dexUpdate(); }
 function dexBack() { dexState.sel = null; dexState.ret = null; const y = dexState.y || 0; window.scrollTo(0, y); Promise.resolve(dexUpdate()).then(() => window.scrollTo(0, y)); }
 function dexBackToMon() { dexState.abil = null; { const ia = document.getElementById('dxA'); if (ia) ia.value = ''; } const y = dexState.pickY || 0; dexState.sel = dexState.from; dexState.form = dexState.fromForm; Promise.resolve(dexUpdate()).then(() => window.scrollTo(0, y)); }
