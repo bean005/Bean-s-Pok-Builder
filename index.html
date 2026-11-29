@@ -1132,7 +1132,8 @@ html{scrollbar-gutter:stable}
 
 /* V2.52 additions */
 .mode-card.dex-card{border-color:#3a5a8e}.mode-card.dex-card:hover{border-color:#60a5fa;box-shadow:0 12px 40px rgba(96,165,250,.15)}.mode-card.dex-card .mode-badge{background:#60a5fa}
-.home-tools{gap:8px;flex-wrap:wrap}
+.home-tools{gap:8px;flex-wrap:nowrap}
+@media (max-width:560px){.home-tools{gap:5px}.home-tools .pill-btn{height:32px;padding:0 9px 0 5px;gap:4px;font-size:.68rem}.pill-ico{width:20px;height:20px}}
 .cx-hpf{grid-column:span 2}
 .cx-hprow{display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
 .cx-hprow input{width:100%;min-width:0;text-align:center}
@@ -1594,7 +1595,7 @@ details.prof-sec[open]{padding-bottom:10px}
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/pokemon-box-link.png" alt="" onerror="this.remove()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/vs-seeker.png" alt="" onerror="this.remove()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/prism-scale.png" alt="" onerror="this.remove()">Theme</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="thOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/prism-scale.png" alt="" onerror="this.remove()">Theme</button><button type="button" class="pill-btn" onclick="bkOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/pokemon-box-link.png" alt="" onerror="this.remove()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()"><img class="pill-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/vs-seeker.png" alt="" onerror="this.remove()">Showdown</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -7341,7 +7342,7 @@ async function dexDetail(body) {
     const abilTxt = abil.map(a => a.is_hidden ? `${calcEsc(dexName(a.ability.name))} <small>(hidden ability)</small>` : `${norm.length > 1 ? (norm.indexOf(a) + 1) + '. ' : ''}${calcEsc(dexName(a.ability.name))}`).join('<br>');
     const oa = d.sprites.other && d.sprites.other['official-artwork'], art = (dexState.shiny ? ((oa && oa.front_shiny) || d.sprites.front_shiny) : '') || (oa && oa.front_default) || d.sprites.front_default || '';
     const prev = dexCache.species.find(p => p.id === id - 1), next = dexCache.species.find(p => p.id === id + 1);
-    const nav = `<div class="dx-nav">${dexState.ret ? `<button onclick="dexReturn()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexState.ret.lab || DEX_RET_LABEL[dexState.ret.sec] || 'app')}</span></button>` : ''}${dexState.move ? `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexName(dexState.move))}</span></button>` : `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>List</span></button>`}<span class="sp"></span>${prev ? `<button onclick="dexNav(${prev.id})"><span class="pb-ico">‹</span><span>#${dexPad(prev.id)} ${calcEsc(dexName(prev.n))}</span></button>` : ''}${next ? `<button onclick="dexNav(${next.id})">#${dexPad(next.id)} ${calcEsc(dexName(next.n))}<span class="pb-ico">›</span></button>` : ''}</div>`;
+    const nav = `<div class="dx-nav">${dexState.ret ? `<button onclick="dexReturn()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexState.ret.lab || DEX_RET_LABEL[dexState.ret.sec] || 'app')}</span></button>` : ''}${dexState.move ? `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>Back to ${calcEsc(dexName(dexState.move))}</span></button>` : `<button onclick="dexBack()"><span class="pb-ico">‹</span><span>List</span></button>`}<span class="sp"></span>${prev ? `<button onclick="dexNav(${prev.id})"><span class="pb-ico">‹</span><span>#${dexPad(prev.id)} ${calcEsc(dexName(prev.n))}</span></button>` : ''}${next ? `<button onclick="dexNav(${next.id})"><span>#${dexPad(next.id)} ${calcEsc(dexName(next.n))}</span><span class="pb-ico">›</span></button>` : ''}</div>`;
     const formRow = forms.length > 1 ? `<div class="dx-forms"><span class="dx-note">Forms</span>${forms.map(f => `<button class="dx-form${f.name === d.name ? ' on' : ''}${f.kind === 'x' ? ' mega' : ''}" onclick="dexState.form='${f.name}';dexUpdate()">${calcEsc(f.label)}</button>`).join('')}</div>` : '';
     // ---- learnset (selected game)
     const vgs = DEX_VG.filter(v => mvSrc.moves.some(mm => mm.version_group_details.some(x => x.version_group.name === v)));
