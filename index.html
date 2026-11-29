@@ -7048,6 +7048,7 @@ function dexBack() { dexState.sel = null; dexState.ret = null; const y = dexStat
 function dexBackToMon() { dexState.abil = null; { const ia = document.getElementById('dxA'); if (ia) ia.value = ''; } const y = dexState.pickY || 0; dexState.sel = dexState.from; dexState.form = dexState.fromForm; Promise.resolve(dexUpdate()).then(() => window.scrollTo(0, y)); }
 function dexUpdate() {
     const body = document.getElementById('dxBody'); if (!body || !dexCache.species) return;
+    body.style.opacity = ''; body.style.pointerEvents = '';
     if (dexState.cmp) return dexCmpView(body);
     if (dexState.sel) return dexDetail(body);
     body.style.minHeight = '';
@@ -7343,10 +7344,11 @@ function dexFillAbilities(root) {
 async function dexDetail(body) {
     const id = dexState.sel, was = body.dataset.v === 'detail' || body.dataset.v === 'cmp', keepY = window.scrollY, h0 = body.offsetHeight;
     if (h0 && (was || body.dataset.v === 'abil' || body.dataset.v === 'move')) body.style.minHeight = h0 + 'px';          // hold the height while loading so phones don't snap to the top
-    body.innerHTML = '<div class="dx-note">Loading…</div>';
+    if (was) { body.style.opacity = '.5'; body.style.pointerEvents = 'none'; }   // Pokémon to Pokémon: leave the current page on screen (dimmed) until the next one is ready, so nothing blanks or jumps
+    else body.innerHTML = '<div class="dx-note">Loading…</div>';
     const [sp, base] = await Promise.all([dexSpec(id), dexMon(id)]);
     if (dexState.sel !== id) return;
-    if (!sp || !base) { body.style.minHeight = ''; body.innerHTML = '<button class="guide-back" onclick="dexBack()"><span class="pb-ico">‹</span>Back</button><div class="dx-note">Couldn\'t load this Pokémon (check your connection).</div>'; return; }
+    if (!sp || !base) { body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; body.innerHTML = '<button class="guide-back" onclick="dexBack()"><span class="pb-ico">‹</span>Back</button><div class="dx-note">Couldn\'t load this Pokémon (check your connection).</div>'; return; }
     const forms = dexForms(sp);
     const fname = forms.some(f => f.name === dexState.form) ? dexState.form : base.name;
     const d = fname === base.name ? base : ((await dexMon(fname)) || base);
@@ -7419,7 +7421,7 @@ async function dexDetail(body) {
         <div class="dx-note">Hover a move (or tap ⓘ) for what it does; tap it for full details and every Pokémon that learns it.</div>` + nav;
     dexFillMoves(cur.slice());
     dexFillAbilities(body);
-    body.dataset.v = 'detail'; body.style.minHeight = ''; dexPlace(body, was ? keepY : null);
+    body.dataset.v = 'detail'; body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; dexPlace(body, was ? keepY : null);
 }
 
 /* ===== Dex extras: type filter, stat sort, shiny toggle ===== */
@@ -7995,7 +7997,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===================== RANGER SIDE GAME ===================== */
-const RG_LEGS = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
+const RG_LEGS = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
 const RG_PSEUDO = new Set([149,248,373,376,445,635,706,784,887,998]);   // Dragonite, Tyranitar, Salamence, Metagross, Garchomp, Hydreigon, Goodra, Kommo-o, Dragapult, Baxcalibur
 /* signature moves for the cover legendaries and the other Pokémon over 600 base stats: [move, pattern, colour, option] */
 const RG_SIG = {
@@ -8125,7 +8127,7 @@ function rgRecord(id, shiny) {
 function rgBattle(id, shiny) {
     const tier = rgTier(id), boss = tier > 0, n = Object.keys(rgCaught()).length;
     let hpMax = rgHpFor(id, tier), tMax = rgTimeFor(id, tier), r = tier === 2 ? 40 : tier === 1 ? 34 : 28, spd = tier === 2 ? 1.5 : tier === 1 ? 1.25 : 1;
-    const gm = guideState.view === 'guide' && GAME_TEAMS[guideState.game], mt = gm && GAME_META[guideState.game];
+    const gm = guideState.view === 'guide' && (typeof currentSection === 'undefined' || currentSection === 'guide') && GAME_TEAMS[guideState.game], mt = gm && GAME_META[guideState.game];
     let seen = { n: 0, b: 0 }; try { seen = Object.assign(seen, JSON.parse(localStorage.getItem('beanRangerSeen') || '{}')); } catch (e) {}
     const showHint = boss ? seen.b < 2 : seen.n < 2; if (boss) seen.b++; else seen.n++;      // the tip only shows for your first 2 encounters (and first 2 bosses)
     try { localStorage.setItem('beanRangerSeen', JSON.stringify(seen)); } catch (e) {}
