@@ -3058,7 +3058,7 @@ function loadTeamById(id) {
         p._data.abilities=zaMegaDB[k].abilities.slice(); p._data.baseAbilities=(zaMegaDB[k].baseAbilities||[]).slice();
         if(!p._data.abilities.includes(p.ability)) p.ability=p._data.abilities[0];
     });
-    pokemonList.forEach(p=>{prefetchLearnsetMoveData(p);prefetchAbilityData(p);});
+    pokemonList.forEach(p=>{ if (p.expanded) prefetchLearnsetMoveData(p); prefetchAbilityData(p); });   // a card's full move list is only fetched when it's opened, so switching teams stays quick
     document.getElementById('teamNameInput').value = currentTeamName;
     document.getElementById('modeBadge').textContent = currentMode === 'regular' ? '6-MON' : '30-MON DRAFT';
     document.getElementById('poolLabel').textContent = currentMode === 'draft' ? 'Draft Pool' : 'Pokémon';
@@ -3356,7 +3356,12 @@ async function prefetchAbilityData(p) {
         .filter(slug => !abilityDescriptions[slug.replace(/-/g,' ')] && !abilityDescriptions[slug] && !abilityDetailCache[slug]);
     if (slugs.length === 0) return;
     await Promise.all(slugs.map(s=>fetchAbilityDetail(s)));
-    render();
+    renderSoon();
+}
+let _renderQueued = false;
+function renderSoon() {   // several Pokémon finishing at once only trigger one redraw
+    if (_renderQueued) return; _renderQueued = true;
+    setTimeout(() => { _renderQueued = false; render(); }, 150);
 }
 
 // Nature mint colors — keyed by the stat that's boosted
@@ -4975,6 +4980,7 @@ async function toggleExpand(name) {
     if(p.expanded){
         const fetches=p.moves.filter(m=>m).map(m=>{const slug=m.toLowerCase().replace(/\s+/g,'-');return moveCache[slug]?Promise.resolve():fetchMoveData(slug);});
         await Promise.all(fetches);
+        prefetchLearnsetMoveData(p);
     }
     render();
 }
@@ -8017,6 +8023,8 @@ const rgSecs = b => b >= 550 ? 20 : b >= 400 ? 25 : 30;   // timer: 0-399 = 30s,
 const rgTimeFor = (id, tier) => _rgBst[id] ? rgSecs(_rgBst[id]) : (tier > 0 ? 20 : 30);
 const rgHpFor = (id, tier) => _rgBst[id] ? rgCircles(_rgBst[id]) : (tier === 2 ? 7 : tier === 1 ? 6 : 4);
 const _rgTypes = {};
+const _rgPre = {};
+const rgPreload = env => { if (!env || _rgPre[env]) return; _rgPre[env] = new Image(); _rgPre[env].src = 'habitats/' + env + '.jpg'; };   // keeps the picture in the browser's cache so the encounter opens with it already loaded
 const rgTypes = id => _rgTypes[id] || (_rgTypes[id] = fetch('https://pokeapi.co/api/v2/pokemon/' + id).then(r => r.json()).then(d => d.types.map(t => t.type.name)).catch(() => []));
 /* titles for the Trainer Guide's title list; self-contained so it works whenever the profile is drawn */
 function rgTitleDefs() {
@@ -8072,6 +8080,7 @@ function rgSitX() {   // pick a spot along the bottom edge that isn't covering a
 function rgSpawn() {
     if (!rgSet().on || document.hidden || rgBusy() || document.querySelector('.rg-roam') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return false;
     const id = rgPick(), shiny = Math.random() < 1 / 151; rgBstLoad(id);
+    Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => { try { rgPreload(rgScene(ty, hab)[0]); } catch (e) {} });   // warm up its habitat and background while it's still on screen
     const src = profileImg(id, shiny), H = window.innerHeight, Y = window.scrollY, X = window.scrollX, r0 = Math.random();
     let kind = r0 < 0.3 ? 'hide' : r0 < 0.65 ? 'sit' : r0 < 0.85 ? 'peek' : 'run', el = null, im = null;
     const wrap = k => { el = document.createElement('div'); el.className = 'rg-roam ' + k; im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false; el.appendChild(im); };
@@ -8134,7 +8143,7 @@ function rgBattle(id, shiny) {
     if (boss) { box.classList.add(tier === 2 ? 'rg-t2' : 'rg-t1'); banner(tier === 2 ? 'Boss' : 'Mini-boss', tier === 2 ? '' : 'mini'); }
     const close = () => { if (closed) return; closed = true; done = true; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', esc); rgUnlock(); }, esc = e => { if (e.key === 'Escape') close(); };
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => {            // the background is a scene that matches the Pokémon's habitat
-        if (done) return; const sc = rgScene(ty, hab); box.dataset.env = sc[0];
+        if (done) return; const sc = rgScene(ty, hab); rgPreload(sc[0]); box.dataset.env = sc[0];
         if (!gm) {
             const e = RG_ENV[ty[0]], e2 = ty[1] && RG_ENV[ty[1]];
             if (e) { box.style.setProperty('--rg1', `color-mix(in srgb,${e[2]} 38%,#0b1530)`); box.style.setProperty('--rg2', `color-mix(in srgb,${(e2 || e)[2]} 26%,#0b1530)`); }
