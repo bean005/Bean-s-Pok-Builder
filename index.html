@@ -1339,7 +1339,7 @@ details.prof-sec[open]{padding-bottom:10px}
 .gv-bl{font-size:.64rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .gv-bd{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;background:var(--bg2);border:2px dashed var(--border2);transition:transform .15s,border-color .15s,box-shadow .15s}
 .gv-bd img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated;filter:grayscale(1) brightness(.3);opacity:.75;transition:filter .2s,opacity .2s}
-.gv-bd.on{border:2px solid var(--g1);background:color-mix(in srgb,var(--g1) 22%,var(--bg2));box-shadow:0 0 10px color-mix(in srgb,var(--g1) 55%,transparent)}
+.gv-bd.on{border:2px solid transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--g1) 24%,var(--bg2)),color-mix(in srgb,var(--g2) 24%,var(--bg2))) padding-box,linear-gradient(135deg,var(--g1),var(--g2)) border-box;box-shadow:-3px 0 10px color-mix(in srgb,var(--g1) 50%,transparent),3px 0 10px color-mix(in srgb,var(--g2) 50%,transparent)}.gv-bd.on:hover{border-color:transparent}
 .gv-bd.on img{filter:none;opacity:1}
 .gv-bd:hover{transform:translateY(-2px);border-color:var(--accent)}
 .gv-bn{font-size:.78rem;font-weight:800;color:var(--muted)}.gv-bd.on .gv-bn{color:var(--text)}
@@ -5774,7 +5774,8 @@ const PROFILE_BALL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/s
 function profileGet() {
     try { const o = JSON.parse(localStorage.getItem('beanProfile') || '{}') || {}; const top = Array.isArray(o.top) ? o.top.slice(0, 6).map(x => String(x || '').slice(0, 40)) : []; while (top.length < 6) top.push('');
         const ts = Array.isArray(o.ts) ? o.ts.slice(0, 6).map(Boolean) : []; while (ts.length < 6) ts.push(false);
-        return { ts, title: String(o.title || '').slice(0, 30), type: String(o.type || '').slice(0, 12), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '', badge: String(o.badge || '').slice(0, 40), name: String(o.name || '').slice(0, 20), id: +o.id || 0, av: String(o.av || '').slice(0, 40), shiny: !!o.shiny, bd: o.bd === 'w' ? 'w' : '', fav: String(o.fav || '').slice(0, 40), region: String(o.region || '').slice(0, 20), top }; }
+        let ttl = String(o.title || ''); try { const dd = guideTitleDefs().find(x => x.alts && x.alts.includes(ttl)); if (dd) ttl = dd.t; } catch (e) {}
+        return { ts, title: ttl.slice(0, 48), type: String(o.type || '').slice(0, 12), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '', badge: String(o.badge || '').slice(0, 40), name: String(o.name || '').slice(0, 20), id: +o.id || 0, av: String(o.av || '').slice(0, 40), shiny: !!o.shiny, bd: o.bd === 'w' ? 'w' : '', fav: String(o.fav || '').slice(0, 40), region: String(o.region || '').slice(0, 20), top }; }
     catch (e) { return { ts: [false, false, false, false, false, false], title: '', type: '', color: '', badge: '', name: '', id: 0, av: '', shiny: false, bd: '', fav: '', region: '', top: ['', '', '', '', '', ''] }; }
 }
 function profileSave(p) { try { localStorage.setItem('beanProfile', JSON.stringify({ title: p.title || '', type: p.type || '', color: p.color || '', badge: p.badge || '', ts: p.ts || [], name: p.name, id: p.id, av: p.av || '', shiny: p.shiny, bd: p.bd === 'w' ? 'w' : '', fav: p.fav || '', region: p.region || '', top: p.top || [] })); } catch (e) {} try { const b = document.querySelector('.calc-banner'); if (b && typeof calcAvatarHTML === 'function') b.innerHTML = calcAvatarHTML('you') + '<span class="cb-vs">VS</span>' + calcAvatarHTML('opp'); } catch (e) {} }   // saved like everything else, so it syncs too
@@ -6485,12 +6486,17 @@ try { profileRender(); } catch (e) {}
 function guideGameFull(id) { const p = guideProgOf(id); return p[1] > 0 && p[0] === p[1]; }
 function guideGroupIds(grp) { return Object.keys(GAME_TEAMS).filter(id => GAME_TEAMS[id].grp === grp); }
 function guideGroupFull(grp) { const ids = guideGroupIds(grp); return ids.length > 0 && ids.every(guideGameFull); }
-const guideGameTitleName = id => String(GAME_TEAMS[id].name).replace(/\s*\(.*\)\s*$/, '').split(' / ')[0];
+const GUIDE_ABBR = { rb: 'RB', frlg: 'FRLG', gsc: 'GSC', hgss: 'HGSS', rs: 'RS', oras: 'ORAS', dp: 'DP', bdsp: 'BDSP', bw: 'BW', b2w2: 'B2W2', xy: 'XY', sm: 'SM', usum: 'USUM', swsh: 'SwSh', sv: 'SV' };   // two-version games are titled by their short name
+const guideFullGameName = id => String(GAME_TEAMS[id].name).replace(/\s*\(.*\)\s*$/, '');
+const guideGameTitleName = id => GUIDE_ABBR[id] || (/^cb_/.test(id) ? guideFullGameName(id).replace(': ', ' ') : guideFullGameName(id).split(' / ')[0]);   // Cobbleverse titles read "Cobbleverse Hoenn Master"
+const guideOldTitleNames = id => [guideFullGameName(id).split(' / ')[0] + ' Master', guideFullGameName(id) + ' Master'];   // earlier names of these titles, so saved profiles still match
 function guideTitleDefs() {   // every unlockable title: one per game, one per region, plus Pokémon Master
     const out = [];
     try {
-        Object.entries(GAME_TEAMS).forEach(([id, g]) => { if (GAME_YEAR[id]) out.push({ t: guideGameTitleName(id) + ' Master', kind: 'game', id, ok: guideGameFull(id), hint: 'beat ' + g.name }); });
+        Object.entries(GAME_TEAMS).forEach(([id, g]) => { if (GAME_YEAR[id] || /^cb_/.test(id)) out.push({ t: guideGameTitleName(id) + ' Master', alts: GUIDE_ABBR[id] ? guideOldTitleNames(id) : [], kind: 'game', id, ok: guideGameFull(id), hint: 'beat ' + g.name }); });
         Object.entries(GUIDE_REGION).forEach(([grp, reg]) => out.push({ t: reg + ' Master', kind: 'region', grp, ok: guideGroupFull(grp), hint: 'beat every ' + reg + ' game' }));
+        if (guideGroupIds('Cobbleverse').length) out.push({ t: 'Cobbleverse Master', kind: 'region', grp: 'Cobbleverse', ok: guideGroupFull('Cobbleverse'), hint: 'beat every Cobbleverse region' });
+        out.push({ t: 'Pokémon Champion', kind: 'champ', ok: guideChampFull(), hint: 'beat every main series game' });
         out.push({ t: 'Pokémon Master', kind: 'all', ok: guideAllFull(), hint: 'beat every game' });
     } catch (e) {}
     try { out.push(...rgTitleDefs()); } catch (e) {}
@@ -6498,26 +6504,32 @@ function guideTitleDefs() {   // every unlockable title: one per game, one per r
 }
 const guideUnlockTitles = guideTitleDefs;
 function guideTitleColor(c) { const n = parseInt(String(c).slice(1), 16), l = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * l(n >> 16) + .7152 * l((n >> 8) & 255) + .0722 * l(n & 255); }
+const GUIDE_PAIRED = ['rb', 'frlg', 'gsc', 'hgss', 'rs', 'oras', 'dp', 'bdsp', 'bw', 'b2w2', 'xy', 'sm', 'usum', 'swsh', 'sv'];   // games with two versions, so the title shows both colours
 function guideTitleLook(t) {   // game title = that game's colour; region = gradient of its games; Pokémon Master = gold-to-rainbow
-    const d = guideTitleDefs().find(x => x.t === t); if (!d) return null;
+    const d = guideTitleDefs().find(x => x.t === t || (x.alts && x.alts.includes(t))); if (!d) return null;
+    if (d.kind === 'champ') return { grad: 'linear-gradient(90deg,#ffb300,#fff0a8 50%,#ffb300)' };
     if (d.kind === 'ranger') return d.grad ? { grad: d.grad } : { color: d.color };
+    if (d.kind === 'game' && (GUIDE_PAIRED.includes(d.id) || /^cb_/.test(d.id))) { const m = GAME_META[d.id], mix = c => `color-mix(in srgb, ${c} ${guideTitleColor(c) >= .1 ? 86 : 55}%, #fff)`; return { grad: `linear-gradient(90deg, ${mix(m[0])} 15%, ${mix(m[1])} 85%)` }; }   // first version's colour on the left, second on the right
     if (d.kind === 'game') { const m = GAME_META[d.id] || ['#8ab4ff', '#8ab4ff']; const c = guideTitleColor(m[0]) >= .1 ? m[0] : m[1]; return { color: `color-mix(in srgb, ${c} 78%, #fff)` }; }
-    if (d.kind === 'region') { let cols = []; guideGroupIds(d.grp).forEach(id => { const m = GAME_META[id]; if (m) { cols.push(m[0]); } }); cols = cols.filter((c, i) => cols.indexOf(c) === i); if (cols.length < 2) { const m = GAME_META[guideGroupIds(d.grp)[0]] || ['#8ab4ff', '#fff']; cols = [m[0], m[1]]; } return { grad: `linear-gradient(90deg, ${cols.map(c => `color-mix(in srgb, ${c} 70%, #fff)`).join(', ')})` }; }
+    if (d.kind === 'region') { let cols = []; guideGroupIds(d.grp).forEach(id => { const m = GAME_META[id]; if (m) { cols.push(m[0]); if (GUIDE_PAIRED.includes(id) || /^cb_/.test(id)) cols.push(m[1]); } }); cols = cols.filter((c, i) => cols.indexOf(c) === i); if (cols.length < 2) { const m = GAME_META[guideGroupIds(d.grp)[0]] || ['#8ab4ff', '#fff']; cols = [m[0], m[1]]; } return { grad: `linear-gradient(90deg, ${cols.map(c => `color-mix(in srgb, ${c} 70%, #fff)`).join(', ')})` }; }
     return { grad: 'linear-gradient(90deg,#ffd54f,#ff8a65,#f06292,#ba68c8,#4fc3f7)' };
 }
 function profileTitleHTML(t) {
-    try { const k = guideTitleLook(t); if (k) return k.grad ? `<span class="ttl ttl-grad" style="background-image:${k.grad}">${calcEsc(t)}</span>` : `<span class="ttl" style="color:${k.color}">${calcEsc(t)}</span>`; } catch (e) {}
+    try { const k = guideTitleLook(t); if (k && k.parts) return `<span class="ttl">${k.parts.map(p => `<span style="color:${p.color}">${calcEsc(p.text)}</span>`).join('<span style="opacity:.55"> / </span>')}</span>`; if (k) return k.grad ? `<span class="ttl ttl-grad" style="background-image:${k.grad}">${calcEsc(t)}</span>` : `<span class="ttl" style="color:${k.color}">${calcEsc(t)}</span>`; } catch (e) {}
     return calcEsc(t);
 }
 try { profileRender(); } catch (e) {}   // now that the title colours are defined, redraw the home card
 function guideEquipTitle(t) { const p = profileGet(); p.title = t; profileSave(p); profileRender(); showToast('Title set: ' + t); }
 function guideAllFull() { return Object.keys(GAME_TEAMS).every(guideGameFull); }
+const guideMainIds = () => Object.keys(GAME_TEAMS).filter(id => GAME_YEAR[id]);   // the main series games (no Cobbleverse)
+function guideChampFull() { return guideMainIds().every(guideGameFull); }
 function guideToggle(k) {
     const gid = k.split(':')[0], grp = GAME_TEAMS[gid] && GAME_TEAMS[gid].grp;
-    const was = { game: guideGameFull(gid), grp: grp ? guideGroupFull(grp) : false, all: guideAllFull() };
+    const was = { game: guideGameFull(gid), grp: grp ? guideGroupFull(grp) : false, all: guideAllFull(), champ: guideChampFull() };
     const d = guideDone(); if (d[k]) delete d[k]; else d[k] = 1; try { localStorage.setItem('guideDone', JSON.stringify(d)); } catch (e) {} guideRender();
     if (!d[k] || !GAME_TEAMS[gid]) return;
     if (!was.all && guideAllFull()) guideCelebrate('all', gid);
+    else if (!was.champ && guideChampFull()) guideCelebrate('champ', gid);
     else if (grp && !was.grp && guideGroupFull(grp)) guideCelebrate('region', gid);
     else if (!was.game && guideGameFull(gid)) guideCelebrate('game', gid);
 }
@@ -6534,6 +6546,7 @@ function guideCelebrate(kind, gid) {
     const g = GAME_TEAMS[gid], grp = g.grp, region = GUIDE_REGION[grp] || grp, meta = GAME_META[gid] || ['#3b82c4', '#1e3a5f', []];
     let mons = meta[2], title, sub, tag, unlock = '';
     if (kind === 'all') { unlock = 'Pokémon Master'; tag = '👑 Master Trainer'; title = 'You beat every game!'; sub = `All ${Object.keys(GAME_TEAMS).length} games cleared. Nothing left to prove.`; mons = Object.keys(GAME_TEAMS).map(i => (GAME_META[i] || [0, 0, []])[2][0]).filter(Boolean).slice(0, 5); }
+    else if (kind === 'champ') { const ids = guideMainIds(); unlock = 'Pokémon Champion'; tag = '🏆 Champion'; title = 'You beat every main series game!'; sub = `All ${ids.length} main series games cleared.`; mons = ids.map(i => (GAME_META[i] || [0, 0, []])[2][0]).filter(Boolean).slice(0, 5); }
     else if (kind === 'region') { unlock = region + ' Master'; tag = '🏆 Region cleared'; title = `${calcEsc(region)} complete!`; sub = `Every ${calcEsc(grp)} game is done: ` + guideGroupIds(grp).map(i => GAME_TEAMS[i].name).join(', '); mons = [].concat(...guideGroupIds(grp).map(i => (GAME_META[i] || [0, 0, []])[2])).filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 4); }
     else { unlock = guideGameTitleName(gid) + ' Master'; const p = guideProgOf(gid); tag = 'Game complete'; title = g.name; sub = `All ${p[1]} trainers beaten${GAME_YEAR[gid] ? ' · Released ' + GAME_YEAR[gid] : ''}`; }
     const old = document.getElementById('gcPop'); if (old) old.remove();
@@ -7915,7 +7928,7 @@ function gsOpen() {
         if (mons.items.length) h += `<div class="gs-h">Pokémon</div>` + mons.items.map(p => item('mon', p.n, TK_IMG + p.id + '.png', dexName(p.n), '#' + p.id)).join('') + (mons.n > 5 ? item('dexq', raw, '@.dex-card .mode-img', `See all ${mons.n} in the Pokédex`, 'Filter, sort and compare there', 'gs-more') : '');
         const tr = []; try { Object.keys(GAME_TEAMS).forEach(id => (GAME_TEAMS[id].trainers || []).forEach((t, ti) => { if (rank(t.n, nq) >= 0) tr.push({ id, ti, n: t.n, r: rank(t.n, nq) }); })); } catch (e) {}
         tr.sort((a, b) => a.r - b.r);
-        if (tr.length) h += `<div class="gs-h">Trainers</div>` + tr.slice(0, 6).map(t => item('tr', t.id + '|' + t.ti, '@.guide-card .mode-img', t.n, guideGameTitleName(t.id))).join('') + (tr.length > 6 ? `<div class="dx-note" style="font-size:.72rem;color:var(--muted);padding:2px 8px">${tr.length - 6} more. Add a game name or a bit more of the name to narrow it down.</div>` : '');
+        if (tr.length) h += `<div class="gs-h">Trainers</div>` + tr.slice(0, 6).map(t => item('tr', t.id + '|' + t.ti, '@.guide-card .mode-img', t.n, guideFullGameName(t.id))).join('') + (tr.length > 6 ? `<div class="dx-note" style="font-size:.72rem;color:var(--muted);padding:2px 8px">${tr.length - 6} more. Add a game name or a bit more of the name to narrow it down.</div>` : '');
         const mv = pick(dexCache.moves || [], m => dexName(m), nq, 4); if (mv.items.length) h += `<div class="gs-h">Moves</div>` + mv.items.map(m => item('mv', m, '', dexName(m), 'Open in the Pokédex')).join('');
         const ab = pick(dexCache.abils || [], a => dexName(a), nq, 4); if (ab.items.length) h += `<div class="gs-h">Abilities</div>` + ab.items.map(a => item('ab', a, '', dexName(a), 'Open in the Pokédex')).join('');
         const tm = savedTeams.filter(t => rank(t.name || '', nq) >= 0 || (t.pokemonList || []).some(p => rank(p.name || '', nq) >= 0)).slice(0, 4);
