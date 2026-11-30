@@ -8133,10 +8133,34 @@ const RG_ENV = { normal:['','Open field','#a8a77a'], fire:['','Volcano','#ee8130
 const RG_SC = { plains:['','Open plains'], forest:['','Forest'], cave:['','Cave'], sky:['','Open sky'], ocean:['','Ocean'], swamp:['','Swamp'], cliffs:['','Cliffs'], savanna:['','Savanna'], desert:['','Desert'], city:['','City'], snow:['','Snowfield'], volcano:['','Volcano'], night:['','Haunted night'] };
 const RG_T2S = { normal:'plains', fire:'volcano', water:'ocean', electric:'city', grass:'forest', ice:'snow', fighting:'cliffs', poison:'swamp', ground:'desert', flying:'sky', psychic:'sky', bug:'forest', rock:'cave', ghost:'night', dragon:'cliffs', dark:'night', steel:'city', fairy:'plains' };
 const RG_H2S = { cave:'cave', forest:'forest', grassland:'plains', mountain:'cliffs', 'rough-terrain':'savanna', sea:'ocean', urban:'city', 'waters-edge':'swamp' };
-function rgScene(ty, hab) {   // strong types always get their own scene; otherwise the Pokémon's habitat decides
-    const strong = ['fire', 'water', 'ice', 'flying', 'poison', 'ghost', 'ground'], t0 = (ty && ty[0]) || 'normal';
-    let k = strong.includes(t0) ? RG_T2S[t0] : (RG_H2S[hab] || RG_T2S[t0] || 'plains');
-    if (t0 === 'ground' && hab === 'rough-terrain') k = 'savanna';
+/* Hand-picked scenes for Pokémon the automatic rules get wrong (dex number -> scene). Add more lines here any time. */
+const RG_OVR = {
+    143:'forest',                                   // Snorlax
+    851:'ocean', 852:'ocean', 739:'ocean', 740:'snow',   // Clobbopus, Grapploct, Crabrawler, Crabominable
+    602:'cave', 603:'cave', 604:'cave',             // Tynamo line
+    574:'city', 575:'city', 576:'city', 577:'cave', 578:'cave', 579:'cave',   // Gothita line (city), Solosis line (cave)
+    747:'ocean', 748:'ocean', 690:'ocean', 691:'ocean', 904:'ocean', 871:'ocean', // Mareanie, Toxapex, Skrelp, Dragalge, Overqwil, Pincurchin
+    618:'swamp', 769:'desert', 770:'desert',        // Stunfisk, Sandygast, Palossand
+    610:'cave', 611:'cave', 612:'cave', 704:'swamp', 705:'swamp', 706:'swamp', 696:'cliffs', 697:'cliffs', 967:'plains',   // Axew line, Goomy line, Tyrunt, Tyrantrum, Cyclizar
+    532:'city', 533:'city', 534:'city', 538:'city', 539:'city', 674:'forest', 675:'forest', 766:'forest', 865:'plains', 870:'plains', 891:'cliffs', 892:'cliffs', 889:'cliffs', 647:'ocean',   // fighting types
+    522:'savanna', 523:'savanna', 694:'desert', 695:'desert', 848:'city', 849:'city', 938:'swamp', 939:'swamp',   // Blitzle, Zebstrika, Helioptile, Heliolisk, Toxel, Toxtricity, Tadbulb, Bellibolt
+    517:'night', 518:'night', 765:'forest', 686:'ocean', 687:'ocean',    // Munna, Musharna, Oranguru, Inkay, Malamar
+    878:'savanna', 879:'savanna', 968:'desert', 965:'city', 966:'city',   // Cufant, Copperajah, Orthworm, Varoom, Revavroom
+    585:'forest', 586:'forest', 775:'forest', 568:'city', 569:'city', 757:'volcano', 758:'volcano', 944:'forest', 945:'forest',   // Deerling, Sawsbuck, Komala, Trubbish, Garbodor, Salandit, Salazzle, Shroodle, Grafaiai
+    529:'cave', 530:'cave', 660:'plains', 749:'savanna', 750:'savanna', 874:'plains',   // Drilbur, Excadrill, Diggersby, Mudbray, Mudsdale, Stonjourner
+    556:'desert', 946:'desert', 947:'desert', 948:'forest', 949:'forest'   // Maractus, Bramblin, Brambleghast, Toedscool, Toedscruel
+};
+const RG_T2S_NH = Object.assign({}, RG_T2S, { psychic:'plains', fighting:'plains', electric:'plains' });   // used when the Pokémon has no habitat data (Gen 5 and newer, legendaries)
+function rgScene(ty, hab, id) {   // 1) hand-picked list, 2) strong types, 3) the Pokémon's habitat, 4) no habitat: look at both types
+    const strong = ['fire', 'water', 'ice', 'flying', 'poison', 'ghost', 'ground'], t0 = (ty && ty[0]) || 'normal', t1 = ty && ty[1];
+    let k;
+    if (id && RG_OVR[id]) k = RG_OVR[id];
+    else if (strong.includes(t0)) k = RG_T2S[t0];
+    else if (RG_H2S[hab]) k = RG_H2S[hab];
+    else if (t1 && ['water', 'ice', 'fire', 'flying', 'ghost', 'ground'].includes(t1)) k = RG_T2S[t1];   // e.g. Rock/Water lives in the ocean, Normal/Flying in the sky
+    else if (t0 === 'fighting' && (t1 === 'rock' || t1 === 'dragon')) k = 'cliffs';
+    else k = RG_T2S_NH[t0] || 'plains';
+    if (!(id && RG_OVR[id]) && t0 === 'ground' && hab === 'rough-terrain') k = 'savanna';
     return [k, RG_SC[k][0], RG_SC[k][1]];
 }
 const _rgHab = {};
@@ -8227,7 +8251,7 @@ function rgSitX() {   // pick a spot along the bottom edge that isn't covering a
 function rgSpawn() {
     if (!rgSet().on || document.hidden || rgBusy() || document.querySelector('.rg-roam') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return false;
     const id = rgPick(), shiny = Math.random() < 1 / 100; rgBstLoad(id);
-    Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => { try { rgPreload(rgScene(ty, hab)[0]); } catch (e) {} });   // warm up its habitat and background while it's still on screen
+    Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => { try { rgPreload(rgScene(ty, hab, id)[0]); } catch (e) {} });   // warm up its habitat and background while it's still on screen
     const src = profileImg(id, shiny), H = window.innerHeight, Y = window.scrollY, X = window.scrollX, r0 = Math.random();
     let kind = r0 < 0.3 ? 'hide' : r0 < 0.65 ? 'sit' : r0 < 0.85 ? 'peek' : 'run', el = null, im = null;
     const wrap = k => { el = document.createElement('div'); el.className = 'rg-roam ' + k; im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false; el.appendChild(im); };
@@ -8293,7 +8317,7 @@ function rgBattle(id, shiny) {
     if (boss) { box.classList.add(tier === 2 ? 'rg-t2' : 'rg-t1'); banner(tier === 2 ? 'Boss' : 'Mini-boss', tier === 2 ? '' : 'mini'); }
     const close = () => { if (closed) return; closed = true; if (!done) rgMiss(id, true, shiny); done = true; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', esc); rgUnlock(); }, esc = e => { if (e.key === 'Escape') close(); };
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => {            // the background is a scene that matches the Pokémon's habitat
-        if (done) return; const sc = rgScene(ty, hab); rgPreload(sc[0]); box.dataset.env = sc[0];
+        if (done) return; const sc = rgScene(ty, hab, id); rgPreload(sc[0]); box.dataset.env = sc[0];
         if (!gm) {
             const e = RG_ENV[ty[0]], e2 = ty[1] && RG_ENV[ty[1]];
             if (e) { box.style.setProperty('--rg1', `color-mix(in srgb,${e[2]} 38%,#0b1530)`); box.style.setProperty('--rg2', `color-mix(in srgb,${(e2 || e)[2]} 26%,#0b1530)`); }
