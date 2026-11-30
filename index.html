@@ -1153,7 +1153,9 @@ html{scrollbar-gutter:stable}
 .cx-hpf{grid-column:span 2}
 .cx-hprow{display:flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
 .cx-hprow input{width:100%;min-width:0;text-align:center}
-.cx-hprow .cx-hp-pct{flex:0 0 46px}.cx-hprow .cx-hp-abs{flex:0 0 58px}
+.cx-hprow .cx-hp-pct{flex:0 0 58px}.cx-hprow .cx-hp-abs{flex:0 0 72px}.cx-hprow input{padding-left:4px;padding-right:4px}   /* wide enough for 100% and a 4-digit HP */
+.cx-abf{grid-column:span 2}   /* ability gets two columns so long names (Neutralizing Gas, Supersweet Syrup, Orichalcum Pulse) aren't cut off */
+.cx-abf .cx-abwrap select{min-width:0;text-overflow:ellipsis}
 .cx-hprow b{font-size:.74rem;color:var(--muted);font-weight:600;white-space:nowrap}
 .dx-act{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .dx-cmp{width:100%;border-collapse:collapse;margin:8px 0}
@@ -1509,7 +1511,7 @@ canvas.rg-shake{animation:rgShake .32s linear}
   .tk-ov{padding-top:2vh}
   .tk-box{padding:18px 14px}
 }
-@media(max-width:480px){.cx-hpf{grid-column:1/-1}.tk-hunt{flex-wrap:wrap}.tk-hb{flex-direction:row;width:100%;flex-wrap:wrap}.tk-hb .tk-plus{flex:1}.th-sw{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.cx-hpf,.cx-abf{grid-column:1/-1}.tk-hunt{flex-wrap:wrap}.tk-hb{flex-direction:row;width:100%;flex-wrap:wrap}.tk-hb .tk-plus{flex:1}.th-sw{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:380px){.home-mini{grid-template-columns:1fr}}
 @media(hover:none){.gs-bar kbd{display:none}}
 
@@ -2800,7 +2802,7 @@ function calcActiveCard(side, i, p) {
         <div class="cx-grid">
             <label class="cx-f">Level<input type="number" min="1" max="100" value="${p.level}" onchange="calcSet('${side}',${i},'level',this.value)"></label>
             <label class="cx-f">Nature<select onchange="calcSet('${side}',${i},'nature',this.value)">${natures}</select></label>
-            <label class="cx-f">Ability<span class="cx-abwrap"><select onchange="calcAbilityChange('${side}',${i},this)">${sel(abilities, p.ability)}${customAbOptions(p)}</select>${customAbIcons(p, `calcRemoveCustomAbility('${side}',${i})`)}</span></label>
+            <label class="cx-f cx-abf">Ability<span class="cx-abwrap"><select onchange="calcAbilityChange('${side}',${i},this)">${sel(abilities, p.ability)}${customAbOptions(p)}</select>${customAbIcons(p, `calcRemoveCustomAbility('${side}',${i})`)}</span></label>
             <label class="cx-f">Status<select onchange="calcSet('${side}',${i},'status',this.value)">${status}</select></label>
             <label class="cx-f cx-hpf">HP <span class="cx-hprow"><input type="number" class="cx-hp-pct" id="cxHpP-${side}-${i}" min="1" max="100" value="${p.cHP}" aria-label="HP percent" onfocus="this.select()" oninput="calcHpIn('${side}',${i},'pct',this.value)" onchange="calcHpIn('${side}',${i},'pct',this.value,1)"><b>%</b><input type="number" class="cx-hp-abs" id="cxHpA-${side}-${i}" min="1" max="${fin.hp}" value="${calcCurHP(p, fin.hp || 1)}" aria-label="Current HP" onfocus="this.select()" oninput="calcHpIn('${side}',${i},'abs',this.value)" onchange="calcHpIn('${side}',${i},'abs',this.value,1)"><b id="cxHpM-${side}-${i}">/ ${fin.hp}</b></span></label>
             ${calcState.gen === 8 ? `<div class="cx-tgcell" title="Dynamax / Gigantamax only raises HP (1.5x at Dynamax Lv 0, up to 2x at Lv 10). Atk, Def, Sp. Atk, Sp. Def and Speed don't change.">${cxMonTg(!!p.cDmax, 'D', 'Dynamax', side, i, 'dmax')}</div>` : ''}
@@ -8213,11 +8215,13 @@ let _rgLock = 0, _rgY = 0;
 function rgLock() { if (_rgLock++) return; _rgY = window.scrollY; document.body.style.top = -_rgY + 'px'; document.body.classList.add('rg-lock'); }
 function rgUnlock() { if (!_rgLock || --_rgLock) return; document.body.classList.remove('rg-lock'); document.body.style.top = ''; const y = _rgY; window.scrollTo({ top: y, left: 0, behavior: 'instant' }); requestAnimationFrame(() => window.scrollTo({ top: y, left: 0, behavior: 'instant' })); }
 const rgBusy = () => !!document.querySelector('.rg-ov,.modal-overlay,.gcpop-ov');
-function rgPick() {
-    const c = rgCaught(), n = Object.keys(c).length;
-    if (n >= 25 && Math.random() < 0.07) { const b = Array.from(RG_LEGS); return b[(Math.random() * b.length) | 0]; }
-    if (n >= 12 && Math.random() < 0.08) { const b = Array.from(RG_PSEUDO); return b[(Math.random() * b.length) | 0]; }
-    for (let t = 0; t < 4; t++) {
+const _rgSeen = new Set();   // species that have already shown up on this visit
+function rgPick(shiny) {   // no repeats: skips anything you've already caught or already seen this visit. Shiny ones may repeat.
+    const c = rgCaught(), n = Object.keys(c).length, ok = id => shiny || (!c[id] && !_rgSeen.has(id));
+    const fromSet = set => { const b = Array.from(set).filter(ok); return b.length ? b[(Math.random() * b.length) | 0] : 0; };
+    if (n >= 25 && Math.random() < 0.07) { const id = fromSet(RG_LEGS); if (id) return id; }
+    if (n >= 12 && Math.random() < 0.08) { const id = fromSet(RG_PSEUDO); if (id) return id; }
+    for (let t = 0; t < 40; t++) {
         let lo = 1, hi = 1025; const gm = guideState.view === 'guide' && (typeof currentSection === 'undefined' || currentSection === 'guide') && GAME_TEAMS[guideState.game];
         const rr = gm && (RG_REGION[guideState.game] || (DEX_GENS[gm.gen] && DEX_GENS[gm.gen]));
         if (rr && Math.random() < 0.7) { lo = rr[0]; hi = rr[1]; }
@@ -8225,8 +8229,11 @@ function rgPick() {
             const sid = Number(dexState.sel), dg = Object.values(DEX_GENS).find(g => sid >= g[0] && sid <= g[1]);
             if (dg) { lo = dg[0]; hi = dg[1]; }
         }
-        const id = lo + ((Math.random() * (hi - lo + 1)) | 0); if (!rgIsBoss(id) && (!c[id] || t === 3 || Math.random() < 0.3)) return id;
+        const id = lo + ((Math.random() * (hi - lo + 1)) | 0); if (!rgIsBoss(id) && ok(id)) return id;
     }
+    const left = []; for (let id = 1; id <= 1025; id++) if (!rgIsBoss(id) && ok(id)) left.push(id);   // the region was used up: look anywhere
+    if (left.length) return left[(Math.random() * left.length) | 0];
+    for (let t = 0; t < 40; t++) { const id = 1 + ((Math.random() * 1025) | 0); if (!rgIsBoss(id)) return id; }   // caught everything: repeats are fine again
     return 25;
 }
 const rgInter = n => !!(n && n.closest && n.closest('a,button,input,select,textarea,label,summary,[role="button"],[onclick]'));
@@ -8250,7 +8257,7 @@ function rgSitX() {   // pick a spot along the bottom edge that isn't covering a
 }
 function rgSpawn() {
     if (!rgSet().on || document.hidden || rgBusy() || document.querySelector('.rg-roam') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return false;
-    const id = rgPick(), shiny = Math.random() < 1 / 100; rgBstLoad(id);
+    const shiny = Math.random() < 1 / 100, id = rgPick(shiny); _rgSeen.add(id); rgBstLoad(id);
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => { try { rgPreload(rgScene(ty, hab, id)[0]); } catch (e) {} });   // warm up its habitat and background while it's still on screen
     const src = profileImg(id, shiny), H = window.innerHeight, Y = window.scrollY, X = window.scrollX, r0 = Math.random();
     let kind = r0 < 0.3 ? 'hide' : r0 < 0.65 ? 'sit' : r0 < 0.85 ? 'peek' : 'run', el = null, im = null;
