@@ -2444,12 +2444,18 @@ function setCalcFormat(f) { calcState.format = f; calcState.picked = null; rende
 
 /* ---- swapping: tap two slots, or drag (desktop) ---- */
 function calcSwap(side, a, b) { const r = calcState[side].roster; const t = r[a]; r[a] = r[b]; r[b] = t; }
+/* selecting a slot only moves the purple highlight; it does NOT rebuild the page (rebuilding reloads every sprite and the trainer icons, which made everything flicker) */
+function calcPickMark() {
+    const pk = calcState.picked, key = pk ? pk.side + '-' + pk.idx : '';
+    document.querySelectorAll('#calcRoot [data-cxs]').forEach(el => el.classList.toggle('cx-picked', el.dataset.cxs === key));
+}
 function calcTileClick(side, idx) {
     const pk = calcState.picked;
-    if (!pk) { if (calcState[side].roster[idx]) { calcState.picked = { side, idx }; renderCalc(); } return; }
-    if (pk.side === side) { if (pk.idx !== idx) calcSwap(side, pk.idx, idx); calcState.picked = null; }
+    if (!pk) { if (calcState[side].roster[idx]) { calcState.picked = { side, idx }; calcPickMark(); } return; }
+    if (pk.side === side && pk.idx !== idx) { calcSwap(side, pk.idx, idx); calcState.picked = null; renderCalc(); return; }   // a real swap needs a redraw
+    if (pk.side === side) calcState.picked = null;
     else calcState.picked = calcState[side].roster[idx] ? { side, idx } : null;
-    renderCalc();
+    calcPickMark();
 }
 function calcDragStart(e, side, idx) {
     e.dataTransfer.setData('text/plain', side + ':' + idx);
@@ -2764,7 +2770,7 @@ async function calcItemCommit(side, i, val) {
 function calcActiveCard(side, i, p) {
     const picked = calcState.picked && calcState.picked.side === side && calcState.picked.idx === i;
     const dnd = `ondragover="event.preventDefault()" ondrop="calcDrop(event,'${side}',${i})"`;
-    if (!p) return `<div class="cx-card cx-emptycard ${picked ? 'cx-picked' : ''}" ${dnd} onclick="calcTileClick('${side}',${i})">+ Empty slot<span>Load a team or search above</span></div>`;
+    if (!p) return `<div class="cx-card cx-emptycard ${picked ? 'cx-picked' : ''}" data-cxs="${side}-${i}" ${dnd} onclick="calcTileClick('${side}',${i})">+ Empty slot<span>Load a team or search above</span></div>`;
     calcPrep(p);
     const types = (p._data.type || []).map(t => { const c = typeColors[t]; return `<span style="color:${c ? c.text : 'var(--accent)'};font-weight:700">${t}</span>`; }).join(' / ');
     const abilities = Array.from(new Set([].concat(p._data.abilities || [], p._data.baseAbilities || [], isCustomAb(p, p.ability) ? [] : p.ability).filter(a => a && !/^(Unknown|⚠)/.test(a))));
@@ -2785,7 +2791,7 @@ function calcActiveCard(side, i, p) {
             <tr class="cx-row-iv"><th>IVs <small>0–31</small></th>${statsKeys.map(k => `<td><input type="number" class="cx-in-iv" min="0" max="31" value="${p.ivs[k]}" aria-label="${statsName[k]} IVs" onchange="calcSetIV('${side}',${i},'${k}',this)"></td>`).join('')}</tr>
             <tr class="cx-row-fin"><th>Final</th>${statsKeys.map(k => `<td class="cx-fin" id="cxFin-${side}-${i}-${k}">${fin[k]}</td>`).join('')}</tr>
         </tbody></table>`;
-    return `<div class="cx-card ${picked ? 'cx-picked' : ''}" ${dnd}>
+    return `<div class="cx-card ${picked ? 'cx-picked' : ''}" data-cxs="${side}-${i}" ${dnd}>
         <div class="cx-head" draggable="true" ondragstart="calcDragStart(event,'${side}',${i})" onclick="calcTileClick('${side}',${i})" title="Tap to select, then tap another slot to swap">
             <img src="${sprite(p)}" alt="" class="dx-link" title="Open in Dex" onclick="event.stopPropagation();openInDex('${p.name}')" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png'">
             <div class="cx-hinfo"><div class="cx-name">${calcEsc(p.nickname || p.name)}${megaBtnHTML(p, `event.stopPropagation();calcMegaToggle('${side}',${i})`, 'mini')}</div><div>${types}</div><div class="cx-stats" id="cxStats-${side}-${i}">${calcStatLine(p)}</div></div>
@@ -2813,8 +2819,8 @@ function calcActiveCard(side, i, p) {
 function calcBenchTile(side, i, p) {
     const picked = calcState.picked && calcState.picked.side === side && calcState.picked.idx === i;
     const dnd = `ondragover="event.preventDefault()" ondrop="calcDrop(event,'${side}',${i})" onclick="calcTileClick('${side}',${i})"`;
-    if (!p) return `<div class="cx-tile cx-tile-empty ${picked ? 'cx-picked' : ''}" ${dnd}>+</div>`;
-    return `<div class="cx-tile ${picked ? 'cx-picked' : ''}" draggable="true" ondragstart="calcDragStart(event,'${side}',${i})" ${dnd} title="${calcEsc(p.name)}">
+    if (!p) return `<div class="cx-tile cx-tile-empty ${picked ? 'cx-picked' : ''}" data-cxs="${side}-${i}" ${dnd}>+</div>`;
+    return `<div class="cx-tile ${picked ? 'cx-picked' : ''}" data-cxs="${side}-${i}" draggable="true" ondragstart="calcDragStart(event,'${side}',${i})" ${dnd} title="${calcEsc(p.name)}">
         <img src="${sprite(p)}" alt="" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png'">
         <span>${calcEsc(p.nickname || p.name)}</span>
         <button class="cx-x" onclick="event.stopPropagation();calcRemove('${side}',${i})" title="Remove">✕</button></div>`;
