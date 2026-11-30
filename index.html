@@ -8114,7 +8114,7 @@ function rgTitleDefs() {
 const rgSet = () => { try { return Object.assign({ on: true, fav: [] }, JSON.parse(localStorage.getItem('beanRanger') || '{}')); } catch (e) { return { on: true, fav: [] }; } };
 const rgSetSave = o => { try { localStorage.setItem('beanRanger', JSON.stringify(o)); } catch (e) {} };
 const rgCaught = () => { try { return JSON.parse(localStorage.getItem('beanRangerCaught') || '{}') || {}; } catch (e) { return {}; } };   // {id: [times, shinyTimes, firstTime]}, flat so sync merges per Pokémon
-const rgMissed = () => { try { return JSON.parse(localStorage.getItem('beanRangerMissed') || '{}') || {}; } catch (e) { return {}; } };   // {id: [gotAway, failedCatch, lastTime, shinyMisses]}
+const rgMissed = () => { try { const m = JSON.parse(localStorage.getItem('beanRangerMissed') || '{}') || {}, cut = Date.now() - 4 * 3600 * 1000; Object.keys(m).forEach(k => { if (!m[k] || (m[k][2] || 0) < cut) delete m[k]; }); return m; } catch (e) { return {}; } };   // {id: [gotAway, failedCatch, lastTime, shinyMisses]}
 const rgStatGet = () => { try { return JSON.parse(localStorage.getItem('beanRangerStats') || '{}') || {}; } catch (e) { return {}; } };   // {appeared, caught, missed, unseen, since}: a running tally so appeared = caught + missed + not counted
 function rgStat(k) { const t = rgStatGet(); t[k] = (t[k] || 0) + 1; if (!t.since) t.since = Date.now(); try { localStorage.setItem('beanRangerStats', JSON.stringify(t)); } catch (e) {} }
 function rgCry(id) {   // plays the Pokémon's cry when it shows up (needs the page to have been clicked once; the browser blocks sound before that)
@@ -8199,8 +8199,7 @@ function rgSpawn() {
     el.addEventListener('animationend', gone); setTimeout(gone, 12000);   // safety: it can never get stuck on screen
     document.body.appendChild(el); rgStat('appeared'); return true;
 }
-let _rgCount = 0;   // at most 12 per visit so it never gets spammy
-function rgSchedule(first) { setTimeout(function tryIt() { if (_rgCount >= 12) return; if (!rgSpawn()) { setTimeout(tryIt, 20000); return; } _rgCount++; rgSchedule(); }, first ? 60000 : (2 + Math.random() * 2) * 60000); }
+function rgSchedule(first) { setTimeout(function tryIt() { if (!rgSpawn()) { setTimeout(tryIt, 20000); return; } rgSchedule(); }, first ? 60000 : (2 + Math.random() * 2) * 60000); }
 function rgRecord(id, shiny) {
     rgStat('caught');
     const c = rgCaught(), had = Object.keys(c).length, e = c[id] || [0, 0, Date.now()]; e[0]++; if (shiny) e[1]++; c[id] = e;
