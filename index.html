@@ -157,7 +157,7 @@ h2 { font-size:.95rem; font-weight:700; letter-spacing:.08em; text-transform:upp
 .summary-info div { font-size:.75rem; line-height:1.55; }
 .summary-meta div { font-size:.72rem; line-height:1.6; color:var(--muted2); }
 .summary-moves div { font-size:.7rem; line-height:1.55; color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.action-buttons { display:flex; flex-direction:column; gap:4px; align-items:center; }
+.action-buttons { display:flex; flex-direction:column; gap:4px; align-items:center; cursor:default; }
 .action-buttons.ab4 { display:grid; grid-template-columns:26px 26px; gap:10px 8px; justify-content:center; align-content:center; min-height:86px; }   /* Death Box on = 4 buttons: 2x2 grid so the card stays the same height as with 3 */
 .action-buttons button { width:26px; height:26px; border:none; border-radius:6px; background:#2e2e5e; color:var(--accent); font-size:.85rem; cursor:pointer; transition:background .15s; display:flex; align-items:center; justify-content:center; }
 .action-buttons button:hover { background:#3e3e7e; }
@@ -4377,6 +4377,12 @@ function addDragHandlers() {
         const isExpanded = card.classList.contains('is-expanded');
         card.setAttribute('draggable', !isExpanded);
         card.style.cursor = isExpanded ? 'default' : 'grab';
+        const ab = card.querySelector('.action-buttons');   // the button area (and the gaps between buttons) must never start a card drag
+        if (ab) ab.addEventListener('mousedown', () => {
+            card.setAttribute('draggable', 'false');
+            const back = () => { document.removeEventListener('mouseup', back); if (!card.classList.contains('is-expanded')) card.setAttribute('draggable', 'true'); };
+            document.addEventListener('mouseup', back);
+        });
         card.addEventListener('dragstart', e => {
             if (card.classList.contains('is-expanded')) { e.preventDefault(); return; }
             const tag = e.target.tagName.toLowerCase();
