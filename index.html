@@ -625,6 +625,10 @@ body { overflow-x:hidden; }
 .cx-mname { font-size:1rem; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .cx-mtype { font-size:.62rem; font-weight:700; padding:1px 8px; border-radius:10px; border:1px solid var(--border); margin-left:0; }
 .cx-mdmg { font-size:1.15rem; }
+.cx-eff { font-size:.6rem; font-weight:800; padding:1px 7px; border-radius:10px; border:1px solid; letter-spacing:.02em; white-space:nowrap; }
+.cx-eff.se { color:#4ade80; border-color:rgba(74,222,128,.6); background:rgba(74,222,128,.1); }
+.cx-eff.nve { color:#fb923c; border-color:rgba(251,146,60,.6); background:rgba(251,146,60,.1); }
+.cx-eff.chg { color:#93c5fd; border-color:rgba(147,197,253,.55); background:rgba(147,197,253,.1); font-weight:700; }
 .cx-mko { font-size:.85rem; margin-top:2px; }
 .cx-mdesc { font-size:.72rem; }
 .cx-bar { position:relative; height:8px; background:var(--bg2); border-radius:4px; overflow:hidden; margin:6px 0 4px; }
@@ -2265,6 +2269,35 @@ function calcStatLine(p) {
 }
 
 /* ---- damage results ---- */
+/* Moves whose type depends on who uses them (Ivy Cudgel, Raging Bull, Aura Wheel, Tera Blast) */
+function calcMoveTypeFor(moveName, userName, baseType, teraType) {
+    const id = calcId(moveName), u = calcId(userName);
+    if (id === 'ivycudgel') return u.includes('wellspring') ? 'Water' : u.includes('hearthflame') ? 'Fire' : u.includes('cornerstone') ? 'Rock' : 'Grass';
+    if (id === 'ragingbull') return u.includes('paldeacombat') ? 'Fighting' : u.includes('paldeablaze') ? 'Fire' : u.includes('paldeaaqua') ? 'Water' : 'Normal';
+    if (id === 'aurawheel') return u.includes('hangry') ? 'Dark' : 'Electric';
+    if (id === 'terablast' && teraType && teraType !== 'Stellar') return teraType;
+    return baseType;
+}
+/* "Super effective" / "Not very effective" tag for a move against the defender's types (or its Tera type) */
+function calcEffBadge(gen, mv, shownType, defMon) {
+    try {
+        const mvId = calcId(mv.name);
+        const dt = (defMon.teraType && defMon.teraType !== 'Stellar') ? [defMon.teraType] : defMon.types;
+        const eff = t => gen.types.get(calcId(t)).effectiveness;
+        let m = 1;
+        dt.forEach(t => {
+            if (!t) return;
+            let x = eff(shownType)[t];
+            if (mvId === 'freezedry' && t === 'Water') x = 2;
+            if (x != null) m *= x;
+            if (mvId === 'flyingpress') { const y = eff('Fighting')[t], z = eff('Flying')[t]; m = m / (x == null ? 1 : x) * (y == null ? 1 : y) * (z == null ? 1 : z); }
+        });
+        const f = String(m);
+        if (m > 1) return `<span class="cx-eff se" title="This move hits the defender's type for extra damage">Super effective ×${f}</span>`;
+        if (m > 0 && m < 1) return `<span class="cx-eff nve" title="The defender's type resists this move">Not very effective ×${f}</span>`;
+    } catch (e) {}
+    return '';
+}
 function calcMoveRow(gen, a, atkMon, defMon, field, slot) {
     const name = (a.moves[slot] || '').trim();
     if (!name) return '';
@@ -2272,9 +2305,12 @@ function calcMoveRow(gen, a, atkMon, defMon, field, slot) {
     try { known = !!gen.moves.get(calcId(name)); } catch (e) {}
     if (!known) return `<div class="cx-mrow"><div class="cx-mname">${calcEsc(name)}</div><div class="cx-note">Not a known move in Gen ${calcState.gen}. Pick one from the list.</div></div>`;
     try {
-        const mv = new calc.Move(gen, name, { isCrit: !!a.cCrit[slot], useMax: !!(a.cDmax && gen.num === 8) });
-        const tc = typeColors[mv.type];
-        const chip = `<span class="cx-mtype" ${tc ? `style="background:${tc.bg};border-color:${tc.border};color:${tc.text}"` : ''}>${mv.type || ''}</span>${calcCatIcon(mv.category)}`;
+        const mvOpts = { isCrit: !!a.cCrit[slot], useMax: !!(a.cDmax && gen.num === 8) };
+        let mv = new calc.Move(gen, name, mvOpts);
+        const baseT = mv.type, shownT = calcMoveTypeFor(mv.name, a.name, baseT, atkMon.teraType);
+        if (shownT !== baseT && calcId(mv.name) !== 'terablast') { mvOpts.overrides = { type: shownT }; mv = new calc.Move(gen, name, mvOpts); }   // the damage uses the changed type too
+        const tc = typeColors[shownT];
+        const chip = `<span class="cx-mtype" ${tc ? `style="background:${tc.bg};border-color:${tc.border};color:${tc.text}"` : ''}>${shownT || ''}</span>${shownT !== baseT ? `<span class="cx-eff chg" title="${calcEsc(mv.name)} is normally ${baseT}-type. It becomes ${shownT} for this Pokémon.">type changed</span>` : ''}${calcCatIcon(mv.category)}`;
         if (mv.category === 'Status') return `<div class="cx-mrow"><div class="cx-mname">${calcEsc(mv.name)} ${chip}</div><div class="cx-note">Status move, no damage.</div></div>`;
         const res = calc.calculate(gen, atkMon, defMon, mv, field);
         const r = res.range();
@@ -2289,7 +2325,7 @@ function calcMoveRow(gen, a, atkMon, defMon, field, slot) {
         const cls = lo >= 100 ? 'cx-k1' : hi >= 100 ? 'cx-k1maybe' : lo >= 50 ? 'cx-k2' : '';
         const barLo = Math.min(100, lo), barHi = Math.min(100, hi);
         return `<div class="cx-mrow ${cls}">
-            <div class="cx-mrow-top"><div class="cx-mname">${calcEsc(mv.name)} ${chip}</div>
+            <div class="cx-mrow-top"><div class="cx-mname">${calcEsc(mv.name)} ${chip}${calcEffBadge(gen, mv, shownT, defMon)}</div>
                 <div class="cx-mdmg" title="${rolls}">${r[0]}–${r[1]} <span>(${lo.toFixed(1)}–${hi.toFixed(1)}%)</span></div></div>
             <div class="cx-bar"><div class="cx-bar-lo" style="width:${barLo}%"></div><div class="cx-bar-hi" style="left:${barLo}%;width:${Math.max(0, barHi - barLo)}%"></div></div>
             <div class="cx-mko">${calcEsc(ko)}</div>
@@ -2568,7 +2604,7 @@ function calcPickClose(id) {
 /* ---- moves ---- */
 function calcMoveCellHTML(side, i, s) {
     const p = calcState[side].roster[i], key = `${side}-${i}-${s}`;
-    const mv = p.moves[s] || '', info = calcMoveInfo(mv), c = info && typeColors[info.type];
+    const mv = p.moves[s] || '', info = calcMoveInfo(mv), c = info && typeColors[calcMoveTypeFor(info.name, p.name, info.type, p.cTera ? p.teraType : null)];
     const style = c ? `border-color:${c.border};background:${c.bg}` : '';
     return `<div class="cx-pick">
         <div class="cx-pickbox" style="${style}">
