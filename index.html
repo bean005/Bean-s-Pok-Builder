@@ -158,6 +158,7 @@ h2 { font-size:.95rem; font-weight:700; letter-spacing:.08em; text-transform:upp
 .summary-meta div { font-size:.72rem; line-height:1.6; color:var(--muted2); }
 .summary-moves div { font-size:.7rem; line-height:1.55; color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .action-buttons { display:flex; flex-direction:column; gap:4px; align-items:center; }
+.action-buttons.ab4 { display:grid; grid-template-columns:26px 26px; justify-content:center; align-content:center; min-height:86px; }   /* Death Box on = 4 buttons: 2x2 grid so the card stays the same height as with 3 */
 .action-buttons button { width:26px; height:26px; border:none; border-radius:6px; background:#2e2e5e; color:var(--accent); font-size:.85rem; cursor:pointer; transition:background .15s; display:flex; align-items:center; justify-content:center; }
 .action-buttons button:hover { background:#3e3e7e; }
 .action-buttons button.add-btn { background:#1a5e3a; color:var(--green); }
@@ -4456,7 +4457,7 @@ function buildCard(p) {
         <div>${p.item||'No Item'}</div><div>Lv.${p.level}</div>
     </div>
     <div class="summary-moves">${p.moves.map(m=>`<div>${m||'—'}</div>`).join('')}</div>
-    <div class="action-buttons">
+    <div class="action-buttons${deathBoxOn()?' ab4':''}">
         <button class="${p.active?'rem-btn':'add-btn'}" onclick="handleToggleTeam('${p.uid}')" title="${p.active?'Remove from team':'Add to team'}">${p.active?'−':'+'}</button>
         <button onclick="toggleExpand('${p.uid}')" title="${p.expanded?'Collapse':'Expand'}">${p.expanded?'▲':'▼'}</button>
         ${deathBoxOn()?`<button class="faint-btn${isFainted(p)?' on':''}" onclick="faintToggle('${p.uid}')" title="${isFainted(p)?'Revive':'Mark as fainted'}">${isFainted(p)?'↺':'☠'}</button>`:''}
