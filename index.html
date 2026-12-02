@@ -1563,6 +1563,13 @@ html[data-art="94"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites
 html[data-art="197"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png")}
 html[data-art="384"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png")}
 html[data-art] body::before{content:"";position:fixed;right:-4vw;bottom:-3vh;width:min(70vw,560px);aspect-ratio:1;background:var(--art) center/contain no-repeat;opacity:.1;pointer-events:none;z-index:0}
+.prof-find,.prof-sugwrap{position:relative}
+.prof-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.prof-sug.on{display:grid}
+.prof-sug button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 2px 5px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:inherit;font-size:.68rem;font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s}
+.prof-sug img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.prof-sug span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (hover:hover){.prof-sug button:hover{border-color:var(--accent)}}
 .th-h{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:14px 0 2px}
 .th-pg button,.th-art button,.th-sw button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-sizing:border-box}
 .th-pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
@@ -6370,6 +6377,36 @@ function profileOpen() {
     srcR.onclick = () => { if (!st.rtop.some(Boolean)) { msg.textContent = 'No Ranger favorites yet. In Rangers, pick favorites then tap "Use As My Ranger Favorites".'; msg.className = 'bk-msg bad'; return; } msg.textContent = ''; msg.className = 'bk-msg'; st.src = 'r'; paintR(); commit(); };
     $('#rsX').onclick = () => { st.rtop = ['', '', '', '', '', '']; st.rts = [false, false, false, false, false, false]; if (st.src === 'r') st.src = ''; paintR(); commit(); };
     paintR();
+    /* small suggestion chips (sprite + name) under the Pokémon search boxes: shows up to 3 matches while typing */
+    const sugKey = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const sugFind = q => {
+        const k = sugKey(q); if (!k || typeof allPokemonNames === 'undefined') return [];
+        const a = [], b = [];
+        for (const n of allPokemonNames) { const nk = sugKey(n); if (nk.startsWith(k)) { a.push(n); if (a.length >= 3) break; } else if (b.length < 3 && nk.includes(k)) b.push(n); }
+        return a.concat(b).slice(0, 3);
+    };
+    const sugAttach = (inp, holder) => {
+        inp.removeAttribute('list'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'off');
+        const box = document.createElement('div'); box.className = 'prof-sug'; holder.appendChild(box);
+        let cur = [];
+        const hide = () => { box.classList.remove('on'); box.innerHTML = ''; cur = []; };
+        const show = () => {
+            cur = sugFind(inp.value);
+            if (!cur.length || (cur.length === 1 && cur[0].toLowerCase() === inp.value.trim().toLowerCase())) { hide(); return; }
+            box.innerHTML = cur.map(n => { const id = profileMonId(n); return `<button type="button" data-n="${calcEsc(n)}">${id ? `<img src="${profileImg(id, false)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${PROFILE_BALL}'">` : ''}<span>${calcEsc(n)}</span></button>`; }).join('');
+            box.classList.add('on');
+        };
+        const pick = n => { inp.value = n; hide(); inp.dispatchEvent(new Event('change')); };
+        inp.addEventListener('input', show);
+        inp.addEventListener('focus', () => { if (inp.value.trim()) show(); });
+        inp.addEventListener('blur', () => setTimeout(hide, 150));
+        inp.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); else if (e.key === 'Enter' && cur.length && !canon(inp.value)) { e.preventDefault(); pick(cur[0]); } });
+        box.addEventListener('pointerdown', e => e.preventDefault());      // tapping a chip keeps the keyboard open
+        box.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) pick(b.dataset.n); });
+    };
+    { const w = document.createElement('div'); w.className = 'prof-sugwrap'; sixIn.parentNode.insertBefore(w, sixIn); w.appendChild(sixIn); sugAttach(sixIn, w); }
+    sugAttach(favIn, favIn.parentNode);
+    sugAttach($('#profFind'), $('#profFind').parentNode);
     const titleSel = $('#profTitle'), typeSel = $('#profType'), cols = $('#profColors');
     titleSel.value = st.title; typeSel.value = st.type;
     titleSel.addEventListener('change', () => { st.title = titleSel.value; commit(); });
