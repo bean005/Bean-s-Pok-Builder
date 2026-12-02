@@ -7733,10 +7733,14 @@ function dexFillAbilities(root) {
     });
 }
 async function dexDetail(body) {
-    const id = dexState.sel, was = body.dataset.v === 'detail' || body.dataset.v === 'cmp', keepY = window.scrollY, h0 = body.offsetHeight;
-    if (h0 && (was || body.dataset.v === 'abil' || body.dataset.v === 'move')) body.style.minHeight = h0 + 'px';          // hold the height while loading so phones don't snap to the top
+    const id = dexState.sel, was = body.dataset.v === 'detail' || body.dataset.v === 'cmp', fromList = body.dataset.v === 'list', keepY = window.scrollY, h0 = body.offsetHeight;
+    if (h0 && (was || fromList || body.dataset.v === 'abil' || body.dataset.v === 'move')) body.style.minHeight = h0 + 'px';          // hold the height while loading so phones don't snap to the top
     if (was) { body.style.opacity = '.5'; body.style.pointerEvents = 'none'; }   // Pokémon to Pokémon: leave the current page on screen (dimmed) until the next one is ready, so nothing blanks or jumps
-    else body.innerHTML = '<div class="dx-note">Loading…</div>';
+    else {
+        body.innerHTML = '<div class="dx-note">Loading…</div>';
+        // from the list: hold the page height (so it can't collapse and snap up toward the home screen) and move to the Pokémon NOW, so it loads in place with no second jump
+        if (fromList && !dexState.arrive) window.scrollTo({ top: Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70), left: 0, behavior: 'instant' });
+    }
     const [sp, base] = await Promise.all([dexSpec(id), dexMon(id)]);
     if (dexState.sel !== id) return;
     if (!sp || !base) { body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; body.innerHTML = '<button class="guide-back" onclick="dexBack()"><span class="pb-ico">‹</span>Back</button><div class="dx-note">Couldn\'t load this Pokémon (check your connection).</div>'; return; }
@@ -7812,7 +7816,7 @@ async function dexDetail(body) {
         <div class="dx-note">Hover a move (or tap ⓘ) for what it does; tap it for full details and every Pokémon that learns it.</div>` + nav;
     dexFillMoves(cur.slice());
     dexFillAbilities(body);
-    body.dataset.v = 'detail'; body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; dexPlace(body, was ? keepY : null, !was);
+    body.dataset.v = 'detail'; body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; dexPlace(body, was ? keepY : null, fromList);
 }
 
 /* ===== Dex extras: type filter, stat sort, shiny toggle ===== */
