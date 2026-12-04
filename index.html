@@ -5574,7 +5574,7 @@ window.addEventListener('beforeunload', doAutoSave);
 document.addEventListener('visibilitychange', () => { if (document.hidden) doAutoSave(); });
 
 /* ===================== BACKUP & RESTORE ===================== */
-const BK_SKIP = /^(dexIdx|dexMv|cxMoveMap|beanSync)/;   // big caches that rebuild themselves
+const BK_SKIP = /^(dexIdx|dexMv|cxMoveMap|beanSync|beanSoulTeam)/;   // big caches that rebuild themselves
 function bkCollect() {
     const data = {};
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!BK_SKIP.test(k)) data[k] = localStorage.getItem(k); } } catch (e) {}
@@ -8863,7 +8863,12 @@ const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for
 let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
-const slim = () => list().slice(0, 40).map(p => ({ id: String(p.uid), n: p.name || '?', nn: p.nickname || '', a: p.active ? 1 : 0, f: p.fainted ? 1 : 0, ab: p.ability || '', it: p.item || '', lv: p.level || 0, mv: (p.moves || []).filter(Boolean) }));
+let soulTeamId = ''; try { soulTeamId = localStorage.getItem('beanSoulTeam') || ''; } catch (e) {}
+const stList = () => (typeof savedTeams !== 'undefined' ? savedTeams : []);
+const soulTeam = () => soulTeamId ? stList().find(t => String(t.id) === soulTeamId) || null : null;
+const soulLive = () => !soulTeam() || String(currentTeamId) === soulTeamId;     // the chosen team is the one open in the builder (or none chosen: use whatever is open)
+const soulList = () => { const t = soulTeam(); return soulLive() ? list() : (t.pokemonList || []); };
+const slim = a => (a || list()).slice(0, 40).map(p => ({ id: String(p.uid), n: p.name || '?', nn: p.nickname || '', a: p.active ? 1 : 0, f: p.fainted ? 1 : 0, ab: p.ability || '', it: p.item || '', lv: p.level || 0, mv: (p.moves || []).filter(Boolean) }));
 const avKind = (src, k) => k || (/\/trainers\//.test(src || '') ? 't' : /\/pokemon\//.test(src || '') ? 'p' : 'b');
 const avHTML = (src, k, bd) => src ? `<span class="prof-ava bo-pa ${bd === 'w' ? 'wh' : 'bk'}"><img class="zk-${avKind(src, k)}" onload="profileFit(this)" src="${esc(src)}" alt="" onerror="this.onerror=null;this.className='zk-b';this.src='${PROFILE_BALL}'"></span>` : '';
 const uname = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
@@ -8883,30 +8888,41 @@ async function ensure() {
   myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; loadF(me.uid); await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); });
   if (soulId) useSoul(soulId);
 }
-function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (ov && ov.style.display !== 'none') draw(); }).catch(() => {}); }
-function loadFriends() { Object.keys(friends).forEach(loadF); Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(); })); if (tab === 'fr') draw(); }
+function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (ov && ov.style.display !== 'none') draw(true); }).catch(() => {}); }
+function loadFriends() { Object.keys(friends).forEach(loadF); Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(true); })); if (tab === 'fr') draw(); }
 function useSoul(id) {
   if (soulRef) soulRef.off(); soulId = id; try { localStorage.setItem('beanSoulId', id); } catch (e) {}
-  soulRef = db.ref('soul/' + id); soulRef.on('value', s => { soul = s.val(); if (soul && soul.members && Object.keys(soul.members).length >= 2 && !soul.locked) soulRef.child('locked').set(true).catch(() => {}); applyFaints(); if (tab === 'sl') draw(); }, () => { soul = null; if (tab === 'sl') draw(); }); lastSoul = '';
+  soulRef = db.ref('soul/' + id); soulRef.on('value', s => { soul = s.val(); if (soul && soul.members && Object.keys(soul.members).length >= 2 && !soul.locked) soulRef.child('locked').set(true).catch(() => {}); applyFaints(); if (tab === 'sl') draw(true); }, () => { soul = null; if (tab === 'sl') draw(true); }); lastSoul = '';
 }
+const SOUL_HOW = `<details class="bo-how" style="margin:10px 0;font-size:.8rem;line-height:1.45"><summary style="cursor:pointer;font-weight:700">How Soul Link works</summary>
+<ol style="margin:6px 0 0;padding-left:18px">
+<li><b>Start or join.</b> One person taps Start a Soul Link and gets a 6-letter code. The other types it under Join code. It holds exactly two people and locks once you're both in.</li>
+<li><b>Pick your Soul Link team.</b> Choose a saved team (or tap + New team). Soul Link stays on that team no matter which other teams you open. Leave it on "Whatever team is open" if you'd rather it follow the builder.</li>
+<li><b>Teams are shared live.</b> You each see the other's Pokémon (nickname, level, ability, item, moves, active and fainted). It updates by itself a few seconds after anything changes.</li>
+<li><b>Pair your Pokémon.</b> Pick one of yours and one of theirs and tap Pair. Those two are now linked. Pair as you catch or choose them.</li>
+<li><b>Faints carry over.</b> When one half of a pair is marked fainted, its partner is automatically marked fainted on the other person's team and taken out of their active team. If it's revived, the partner is revived too.</li>
+<li><b>Pairs</b> can be unlinked any time with the button next to them at any time. Leave Soul Link ends it on your side only.</li>
+</ol>
+<p style="margin:6px 0 0;opacity:.8">This doesn't make a new PC box or add anything to your Pokémon list. It works on the Pokémon in your chosen team and only reads and updates their fainted/active state. Both people need to be signed in and have this page open for changes to come through.</p></details>`;
+const soulPick = () => `<div class="bo-st" style="margin:8px 0"><b>Soul Link team</b><div class="bo-row"><select id="boSt" onchange="BO.soulTeam(this.value)"><option value="">Whatever team is open</option>${stList().map(t => `<option value="${esc(String(t.id))}"${String(t.id) === soulTeamId ? ' selected' : ''}>${esc(t.name || 'Unnamed')} (${(t.pokemonList || []).length})</option>`).join('')}</select><button onclick="BO.newSoulTeam()">+ New team</button></div>${soulTeam() ? '<button onclick="BO.openSoulTeam()">Open it in the builder</button>' : '<small>Pick a saved team so Soul Link stays on it, even if you open other teams.</small>'}</div>`;
 function applyFaints() {   // two-way: a partner's faint or revive is mirrored here, once per change
   const pu = partner(); if (!soul || !pu || !soul.pairs || !me) return; const pt = (soul.teams && soul.teams[pu] && soul.teams[pu].mons) || [], K = 'beanSoulPrev_' + soulId; let prev = {}, ch = 0;
   try { prev = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
-  Object.entries(soul.pairs).forEach(([k, p]) => { const t = pt.find(x => x.id === p[pu]), m = list().find(x => String(x.uid) === p[me.uid]); if (!t || !m) return;
+  Object.entries(soul.pairs).forEach(([k, p]) => { const t = pt.find(x => x.id === p[pu]), m = soulList().find(x => String(x.uid) === p[me.uid]); if (!t || !m) return;
     const f = t.f ? 1 : 0, was = prev[k], nm = m.nickname || m.name; if (f === was) return;
     if (f && !m.fainted) { m.fainted = true; m.active = false; ch = 1; toast('Soul Link: ' + nm + ' fainted with its partner'); }
     else if (!f && was === 1 && m.fainted) { m.fainted = false; ch = 1; toast('Soul Link: ' + nm + ' was revived with its partner'); }
     prev[k] = f; });
-  try { localStorage.setItem(K, JSON.stringify(prev)); } catch (e) {} if (ch) { try { render(); } catch (e) {} }
+  try { localStorage.setItem(K, JSON.stringify(prev)); } catch (e) {} if (ch) { try { if (soulLive()) render(); else localStorage.setItem('pokeTeams', JSON.stringify(savedTeams)); } catch (e) {} }
 }
 setInterval(() => {   // push changes every few seconds, only when something actually changed
-  if (!me) return; applyFaints(); const mons = slim();
-  if (soulId && soulRef) { const s = JSON.stringify(mons); if (s !== lastSoul) { lastSoul = s; db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons }).catch(() => {}); } }
+  if (!me) return; applyFaints(); const mons = slim(), smons = slim(soulList());
+  if (soulId && soulRef) { const s = JSON.stringify(smons); if (s !== lastSoul) { lastSoul = s; db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons: smons }).catch(() => {}); } }
   if (shareOn()) { const k = JSON.stringify([myName(), mons, prof().top]); if (k !== lastPub) pushProfile().catch(() => {}); }
 }, 3000);
 auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; fData = {}; soul = null; draw(); } });
 
-const mon = m => `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc((m.mv || []).join(', '))}"><img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" onerror="this.style.display='none'">${esc(m.nn || m.n)}${m.f ? ' ☠' : ''}</span>`;
+const mon = m => `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc((m.mv || []).join(', '))}"><img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" onerror="this.style.display='none'">${esc(m.nn || m.n)}</span>`;
 const fb = u => fnd[u] ? '<br><span class="bo-f">Founder</span>' : '';
 const team = t => (t || []).length ? `<div class="bo-t6">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
@@ -8923,22 +8939,26 @@ function fr() {
 }
 function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
-  if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p><button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
-  const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
-  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p]) => { const a = mine.find(x => x.id === p[me.uid]), b = theirs.find(x => x.id === p[pu]); return `<div class="bo-pr${(a && a.f) || (b && b.f) ? ' dead' : ''}">${a ? mon(a) : '?'} ↔ ${b ? mon(b) : '?'} <button onclick="BO.unpair('${k}')">✕</button></div>`; }).join('');
-  return `<p>Soul Link code: <b class="bo-code">${esc(soulId)}</b> <small>${pu ? 'friend connected' : 'waiting for your friend to join'}</small></p><b>Pairs</b>${prs || '<br><small>None yet</small>'}
+  if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
+  const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
+  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const a = mine.find(x => x.id === p[me.uid]), b = theirs.find(x => x.id === p[pu]); return `<div class="bo-pr${(a && a.f) || (b && b.f) ? ' dead' : ''}"><b>#${i + 1}</b> ${a ? mon(a) : '?'} ↔ ${b ? mon(b) : '?'} <button onclick="BO.unpair('${k}')">✕</button></div>`; }).join('');
+  return `<p>Soul Link code: <b class="bo-code">${esc(soulId)}</b> <small>${pu ? 'friend connected' : 'waiting for your friend to join'}</small></p>${soulPick()}<b>Pairs</b> <small>(You and ${esc((pt && pt.n) || 'Friend')})</small>${prs || '<br><small>None yet</small>'}
   ${pu ? `<div class="bo-row"><select id="boA">${opt(mine)}</select><select id="boB">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}
-  <b>${esc((pt && pt.n) || 'Friend')}'s team</b>${team(theirs)}<b>Your team</b>${team(mine)}<button onclick="BO.leave()">Leave Soul Link</button>` + exp;
+  <b>${esc((pt && pt.n) || 'Friend')}'s team</b>${team(theirs)}<b>Your team${soulTeam() ? ' (' + esc(soulTeam().name || 'Unnamed') + ')' : ''}</b>${team(mine)}<button onclick="BO.leave()">Leave Soul Link</button>` + SOUL_HOW + exp;
 }
-function draw() {
-  if (!ov) return; const b = ov.querySelector('.bo-b'); ov.querySelectorAll('.bo-tabs button').forEach(x => x.className = x.dataset.t === tab ? 'on' : '');
-  if (!me) { b.innerHTML = '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>'; return; }
-  b.innerHTML = tab === 'acct' ? acct() : tab === 'fr' ? fr() : sl();
+let lastDraw = '', drawLate = false;
+function draw(bg) {   // bg = a background update (live data arrived): never rebuild the screen if nothing changed, and never while you're typing / choosing in a field
+  if (!ov) return; const b = ov.querySelector('.bo-b'); ov.querySelectorAll('.bo-tabs button').forEach(x => { const c = x.dataset.t === tab ? 'on' : ''; if (x.className !== c) x.className = c; });
+  const html = !me ? '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>' : tab === 'acct' ? acct() : tab === 'fr' ? fr() : sl();
+  if (html === lastDraw) return;
+  const a = document.activeElement;
+  if (bg && a && b.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { drawLate = true; return; }
+  const y = ov.scrollTop; lastDraw = html; drawLate = false; b.innerHTML = html; ov.scrollTop = y;
 }
 const err = e => toast(e.code === 'PERMISSION_DENIED' || /permission/i.test(e.message || '') ? 'Not allowed (wrong code or link is full)' : (e.code || e.message));
 window.BO = {
-  open() { if (!ov) { ov = document.createElement('div'); ov.className = 'bo-ov'; ov.innerHTML = '<div class="bo-box"><div class="bo-top"><b>Online</b><button onclick="BO.close()">✕</button></div><div class="bo-tabs"><button data-t="acct" onclick="BO.tab(\'acct\')">Account</button><button data-t="fr" onclick="BO.tab(\'fr\')">Friends</button><button data-t="sl" onclick="BO.tab(\'sl\')">Soul Link</button></div><div class="bo-b"></div></div>'; document.body.appendChild(ov); } ov.style.display = 'block'; if (me) pushProfile().catch(() => {}); draw(); },
-  close() { ov.style.display = 'none'; }, tab(t) { tab = t; draw(); },
+  open() { if (!ov) { ov = document.createElement('div'); ov.className = 'bo-ov'; ov.innerHTML = '<div class="bo-box"><div class="bo-top"><b>Online</b><button onclick="BO.close()">✕</button></div><div class="bo-tabs"><button data-t="acct" onclick="BO.tab(\'acct\')">Account</button><button data-t="fr" onclick="BO.tab(\'fr\')">Friends</button><button data-t="sl" onclick="BO.tab(\'sl\')">Soul Link</button></div><div class="bo-b"></div></div>'; document.body.appendChild(ov); ov.addEventListener('focusout', () => setTimeout(() => { if (drawLate) draw(); }, 150)); } ov.style.display = 'block'; lastDraw = ''; if (me) pushProfile().catch(() => {}); draw(); },
+  close() { ov.style.display = 'none'; }, tab(t) { tab = t; lastDraw = ''; draw(); },
   g() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast('Sign-in failed: ' + (e.code || e.message))); },
   guest() { auth.signInAnonymously().catch(e => toast('Guest sign-in failed: ' + (e.code || e.message))); },
   link() { me.linkWithPopup(new firebase.auth.GoogleAuthProvider()).then(() => { toast('Linked to Google'); draw(); }).catch(e => toast(e.code === 'auth/credential-already-in-use' ? 'That Google account already has a profile. Sign out, then sign in with Google.' : (e.code || e.message))); },
@@ -8957,6 +8977,14 @@ window.BO = {
   async join() { const id = document.getElementById('boSc').value.trim().toUpperCase(); if (!id) return; try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
   pair() { const a = document.getElementById('boA').value, b = document.getElementById('boB').value, pu = partner(); if (!a || !b || !pu) return toast('Pick one Pokémon from each side'); db.ref('soul/' + soulId + '/pairs').push({ [me.uid]: a, [pu]: b }).catch(err); },
   unpair(k) { db.ref('soul/' + soulId + '/pairs/' + k).remove(); },
+  soulTeam(v) { soulTeamId = v || ''; try { if (v) localStorage.setItem('beanSoulTeam', v); else localStorage.removeItem('beanSoulTeam'); } catch (e) {} lastSoul = ''; draw(); },
+  newSoulTeam() {
+    const name = (window.prompt('Name your new Soul Link team', 'Soul Link') || '').trim(); if (!name) return;
+    const t = { id: Date.now(), name, mode: 'draft', savedAt: Date.now(), pokemonList: [] };
+    try { savedTeams.push(t); localStorage.setItem('pokeTeams', JSON.stringify(savedTeams)); } catch (e) { return toast('Could not create the team'); }
+    BO.soulTeam(String(t.id)); toast('Created "' + name + '". Open it in the builder to add Pokémon.');
+  },
+  openSoulTeam() { const t = soulTeam(); if (!t) return; BO.close(); try { loadTeamById(t.id); } catch (e) {} },
   leave() { if (soulRef) soulRef.off(); soulRef = null; soul = null; soulId = ''; try { localStorage.removeItem('beanSoulId'); } catch (e) {} draw(); },
   copy() { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ n: myName(), mons: slim() })))); (navigator.clipboard ? navigator.clipboard.writeText(c).then(() => toast('Code copied')) : Promise.reject()).catch(() => prompt('Copy this code', c)); },
   paste() { const c = prompt("Paste your friend's code"); if (!c) return; try { manual = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); draw(); } catch (e) { toast("That code didn't work"); } }
@@ -8980,7 +9008,7 @@ window.BO = {
 .bo-c,.bo-res{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg2)}.bo-res{display:flex;gap:10px;align-items:center}.bo-res>div{flex:1}
 .bo-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.bo-av{width:44px;height:44px;border-radius:50%;background:var(--bg4);object-fit:contain;image-rendering:pixelated}.bo-pa{width:48px;height:48px;flex:none}
 .bo-t6{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bo-m{display:inline-flex;align-items:center;gap:2px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:1px 10px 1px 2px;font-size:.8rem}
-.bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead{text-decoration:line-through}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead,.bo-pr.dead .bo-m{color:var(--muted);filter:grayscale(1)}.bo-m.dead{background:var(--bg3)}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
 @media(max-width:560px){.home-tools{flex-wrap:nowrap;justify-content:center;gap:5px}.home-tools .pill-btn{padding:0 9px;font-size:.7rem;gap:4px;flex:0 1 auto;min-width:0}}
 </style>
 
