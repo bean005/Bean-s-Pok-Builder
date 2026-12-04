@@ -2086,6 +2086,8 @@ const zaMegaDB = {
     "Absol-Mega-Z":           {id:359, zaSprite:true, type:["Dark","Ghost"],        gender:"mf",  abilities:["Sharpness"],        baseAbilities:["Pressure","Super Luck","Justified"],         baseStats:{hp:65, atk:154,def:60, spa:75, spd:60, spe:151}},
     "Greninja-Mega":          {id:658, zaSprite:true, type:["Water","Dark"],        gender:"mf",  abilities:["Protean"],          baseAbilities:["Torrent","Protean","Battle Bond"],           baseStats:{hp:72, atk:125,def:77, spa:133,spd:81, spe:142}},
     "Pyroar-Mega":            {id:668, zaSprite:true, type:["Fire","Normal"],       gender:"mf",  abilities:["Fire Mane"],        baseAbilities:["Rivalry","Unnerve","Moxie"],                 baseStats:{hp:86, atk:88, def:92, spa:129,spd:86, spe:126}},
+    "Pyroar-Male-Mega":       {id:668, zaSprite:true, type:["Fire","Normal"],       gender:"m",    abilities:["Fire Mane"],        baseAbilities:["Rivalry","Unnerve","Moxie"],                 baseStats:{hp:86, atk:88, def:92, spa:129,spd:86, spe:126}},
+    "Pyroar-Female-Mega":     {id:668, zaSprite:true, type:["Fire","Normal"],       gender:"f",    abilities:["Fire Mane"],        baseAbilities:["Rivalry","Unnerve","Moxie"],                 baseStats:{hp:86, atk:88, def:92, spa:129,spd:86, spe:126}},
     "Meowstic-Male-Mega":     {id:678, zaSprite:true, type:["Psychic"],             gender:"mf",  abilities:["Trace"],            baseAbilities:["Keen Eye","Infiltrator","Prankster"],        baseStats:{hp:74, atk:48, def:76, spa:143,spd:101,spe:124}},
     "Meowstic-Female-Mega":   {id:678, zaSprite:true, type:["Psychic"],             gender:"f",   abilities:["Trace"],            baseAbilities:["Keen Eye","Infiltrator","Competitive"],      baseStats:{hp:74, atk:48, def:76, spa:83, spd:81, spe:104}},
     "Malamar-Mega":           {id:687, zaSprite:true, type:["Dark","Psychic"],      gender:"mf",  abilities:["Contrary"],         baseAbilities:["Contrary","Suction Cups","Infiltrator"],     baseStats:{hp:86, atk:102,def:88, spa:98, spd:120,spe:88}},
@@ -3918,7 +3920,7 @@ async function fetchPokemonFromAPI(rawName) {
         const zaData = zaMegaDB[zaKey];
         let learnset = [];
         try {
-            const baseSlug = /^meowstic-(male|female)/i.test(zaKey) ? zaKey.toLowerCase().replace(/-mega.*$/,'') : zaKey.split('-')[0].toLowerCase();
+            const baseSlug = /^(meowstic|pyroar)-(male|female)/i.test(zaKey) ? zaKey.toLowerCase().replace(/-mega.*$/,'') : zaKey.split('-')[0].toLowerCase();
             const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${baseSlug}`);
             if (r.ok) {
                 const d = await r.json();
@@ -5424,7 +5426,7 @@ const EVO_REGION_RE = /-(alola|galar|hisui|paldea)(?:-.*)?$/;
 // Evolutions that only exist from a regional form (so devolving them must land on that form)
 const EVO_REGION_PRE = { obstagoon:'galar', perrserker:'galar', sirfetchd:'galar', 'mr-rime':'galar', cursola:'galar', runerigus:'galar', overqwil:'hisui', sneasler:'hisui', clodsire:'paldea' };
 const EVO_REGION_END = /-(alola|galar|hisui|paldea)$/;
-const EVO_SPLIT = { meowstic:1, oinkologne:1, basculegion:1, wormadam:1, lycanroc:1, toxtricity:1, dudunsparce:1, maushold:1, gourgeist:1 };   // evolutions that split into separate forms
+const EVO_SPLIT = { pyroar:1, meowstic:1, oinkologne:1, basculegion:1, wormadam:1, lycanroc:1, toxtricity:1, dudunsparce:1, maushold:1, gourgeist:1 };   // evolutions that split into separate forms
 const evoSpCache = {};
 async function evoSpecies(name) {
     if (evoSpCache[name] !== undefined) return evoSpCache[name];
@@ -6050,6 +6052,49 @@ async function syncUpload(state, again) {
     sync.fileId = (await r.json()).id;
 }
 
+/* ---- which Google account owns the data on this device? ---- */
+const SYNC_KEEP = /^(beanTheme|beanTk|pokeDeathBox)$/;   // device-only look & feel: never wiped
+async function syncAccountId() {
+    try { const r = await syncApi('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)'); const j = await r.json(); return (j && j.user && j.user.permissionId) || ''; } catch (e) { return ''; }
+}
+function syncHasLocal() {
+    const d = bkCollect().data;
+    return Object.keys(d).some(k => !SYNC_KEEP.test(k) && d[k] && !/^(\[\]|\{\}|null|"")$/.test(d[k]));
+}
+function syncWipeLocal() {
+    window.__noAutoSave = true;   // so the page doesn't write its in-memory teams straight back
+    try { Object.keys(bkCollect().data).forEach(k => { if (!SYNC_KEEP.test(k)) localStorage.removeItem(k); }); localStorage.removeItem('beanSyncOwner'); localStorage.removeItem('beanSyncSig'); syncRaw('beanSyncMeta', '{}'); } catch (e) {}
+}
+function syncAskAccount(other) {
+    return new Promise(res => {
+        const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'acctOverlay';
+        const sum = (() => { try { return bkSummary(bkCollect()); } catch (e) { return ''; } })();
+        ov.innerHTML = `<div class="modal-box sync-box"><h3>${other ? 'Different account' : 'Save this device\u2019s data?'}</h3>
+            <p>${other ? 'The teams, Rangers progress and profile on this device belong to a <b>different Google account</b>. What should happen with this account?' : 'You\u2019ve been using the site without an account. Do you want to save what\u2019s on this device to this account, or start fresh?'}</p>
+            <div class="bk-msg">On this device: ${sum}</div>
+            <div class="bk-row" style="flex-direction:column;align-items:stretch;gap:8px">
+                <button type="button" class="pill-btn" data-c="merge">${other ? 'Move it to this account' : 'Save it to this account'}</button>
+                <div class="bk-sum" style="margin:-4px 0 4px">${other ? 'Merges this device\u2019s data into this account.' : 'Uploads it, and merges with anything already saved here.'}</div>
+                <button type="button" class="pill-btn danger" data-c="fresh">Start fresh</button>
+                <div class="bk-sum" style="margin:-4px 0 4px">Clears this device. You\u2019ll only see what\u2019s already saved in this account${other ? '' : ' (the data on this device will be lost)'}.</div>
+                <button type="button" class="pill-btn" data-c="cancel">Cancel</button></div></div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; ov.remove(); res(b.dataset.c); });
+    });
+}
+async function syncAccountCheck(reason) {
+    const id = await syncAccountId();
+    if (!id) return {};                                              // couldn't tell: behave as before
+    const owner = localStorage.getItem('beanSyncOwner') || '';
+    if (owner === id) return { id };
+    const interactive = reason === 'signin' || reason === 'manual';
+    if (!owner && reason !== 'signin') return { id };                // signed in before this check existed: quietly adopt this account
+    if (owner && !interactive) return { block: true };              // a different account is connected: never merge in the background
+    if (!syncHasLocal()) return { id, reset: true };                 // nothing on this device to protect
+    const c = await syncAskAccount(!!owner);
+    if (c === 'cancel') return { cancel: true };
+    return c === 'fresh' ? { id, fresh: true, reset: true } : { id, reset: true };
+}
 /* ---- the sync itself ---- */
 async function syncRun(reason) {
     if (!syncConfigured() || location.protocol === 'file:') return;
@@ -6062,13 +6107,17 @@ async function syncRun(reason) {
     try {
         const tok = await syncToken(reason === 'signin' || reason === 'manual');
         if (!tok) { if (reason === 'signin') { try { localStorage.removeItem('beanSyncOn'); } catch (e) {} syncSet('off'); } else syncSet('paused'); return; }
-        const L = syncLocalState(), R = (await syncDownload()) || { data: {}, meta: {} }, last = +syncMeta().__last || 0;
+        const acct = await syncAccountCheck(reason);
+        if (acct.cancel || acct.block) { if (reason === 'signin') { try { localStorage.removeItem('beanSyncOn'); } catch (e) {} syncSet('off'); } else syncSet('paused'); return; }
+        if (acct.fresh) syncWipeLocal();
+        if (acct.id) syncRaw('beanSyncOwner', acct.id);
+        const L = syncLocalState(), R = (await syncDownload()) || { data: {}, meta: {} }, last = acct.reset ? 0 : (+syncMeta().__last || 0);
         // If the cloud copy is exactly what THIS device last wrote/saw, nobody else has changed it: local simply wins (no merge, no false "newer teams")
-        const remoteSame = !!R.data && Object.keys(R.data).length > 0 && syncSig(R.data) === syncSigGet();
+        const remoteSame = !acct.reset && !!R.data && Object.keys(R.data).length > 0 && syncSig(R.data) === syncSigGet();
         const M = remoteSame ? { data: L.data, meta: L.meta } : syncMergeStates(L, R, last);
         if (syncDiff(M.data, R.data)) await syncUpload(M);
-        if (syncDiff(M.data, L.data)) {
-            if (sync.firstRun || reason === 'signin' || reason === 'manual') { syncSigSet(M.data); syncApply(M); syncReload(); return; }
+        if (acct.fresh || syncDiff(M.data, L.data)) {
+            if (acct.fresh || sync.firstRun || reason === 'signin' || reason === 'manual') { syncSigSet(M.data); syncApply(M); syncReload(); return; }
             sync.pending = M; syncToast(); syncSet('idle'); return;                  // don't change teams under someone who is mid-build
         }
         syncSigSet(M.data);
@@ -6155,8 +6204,8 @@ function syncSignOutDone(removeTeams) {
     if (sync.token && window.google && google.accounts) { try { google.accounts.oauth2.revoke(sync.token, () => {}); } catch (e) {} }
     sync.token = null; syncTokStore(null); clearTimeout(sync.rt); sync.pending = null; syncToast(); syncSet('off');
     if (removeTeams) {
-        try { ['pokeTeams', 'pokeTeams_draftNotes', 'pokeCalcTeams'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-        window.__noAutoSave = true; location.reload();   // reload so the page doesn't save its in-memory teams straight back
+        syncWipeLocal();
+        location.reload();   // reload so the page doesn't save its in-memory teams straight back
     }
 }
 async function syncSignOut() {
@@ -6167,8 +6216,8 @@ async function syncSignOut() {
     const msg = ov.querySelector('#soMsg'), btns = ov.querySelector('#soBtns'), close = () => ov.remove();
     const ok = await syncFinal();
     if (ok) {
-        msg.textContent = 'Also remove teams from this device? They stay safe in your Google account.';
-        btns.innerHTML = '<button type="button" class="pill-btn danger" data-s="remove">Remove teams</button><button type="button" class="pill-btn" data-s="keep">Keep teams</button><button type="button" class="pill-btn" data-s="cancel">Cancel</button>';
+        msg.textContent = 'Also remove your teams, profile and Rangers progress from this device? They stay safe in your Google account.';
+        btns.innerHTML = '<button type="button" class="pill-btn danger" data-s="remove">Remove my data</button><button type="button" class="pill-btn" data-s="keep">Keep on device</button><button type="button" class="pill-btn" data-s="cancel">Cancel</button>';
     } else {
         msg.textContent = "Couldn't save one last time (you may be offline, or Google needs you to reconnect), so your teams will stay on this device.";
         btns.innerHTML = '<button type="button" class="pill-btn" data-s="keep">Sign out</button><button type="button" class="pill-btn" data-s="cancel">Cancel</button>';
@@ -6176,9 +6225,19 @@ async function syncSignOut() {
     btns.hidden = false;
     btns.addEventListener('click', e => {
         const b = e.target.closest('button[data-s]'); if (!b) return;
+        if (b.dataset.s === 'cancel') return close();
+        if (b.dataset.s === 'remove') {
+            msg.innerHTML = '<b>Are you sure?</b> This clears your teams, calc teams, profile and Rangers progress from <b>this device</b> and signs you out. It can\u2019t be undone here. Your Google account\u2019s saved copy is <b>not</b> deleted.';
+            btns.innerHTML = '<button type="button" class="pill-btn danger" data-s="confirm">Yes, remove</button><button type="button" class="pill-btn" data-s="back">Go back</button>';
+            return;
+        }
+        if (b.dataset.s === 'back') {
+            msg.textContent = 'Also remove your teams, profile and Rangers progress from this device? They stay safe in your Google account.';
+            btns.innerHTML = '<button type="button" class="pill-btn danger" data-s="remove">Remove my data</button><button type="button" class="pill-btn" data-s="keep">Keep on device</button><button type="button" class="pill-btn" data-s="cancel">Cancel</button>';
+            return;
+        }
         close();
-        if (b.dataset.s === 'cancel') return;
-        syncSignOutDone(b.dataset.s === 'remove');
+        syncSignOutDone(b.dataset.s === 'confirm');
     });
 }
 /* ===================== PROFILE (top-right: sign in, or your avatar + name) ===================== */
@@ -8932,9 +8991,11 @@ setInterval(() => {   // push changes every few seconds, only when something act
 }, 3000);
 auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; fData = {}; soul = null; draw(); } });
 
-const mon = m => `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc((m.mv || []).join(', '))}"><img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" onerror="this.style.display='none'">${esc(m.nn || m.n)}</span>`;
+const sprIds = n => { let h = String(n || '').toLowerCase().trim().replace(/[.'’:%]/g, '').replace(/\s+/g, '-').replace(/-(male|incarnate|standard|ordinary|average|plant|solo|altered|land|overcast|shield|disguised|baile|amped|single-strike|midday|normal|aria|natural|50|red-striped|full-belly)$/, '').replace(/-female$/, '-f').replace(/-male-/, '-').replace(/-female-/, '-f-').replace(/[^a-z0-9-]/g, ''), j = h.replace(/-/g, ''); return h === j ? [h] : [h, j]; };
+window.boSpr = function (im) { const c = (im.dataset.c || '').split(','), S = ['gen5', 'gen6', 'dex'], k = (+im.dataset.k || 0) + 1; im.dataset.k = k; const si = Math.floor(k / c.length); if (si >= S.length) { im.onerror = null; try { im.src = PROFILE_BALL; } catch (e) { im.style.visibility = 'hidden'; } return; } if (si > 0) im.style.imageRendering = 'auto'; im.src = 'https://play.pokemonshowdown.com/sprites/' + S[si] + '/' + c[k % c.length] + '.png'; };
+const mon = m => { const c = sprIds(m.n); return `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc([m.n].concat(m.mv || []).join(', '))}"><img data-c="${esc(c.join(','))}" src="https://play.pokemonshowdown.com/sprites/gen5/${esc(c[0])}.png" onerror="boSpr(this)" alt=""><span class="bo-mn">${esc(m.nn || m.n)}</span></span>`; };
 const fb = u => fnd[u] ? '<br><span class="bo-f">Founder</span>' : '';
-const team = t => (t || []).length ? `<div class="bo-t6">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
+const team = t => (t || []).length ? `<div class="bo-pc">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
   const g = me.isAnonymous;
   let _av = ''; try { const a0 = profileAv0(prof()); _av = avHTML(a0.src, a0.k, prof().bd); } catch (e) {}
@@ -8951,10 +9012,15 @@ function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
   if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
   const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
-  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const a = mine.find(x => x.id === p[me.uid]), b = theirs.find(x => x.id === p[pu]); return `<div class="bo-pr${(a && a.f) || (b && b.f) ? ' dead' : ''}"><b>#${i + 1}</b> ${a ? mon(a) : '?'} ↔ ${b ? mon(b) : '?'} <button onclick="BO.unpair('${k}')">✕</button></div>`; }).join('');
-  return `<p>Soul Link code: <b class="bo-code">${esc(soulId)}</b> <small>${pu ? 'friend connected' : 'waiting for your friend to join'}</small></p>${soulPick()}<b>Pairs</b> <small>(You and ${esc((pt && pt.n) || 'Friend')})</small>${prs || '<br><small>None yet</small>'}
-  ${pu ? `<div class="bo-row"><select id="boA">${opt(mine)}</select><select id="boB">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}
-  <b>${esc((pt && pt.n) || 'Friend')}'s team</b>${team(theirs)}<b>Your team${soulTeam() ? ' (' + esc(soulTeam().name || 'Unnamed') + ')' : ''}</b>${team(mine)}<button onclick="BO.leave()">Leave Soul Link</button>` + SOUL_HOW + exp;
+  const fn = esc((pt && pt.n) || 'Friend'), mt = soulTeam();
+  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]); return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}"><b class="bo-pn">#${i + 1}</b>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button></div>`; }).join('');
+  return `<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
+  <div class="bo-sec">${soulPick()}</div>
+  <div class="bo-sec"><h4>Pairs <small>You and ${fn}</small></h4>${prs || `<small>${pu ? 'No pairs yet. Pick one Pokémon from each team and tap Pair.' : 'Pairs will show up here once your friend joins.'}</small>`}
+  ${pu ? `<div class="bo-row"><select id="boA">${opt(mine)}</select><select id="boB">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}</div>
+  <div class="bo-sec"><h4>${fn}'s team <small>${theirs.length}</small></h4>${pu ? team(theirs) : '<small>Waiting for your friend to join.</small>'}</div>
+  <div class="bo-sec"><h4>Your team${mt ? ' <small>' + esc(mt.name || 'Unnamed') + '</small>' : ''} <small>${mine.length}</small></h4>${team(mine)}</div>
+  <button onclick="BO.leave()">Leave Soul Link</button>` + SOUL_HOW + exp;
 }
 let lastDraw = '', drawLate = false;
 function draw(bg) {   // bg = a background update (live data arrived): never rebuild the screen if nothing changed, and never while you're typing / choosing in a field
@@ -9020,6 +9086,19 @@ window.BO = {
 .bo-t6{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bo-m{display:inline-flex;align-items:center;gap:2px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:1px 10px 1px 2px;font-size:.8rem}
 .bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead,.bo-pr.dead .bo-m{color:var(--muted);filter:grayscale(1)}.bo-m.dead{background:var(--bg3)}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
 @media(max-width:560px){.home-tools{flex-wrap:nowrap;justify-content:center;gap:5px}.home-tools .pill-btn{padding:0 9px;font-size:.7rem;gap:4px;flex:0 1 auto;min-width:0}}
+.bo-sec{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;margin:12px 0}
+.bo-sec>h4{margin:0 0 10px;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2);display:flex;align-items:baseline;gap:8px}
+.bo-sec>h4 small{text-transform:none;letter-spacing:0;font-weight:600;margin-left:auto}.bo-sec>h4 small+small{margin-left:0}
+.bo-sec .bo-st{margin:0!important}.bo-sec .bo-row:last-child{margin-bottom:0}
+.bo-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:var(--accent)}.bo-hd .bo-code{font-size:1.6rem;line-height:1.2}
+.bo-pill{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--bg4);border:1px solid var(--border);color:var(--muted2);white-space:nowrap}.bo-pill.ok{border-color:#4ade80;color:#4ade80}
+.bo-pc{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.bo-pc .bo-m{display:flex;flex-direction:column;align-items:center;gap:0;border-radius:12px;padding:6px 2px 5px;min-width:0;overflow:hidden;font-size:.68rem;line-height:1.2;text-align:center}
+.bo-pc .bo-m img{width:52px;height:52px;object-fit:contain}
+.bo-mn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.bo-pr{background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:6px 8px;gap:8px;flex-wrap:nowrap;margin:6px 0}
+.bo-pr .bo-m{flex:1;min-width:0;justify-content:center;padding:1px 6px 1px 2px}.bo-pr .bo-mn{max-width:90px}.bo-pr button{margin:0 0 0 auto;width:30px;height:30px;padding:0;flex:none}
+.bo-pn{color:var(--muted2);font-size:.75rem}.bo-ar{color:var(--accent);font-weight:800}
 </style>
 
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
