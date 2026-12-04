@@ -8835,7 +8835,7 @@ const auth = firebase.auth(), db = firebase.database();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toast = m => { try { showToast(m); } catch (e) { alert(m); } };
 const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
-let found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
+let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
 const slim = () => list().slice(0, 40).map(p => ({ id: String(p.uid), n: p.name || '?', nn: p.nickname || '', a: p.active ? 1 : 0, f: p.fainted ? 1 : 0, ab: p.ability || '', it: p.item || '', lv: p.level || 0, mv: (p.moves || []).filter(Boolean) }));
@@ -8853,10 +8853,11 @@ async function pushProfile() {
 async function ensure() {
   const s = await db.ref('users/' + me.uid + '/code').once('value'); myCode = s.val() || '';
   for (let i = 0; !myCode && i < 6; i++) { const c = rc(); try { await db.ref('codes/' + c).set(me.uid); await db.ref('users/' + me.uid + '/code').set(c); myCode = c; } catch (e) {} }
-  myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); });
+  myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; loadF(me.uid); await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); });
   if (soulId) useSoul(soulId);
 }
-function loadFriends() { Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(); })); if (tab === 'fr') draw(); }
+function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (ov && ov.style.display !== 'none') draw(); }).catch(() => {}); }
+function loadFriends() { Object.keys(friends).forEach(loadF); Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(); })); if (tab === 'fr') draw(); }
 function useSoul(id) {
   if (soulRef) soulRef.off(); soulId = id; try { localStorage.setItem('beanSoulId', id); } catch (e) {}
   soulRef = db.ref('soul/' + id); soulRef.on('value', s => { soul = s.val(); if (soul && soul.members && Object.keys(soul.members).length >= 2 && !soul.locked) soulRef.child('locked').set(true).catch(() => {}); applyFaints(); if (tab === 'sl') draw(); }, () => { soul = null; if (tab === 'sl') draw(); }); lastSoul = '';
@@ -8879,16 +8880,17 @@ setInterval(() => {   // push changes every few seconds, only when something act
 auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; fData = {}; soul = null; draw(); } });
 
 const mon = m => `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc((m.mv || []).join(', '))}"><img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" onerror="this.style.display='none'">${esc(m.nn || m.n)}${m.f ? ' ☠' : ''}</span>`;
+const fb = u => fnd[u] ? '<br><span class="bo-f">Founder</span>' : '';
 const team = t => (t || []).length ? `<div class="bo-t6">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
   const g = me.isAnonymous;
-  return `<p><b>${esc(myName())}</b> <small>${g ? 'guest' : esc(me.email || 'Google')}</small></p><p>Username: ${myUser ? '<b>@' + esc(myUser) + '</b>' : '<small>not set, friends can\'t search for you yet</small>'}</p><div class="bo-row"><input id="boUn" placeholder="${myUser ? 'Change username' : 'Pick a username'}" maxlength="16" autocapitalize="none" autocomplete="off"><button class="bo-p" onclick="BO.setUser()">Save</button></div><p>Friend code: <b class="bo-code">${esc(myCode || '…')}</b></p><p><small>Friends can find you by username or this code. Your name, avatar and top 6 are visible to signed-in users${shareOn() ? ', plus your team' : ''}. Edit your look in your normal profile.</small></p>
+  return `<p><b>${esc(myName())}</b> <small>${g ? 'guest' : esc(me.email || 'Google')}</small>${fb(me.uid)}</p><p>Username: ${myUser ? '<b>@' + esc(myUser) + '</b>' : '<small>not set, friends can\'t search for you yet</small>'}</p><div class="bo-row"><input id="boUn" placeholder="${myUser ? 'Change username' : 'Pick a username'}" maxlength="16" autocapitalize="none" autocomplete="off"><button class="bo-p" onclick="BO.setUser()">Save</button></div><p>Friend code: <b class="bo-code">${esc(myCode || '…')}</b></p><p><small>Friends can find you by username or this code. Your name, avatar and top 6 are visible to signed-in users${shareOn() ? ', plus your team' : ''}. Edit your look in your normal profile.</small></p>
   <label class="bo-l"><input type="checkbox" ${shareOn() ? 'checked' : ''} onchange="BO.share(this.checked)"> Share my team with friends</label>
   ${g ? '<p><small>Guest accounts are lost if you clear browser data.</small></p><button class="bo-p" onclick="BO.link()">Link to Google</button> ' : ''}<button onclick="BO.out()">Sign out</button>`;
 }
 function fr() {
-  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h"><img class="bo-av" src="${esc(d.av)}" onerror="this.style.display='none'"><div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
-  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res"><img class="bo-av" src="${esc(x.av)}" onerror="this.style.display='none'"><div><b>${esc(x.name)}</b>${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
+  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h"><img class="bo-av" src="${esc(d.av)}" onerror="this.style.display='none'"><div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${fb(u)}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
+  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res"><img class="bo-av" src="${esc(x.av)}" onerror="this.style.display='none'"><div><b>${esc(x.name)}</b>${fb(x.uid)}${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
   return `<div class="bo-row"><input id="boFc" placeholder="Search username or friend code" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')BO.search()"><button class="bo-p" onclick="BO.search()">Search</button></div>${res}<b>Friends</b>${cards || '<p><small>No friends yet.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
 }
 function sl() {
@@ -8920,7 +8922,7 @@ window.BO = {
   async search() { const q = document.getElementById('boFc').value.trim(); if (q.length < 2) return toast('Type at least 2 characters'); const out = {}, lo = uname(q);
     try { if (lo.length >= 2) { const s = await db.ref('usernames').orderByKey().startAt(lo).endAt(lo + '\uf8ff').limitToFirst(8).once('value'); s.forEach(c => { const v = c.val(); if (v && v.uid) out[v.uid] = { uid: v.uid, name: v.name, av: v.av, user: c.key }; }); }
       if (/^[A-Za-z0-9]{6}$/.test(q)) { const u = (await db.ref('codes/' + q.toUpperCase()).once('value')).val(); if (u && !out[u]) { const d = (await db.ref('users/' + u).once('value')).val(); if (d) out[u] = { uid: u, name: d.name, av: d.av, user: d.user || '' }; } }
-    } catch (e) { return err(e); } delete out[me.uid]; found = Object.values(out); searched = true; draw(); },
+    } catch (e) { return err(e); } delete out[me.uid]; found = Object.values(out); found.forEach(x => loadF(x.uid)); searched = true; draw(); },
   addU(u) { db.ref('friends/' + me.uid + '/' + u).set(true).then(() => { toast('Friend added'); draw(); }).catch(err); },
   rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { fData = {}; loadFriends(); },
   async mk() { const id = rc(); try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
@@ -8946,11 +8948,12 @@ window.BO = {
 .bo-box input:focus,.bo-box select:focus{border-color:var(--accent)}.bo-box input[type=checkbox]{height:auto;flex:none;accent-color:var(--accent);margin-right:8px}
 .bo-box select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:10px 6px}
 .bo-b p,.bo-b hr{margin:10px 0}.bo-b hr{border:0;border-top:1px solid var(--border)}.bo-row{display:flex;gap:8px;align-items:center;margin:8px 0}.bo-row button{margin:0}.bo-l{display:flex;align-items:center;margin:12px 0}
-.bo-code{font-size:1.15rem;letter-spacing:.15em;color:var(--accent)}.bo-b small{color:var(--muted2)}
+.bo-code{font-size:1.15rem;letter-spacing:.15em;color:var(--accent)}.bo-b small{color:var(--muted2)}.bo-f{display:inline-block;font-size:.88rem;font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#b894ff,#e9dcc0 50%,#93dbb4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .bo-c,.bo-res{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg2)}.bo-res{display:flex;gap:10px;align-items:center}.bo-res>div{flex:1}
 .bo-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.bo-av{width:44px;height:44px;border-radius:50%;background:var(--bg4);object-fit:contain;image-rendering:pixelated}
 .bo-t6{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bo-m{display:inline-flex;align-items:center;gap:2px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:1px 10px 1px 2px;font-size:.8rem}
 .bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead{text-decoration:line-through}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+@media(max-width:560px){.home-tools{flex-wrap:nowrap;justify-content:center;gap:5px}.home-tools .pill-btn{padding:0 9px;font-size:.7rem;gap:4px;flex:0 1 auto;min-width:0}}
 </style>
 
 </body>
