@@ -14,10 +14,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex">
 <meta name="twitter:description" content="Build Pokémon teams, calculate damage, study every game's trainers, look up any Pokémon, and catch roaming Pokémon. Free.">
-<link rel="canonical" href="https://bean005.github.io/Bean-s-Pok-Builder/">
-<meta property="og:url" content="https://bean005.github.io/Bean-s-Pok-Builder/">
-<meta property="og:image" content="https://bean005.github.io/Bean-s-Pok-Builder/og-image.png">
-<meta name="twitter:image" content="https://bean005.github.io/Bean-s-Pok-Builder/og-image.png">
+<link rel="canonical" href="https://pokebean.net/">
+<meta property="og:url" content="https://pokebean.net/">
+<meta property="og:image" content="https://pokebean.net/og-image.png">
+<meta name="twitter:image" content="https://pokebean.net/og-image.png">
 <style>
 .seo-h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
@@ -155,6 +155,8 @@ h2 { font-size:.95rem; font-weight:700; letter-spacing:.08em; text-transform:upp
 .poke-img { width:64px; height:64px; image-rendering:pixelated; }
 .summary-info .poke-name { font-weight:700; font-size:.88rem; color:#fff; }
 .summary-info .poke-type { color:var(--accent); font-size:.75rem; }
+/* nickname sits in a fixed one-line slot so cards never grow; long nicknames truncate and never widen the column */
+.summary-info .poke-nick { font-size:.7rem; line-height:.85rem; height:.85rem; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:0; min-width:100%; }
 .summary-info div { font-size:.75rem; line-height:1.55; }
 .summary-meta div { font-size:.72rem; line-height:1.6; color:var(--muted2); }
 .summary-moves div { font-size:.7rem; line-height:1.55; color:#ddd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -547,6 +549,24 @@ body { overflow-x:hidden; }
 .cx-boosts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
 .cx-hz { display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; width:100%; margin-top:2px; }
 .cx-fieldtop { margin-bottom:8px; align-items:flex-end; }
+.cx-sel { position:relative; display:inline-flex; align-items:center; height:28px; padding:0 26px 0 12px; background:var(--bg2); border:1px solid var(--border); border-radius:999px; color:var(--text); font-size:.74rem; line-height:1; white-space:nowrap; cursor:pointer; box-sizing:border-box;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-size:10px 6px; transition:border-color .15s, background-color .15s; }
+.cx-sel em { font-style:normal; color:var(--muted); margin-right:4px; }
+.cx-sel:hover { border-color:var(--border2); }
+.cx-sel.on { border-color:color-mix(in srgb,var(--accent) 45%,transparent); background-color:color-mix(in srgb,var(--accent) 8%,var(--bg2)); }
+.cx-sel select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:0; padding:0; margin:0; color-scheme:dark; font-size:16px !important; }
+.cx-general { align-items:center; }
+.cx-general .cx-grav { align-self:center; }
+.cx-glabel { font-size:.7rem; color:var(--accent); text-transform:uppercase; width:100%; }
+.cx-sides { display:grid; grid-template-columns:1fr 1fr; background:var(--bg3); border:1px solid var(--border2); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+.cx-sides .cx-fside { border-left:0; padding:10px 12px; flex:none; align-content:flex-start; }
+.cx-sides .cx-fside+.cx-fside { border-left:2px solid var(--border2); }
+@media (max-width:640px){ .cx-sides { grid-template-columns:1fr; } .cx-sides .cx-fside+.cx-fside { border-left:0; border-top:2px solid var(--border2); } }
+.cx-notes { background:var(--bg3); border:1px solid var(--border2); border-radius:10px; padding:10px 12px; margin-top:16px; }
+.cx-notes b { display:block; font-size:.7rem; color:var(--accent); text-transform:uppercase; margin-bottom:2px; }
+.cx-notes small { display:block; color:var(--muted); font-size:.68rem; margin-bottom:6px; }
+.cx-notes textarea { width:100%; min-height:130px; resize:vertical; box-sizing:border-box; background:var(--bg2); border:1px solid var(--border); border-radius:8px; color:var(--text); font:inherit; font-size:.82rem; line-height:1.45; padding:8px 10px; outline:none; }
+.cx-notes textarea:focus { border-color:var(--accent); }
 details.cx-fx { margin:0 0 16px; }
 details.cx-fx>summary small.cx-fxsum { display:block; margin-top:2px; font-weight:400; font-size:.7rem; color:var(--muted); line-height:1.35; padding-right:22px; }
 .cx-fxbody { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:flex-start; padding:6px 0 2px; }
@@ -1556,13 +1576,6 @@ html[data-page="royal"]{--bg:#1e1633;--bg2:#251a42;--bg3:#3d2a73;--bg4:#120c22;-
 html[data-page="crimson"]{--bg:#2a1218;--bg2:#331822;--bg3:#5c1d2e;--bg4:#190a0e;--border:#4e2630;--border2:#632e3b;--bg5:#8c2f45;--bg6:#240e14;--bg7:#44202b;--glow:#7a1f35;}
 html[data-page="slate"]{--bg:#1b2128;--bg2:#222a33;--bg3:#34414f;--bg4:#12161b;--border:#34404c;--border2:#3d4b5a;--bg5:#4a6078;--bg6:#161b21;--bg7:#2a343f;--glow:#3a4d62;}
 html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--border:#363b5c;--border2:#444a72;--bg5:#5a6490;--bg6:#171a2a;--bg7:#2d3252;--glow:#7a6247;--page-bg:linear-gradient(180deg,#1d2033 0%,#2a2838 55%,#3b3128 100%);}
-html[data-art="6"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png")}
-html[data-art="249"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png")}
-html[data-art="150"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png")}
-html[data-art="94"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png")}
-html[data-art="197"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/197.png")}
-html[data-art="384"]{--art:url("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png")}
-html[data-art] body::before{content:"";position:fixed;right:-4vw;bottom:-3vh;width:min(70vw,560px);aspect-ratio:1;background:var(--art) center/contain no-repeat;opacity:.1;pointer-events:none;z-index:0}
 .prof-find,.prof-sugwrap{position:relative}
 .prof-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .prof-sug.on{display:grid}
@@ -1571,19 +1584,15 @@ html[data-art] body::before{content:"";position:fixed;right:-4vw;bottom:-3vh;wid
 .prof-sug span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (hover:hover){.prof-sug button:hover{border-color:var(--accent)}}
 .th-h{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:14px 0 2px}
-.th-pg button,.th-art button,.th-sw button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.th-pg button,.th-sw button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-sizing:border-box}
 .th-pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .th-pg button{height:54px;border-radius:10px;border:2px solid var(--border2);cursor:pointer;font-family:inherit;font-size:.66rem;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;touch-action:manipulation;transition:border-color .15s}
 @media (hover:hover){.th-pg button:hover{border-color:var(--accent)}}
 .th-pg button.on{border-color:#fff}
-.th-art{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.th-art button{display:inline-flex;align-items:center;height:28px;padding:0 13px;background:var(--bg2);border:1px solid var(--border);border-radius:999px;color:var(--muted2);font-size:.74rem;font-weight:600;font-family:inherit;line-height:1;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:border-color .15s,background-color .15s,color .15s}
-@media (hover:hover){.th-art button:hover{background:var(--bg3);border-color:var(--accent);color:var(--text)}}
-.th-art button.on{border-color:var(--accent);background:var(--accent);color:var(--bg4)}
 .th-sw button{transition:border-color .15s}
 @media (hover:hover){.th-sw button:hover:not(.on){border-color:rgba(255,255,255,.5)}}
-.th-pg button:focus-visible,.th-art button:focus-visible,.th-sw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:480px){.th-pg{grid-template-columns:repeat(2,1fr)}.th-art button{height:40px}}
+.th-pg button:focus-visible,.th-sw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:480px){.th-pg{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script>
 /* PokeAPI backup: (1) sprites retry through jsDelivr if GitHub's copy fails, (2) API answers are remembered so the site still works when PokeAPI is down */
@@ -1623,7 +1632,7 @@ html[data-art] body::before{content:"";position:fixed;right:-4vw;bottom:-3vh;wid
     };
 })();
 </script>
-<script>try{var _t=JSON.parse(localStorage.getItem("beanTheme")||"null"),_r=document.documentElement;if(_t){if(_t.accent)_r.style.setProperty("--accent",_t.accent);if(_t.page&&_t.page!=="midnight")_r.dataset.page=_t.page;if(_t.art)_r.dataset.art=_t.art}}catch(e){}</script>
+<script>try{var _t=JSON.parse(localStorage.getItem("beanTheme")||"null"),_r=document.documentElement;if(_t){if(_t.accent)_r.style.setProperty("--accent",_t.accent);if(_t.page&&_t.page!=="midnight")_r.dataset.page=_t.page}}catch(e){}</script>
 </head>
 <body>
 
@@ -1687,7 +1696,7 @@ html[data-art] body::before{content:"";position:fixed;right:-4vw;bottom:-3vh;wid
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="BO.open()">Online</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -2254,7 +2263,7 @@ function calcPrep(p) {
 /* ---- turn one of your Pokémon into a Smogon Pokémon ---- */
 function calcSpecies(gen, p) {
     const has = n => { try { return !!gen.species.get(calcId(n)); } catch (e) { return false; } };
-    if (has(p.name)) return { name: p.name, fallback: false };
+    for (const a of [p.name, String(p.name).replace(/-Female$/, '-F'), String(p.name).replace(/-Male$/, '')]) if (has(a)) return { name: a, fallback: false };
     const base = String(p.name).split('-')[0];
     if (has(base)) return { name: base, fallback: true };
     return null;
@@ -2376,6 +2385,17 @@ function calcSpeedAbilityNote(p, wx) {
     return '';
 }
 function calcHzToggle(btn, side, key) { const hz = calcState[side].hz; hz[key] = !hz[key]; btn.classList.toggle('on', !!hz[key]); btn.setAttribute('aria-pressed', hz[key] ? 'true' : 'false'); calcRefresh(); }
+function calcSpikesCycle(btn, side) {
+    const hz = calcState[side].hz; hz.sp = ((hz.sp || 0) + 1) % 4;
+    btn.classList.toggle('on', !!hz.sp); btn.setAttribute('aria-pressed', hz.sp ? 'true' : 'false');
+    btn.innerHTML = `<span class="cx-tg-dot">${hz.sp || 'SP'}</span>${hz.sp ? 'Spikes ×' + hz.sp : 'Spikes'}`;
+    calcRefresh();
+}
+function calcSelPill(el, key) {
+    calcState[key] = el.value; const pill = el.closest('.cx-sel');
+    pill.querySelector('.cx-selv').textContent = el.value ? el.options[el.selectedIndex].text.replace(/ \(.*\)/, '') : 'None';
+    pill.classList.toggle('on', !!el.value); calcRefresh();
+}
 function calcHzSet(side, key, val) { calcState[side].hz[key] = Number(val) || 0; calcRefresh(); }
 function calcAbilityBoosts(p, side) {
     const b = Object.assign({}, p.cBoosts), ab = calcEffAb(p);
@@ -2581,7 +2601,6 @@ function calcRefresh() {
           if (pc && document.activeElement !== pc) pc.value = p.cHPabs != null ? Math.max(1, Math.min(100, Math.round(cur / mx * 100))) : p.cHP;
           if (m) m.textContent = '/ ' + mx; }
     }));
-    const fx = document.getElementById('cxFxSum'); if (fx) fx.textContent = calcFxSummary();
     const r = document.getElementById('cxResults');
     if (r) r.innerHTML = calcResultsHTML();
 }
@@ -2740,26 +2759,25 @@ function calcLoadItems() { loadItems().then(calcFillItemList); }
 function calcFieldHTML() {
     const opt = (arr, cur) => arr.map(([v, l]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`).join('');
     const gens = [9,8,7,6,5,4,3,2,1].map(g => `<option value="${g}" ${calcState.gen === g ? 'selected' : ''}>Gen ${g}</option>`).join('');
+    const selPill = (label, arr, cur, key) => `<label class="cx-sel${cur ? ' on' : ''}"><span class="cx-seltxt"><em>${label}</em> <span class="cx-selv">${cur ? calcEsc(((arr.find(x => x[0] === cur) || [])[1] || '').replace(/ \(.*\)/, '')) : 'None'}</span></span><select aria-label="${label}" onchange="calcSelPill(this,'${key}')">${opt(arr, cur)}</select></label>`;
     const CALC_ABBR = { reflect:'R', ls:'LS', av:'AV', hh:'HH', fg:'FG' };
     const tg = (on, abbr, label, args) => `<button type="button" class="cx-tg ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" onclick="calcToggle(this${args})"><span class="cx-tg-dot">${abbr}</span>${label}</button>`;
     const hzTg = (on, abbr, label, side, key) => `<button type="button" class="cx-tg ${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" onclick="calcHzToggle(this,'${side}','${key}')"><span class="cx-tg-dot">${abbr}</span>${label}</button>`;
     const hzBox = side => { const hz = calcState[side].hz, g = calcState.gen; let h = '';
         if (g >= 4) h += hzTg(hz.sr, 'SR', 'Stealth Rock', side, 'sr');
-        if (g >= 2) h += `<label class="cx-f">Spikes<select onchange="calcHzSet('${side}','sp',this.value)">${[0, 1, 2, 3].map(n => `<option value="${n}" ${hz.sp === n ? 'selected' : ''}>${n ? n + ' layer' + (n > 1 ? 's' : '') : 'None'}</option>`).join('')}</select></label>`;
+        if (g >= 2) h += `<button type="button" class="cx-tg ${hz.sp ? 'on' : ''}" aria-pressed="${hz.sp ? 'true' : 'false'}" onclick="calcSpikesCycle(this,'${side}')" title="Tap to cycle 0, 1, 2 or 3 layers"><span class="cx-tg-dot">${hz.sp || 'SP'}</span>${hz.sp ? 'Spikes ×' + hz.sp : 'Spikes'}</button>`;
         if (g >= 6) h += hzTg(hz.web, 'SW', 'Sticky Web', side, 'web');
         return h ? `<div class="cx-hz" title="Hazards on this side hit Pokémon that switch in. Sticky Web lowers Speed by 1 for the calcs until you turn it off.">${h}</div>` : ''; };
     const sideBox = (side, label) => `<div class="cx-fside"><b>${label}</b>${CALC_SIDE_FLAGS.map(([k, l]) =>
         tg(!!calcState[side][k], CALC_ABBR[k], l, `,'${side}','${k}'`)).join('')}${hzBox(side)}</div>`;
-    return `<div class="cx-field cx-fieldtop">
-        <label class="cx-f">Generation<select onchange="calcSetGen(this.value)">${gens}</select></label>
-        <div class="cx-grav">${tg(calcState.anyGen !== false, '∞', 'Everything goes', `,null,'anyGen'`)}</div></div>
-        <details class="prof-sec cx-fx" ${calcState.fxOpen ? 'open' : ''} ontoggle="calcState.fxOpen=this.open">
-        <summary>Battle effects<small class="cx-fxsum" id="cxFxSum">${calcEsc(calcFxSummary())}</small></summary>
-        <div class="cx-fxbody">
-        <label class="cx-f">Weather<select onchange="calcSetField('weather',this.value)">${opt(CALC_WEATHER, calcState.weather)}</select></label>
-        <label class="cx-f">Terrain<select onchange="calcSetField('terrain',this.value)">${opt(CALC_TERRAIN, calcState.terrain)}</select></label>
-        <div class="cx-grav">${tg(!!calcState.gravity, 'G', 'Gravity', `,null,'gravity'`)}</div>
-        ${sideBox('you', 'Your side')}${sideBox('opp', 'Opponent side')}</div></details>`;
+    return `<div class="cx-field cx-fieldtop cx-general">
+        <b class="cx-glabel">General</b>
+        <label class="cx-sel"><span class="cx-seltxt"><em>Generation</em> <span class="cx-selv">Gen ${calcState.gen}</span></span><select aria-label="Generation" onchange="calcSetGen(this.value)">${gens}</select></label>
+        <div class="cx-grav">${tg(calcState.anyGen !== false, '∞', 'Everything goes', `,null,'anyGen'`)}</div>
+        ${selPill('Weather', CALC_WEATHER, calcState.weather, 'weather')}
+        ${selPill('Terrain', CALC_TERRAIN, calcState.terrain, 'terrain')}
+        <div class="cx-grav">${tg(!!calcState.gravity, 'G', 'Gravity', `,null,'gravity'`)}</div></div>
+        <div class="cx-sides">${sideBox('you', 'Your team')}${sideBox('opp', 'Opponent')}</div>`;
 }
 function calcFxSummary() {
     const w = (CALC_WEATHER.find(x => x[0] === calcState.weather) || [])[1], t = (CALC_TERRAIN.find(x => x[0] === calcState.terrain) || [])[1];
@@ -3216,13 +3234,13 @@ function calcSaveDo(side, name, where) {
     let msg = '';
     const newCalc = () => {
         const nm = calcUniqueName(name, [calcTeams]);
-        const t = { id: Date.now(), name: nm, savedAt: Date.now(), pokemonList: snap };
+        const t = { id: Date.now(), name: nm, savedAt: Date.now(), pokemonList: snap, calcNotes: calcState.notes || '' };
         calcTeams.push(t); st.src = { kind: 'c', id: t.id, name: nm };
         return `Saved "${nm}" to the Damage Calc`;
     };
     const newBuilder = () => {
         const nm = calcUniqueName(name, [savedTeams]);
-        const t = { id: Date.now(), name: nm, mode: 'regular', savedAt: Date.now(), pokemonList: calcForBuilder(snap) };
+        const t = { id: Date.now(), name: nm, mode: 'regular', savedAt: Date.now(), pokemonList: calcForBuilder(snap), calcNotes: calcState.notes || '' };
         savedTeams.push(t); st.src = { kind: 'b', id: t.id, name: nm };
         calcWarmCaches(t.pokemonList);
         return `Saved "${nm}" to the Team Builder`;
@@ -3232,14 +3250,14 @@ function calcSaveDo(side, name, where) {
     else if (where === 'update-c') {
         const t = calcTeams.find(x => x.id === (st.src && st.src.id));
         if (!t) msg = newCalc();
-        else { t.name = name; t.savedAt = Date.now(); t.pokemonList = snap; st.src.name = name; msg = `Updated "${name}"`; }
+        else { t.name = name; t.savedAt = Date.now(); t.pokemonList = snap; t.calcNotes = calcState.notes || ''; st.src.name = name; msg = `Updated "${name}"`; }
     } else if (where === 'update-b') {
         const t = savedTeams.find(x => x.id === (st.src && st.src.id));
         if (!t) msg = newBuilder();
         else {
             const r = calcSyncInto(t.pokemonList, snap);
             if (currentTeamId === t.id) calcSyncInto(pokemonList, snap);
-            t.savedAt = Date.now();
+            t.savedAt = Date.now(); t.calcNotes = calcState.notes || '';
             calcWarmCaches(t.pokemonList);
             msg = `Updated "${t.name}": ${r.upd} updated` + (r.add ? `, ${r.add} added` : '') + (r.bench ? `, ${r.bench} moved to bench` : '');
         }
@@ -3269,6 +3287,7 @@ function calcLoadTeam(side, val) {
     list.slice(0, 6).forEach((p, i) => { roster[i] = JSON.parse(JSON.stringify(p)); });
     calcState[side].roster = roster; calcState.picked = null;
     calcState[side].src = { kind: kind === 'c' ? 'c' : 'b', id: team.id, name: team.name };
+    if (team.calcNotes) calcState.notes = team.calcNotes;
     renderCalc(); calcSetStatus(side, `Loaded "${team.name}"`);
 }
 function calcClearSide(side) { calcState[side].roster = [null,null,null,null,null,null]; calcState[side].src = null; calcState.picked = null; renderCalc(); }
@@ -3317,7 +3336,8 @@ function renderCalc() {
         ${calcFieldHTML()}
         <div class="calc-banner">${calcAvatarHTML('you')}<span class="cb-vs">VS</span>${calcAvatarHTML('opp')}</div>
         <div class="calc-sides">${calcSideHTML('you', 'Your Team', n)}<div class="calc-vs">VS</div>${calcSideHTML('opp', 'Opponent', n)}</div>
-        <div id="cxResults" class="cx-results">${calcResultsHTML()}</div>`;
+        <div id="cxResults" class="cx-results">${calcResultsHTML()}</div>
+        <div class="cx-notes"><b>Notes</b><textarea id="cxNotes" oninput="calcState.notes=this.value">${calcEsc(calcState.notes || '')}</textarea></div>`;
 }
 function showScreen(id) {
     if (id === 'builderScreen') openSection('draft');
@@ -3364,7 +3384,7 @@ function saveCurrentTeam() {
 }
 function buildSaveObj() {
     const old = savedTeams.find(t => t.id === currentTeamId);
-    return { id:currentTeamId, name:currentTeamName, mode:currentMode, savedAt:Date.now(), notes: old ? old.notes : undefined, pinned: old ? !!old.pinned : false, pokemonList:JSON.parse(JSON.stringify(pokemonList)) };
+    return { id:currentTeamId, name:currentTeamName, mode:currentMode, savedAt:Date.now(), notes: old ? old.notes : undefined, calcNotes: old ? old.calcNotes : undefined, pinned: old ? !!old.pinned : false, pokemonList:JSON.parse(JSON.stringify(pokemonList)) };
 }
 function deleteTeam(id, e) {
     e.stopPropagation();
@@ -3456,14 +3476,29 @@ function evoFlagsFor(p) {      // {up, down} once known; null (and a background 
     })();
     return null;
 }
+async function cherrimSun(uid) {
+    const p = find(uid); if (!p) return;
+    p.sunshine = !p.sunshine;
+    if (p.sunshine && !p._sun) {
+        try {
+            const r = await fetch('https://pokeapi.co/api/v2/pokemon-form/cherrim-sunshine'); const d = r.ok ? await r.json() : null;
+            if (d && d.sprites && d.sprites.front_default) p._sun = { d: d.sprites.front_default, s: d.sprites.front_shiny || '' };
+            else { p.sunshine = false; showToast("Couldn't load the Sunshine sprite."); }
+        } catch (e) { p.sunshine = false; showToast("Couldn't load the Sunshine sprite."); }
+    }
+    render(); autoSave();
+}
 function evoRowHTML(p) {
     if (isOgerName(p.name)) return `<div class="evo-row"><button class="evo-btn" onclick="ogerPick('${p.uid}')" title="Switch Ogerpon's mask (form)">Change Form</button></div>`;
-    const f = evoFlagsFor(p); if (!f || (!f.up && !f.down)) return '';
-    return `<div class="evo-row">${f.down ? `<button class="evo-btn" onclick="devolvePokemon('${p.uid}')" title="Devolve to the previous stage">‹ Devolve</button>` : ''}${f.up ? `<button class="evo-btn" onclick="evolvePokemon('${p.uid}')" title="Evolve this Pokémon">Evolve ›</button>` : ''}</div>`;
+    const f = evoFlagsFor(p), sun = /^cherrim$/i.test(p.name) ? `<button class="evo-btn" onclick="cherrimSun('${p.uid}')" title="Show Cherrim's Sunshine form sprite (same stats)">${p.sunshine ? '☀ Sunshine ✓' : '☀ Sunshine'}</button>` : '';
+    if (!sun && (!f || (!f.up && !f.down))) return '';
+    if (!f) return `<div class="evo-row">${sun}</div>`;
+    return `<div class="evo-row">${sun}${f.down ? `<button class="evo-btn" onclick="devolvePokemon('${p.uid}')" title="Devolve to the previous stage">‹ Devolve</button>` : ''}${f.up ? `<button class="evo-btn" onclick="evolvePokemon('${p.uid}')" title="Evolve this Pokémon">Evolve ›</button>` : ''}</div>`;
 }
 function sprite(p) {
     const id=p._data.id;
     if (p._data.zaSprite) { const sl=String(p.name).toLowerCase().replace(/\s+/g,'-'), zl=(String(p.name).match(/-Mega-([XYZ])$/i)||[])[1]||''; if (p.shiny) return `https://static.rotomlabs.net/images/sprites/latest/${String(id||0).padStart(4,'0')}-${sl}-shiny.png#b=${id||0}&s=1&n=${sl}`; return `https://serebii.net/legendsz-a/pokemon/${String(id||0).padStart(3,'0')}-m${zl.toLowerCase()}.png#b=${id||0}&s=${p.shiny?1:0}&n=${sl}`; }
+    if (p.sunshine && p._sun && /^cherrim$/i.test(p.name)) return (p.shiny && p._sun.s) || p._sun.d;
     if (id) return p.shiny
         ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`
         : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
@@ -4684,7 +4719,7 @@ function buildCard(p) {
 <div class="pokemon-summary">
     <img src="${sprite(p)}" class="poke-img dx-link" title="Open in Dex" onclick="event.stopPropagation();openInDex('${p.name}')" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png'">
     <div class="summary-info">
-        ${p.nickname?`<div style="font-size:.7rem;color:var(--accent)">${p.nickname}</div>`:''}
+        ${p.nickname?`<div class="poke-nick" title="${String(p.nickname).replace(/"/g,'&quot;')}">${p.nickname}</div>`:''}
         <div class="poke-name">${p.name}${dupTag(p)}</div>
         <div class="poke-type">${p._data.type.map(t=>{const c=typeColors[t];return `<span style="color:${c?c.text:'var(--accent)'};font-weight:700">${t}</span>`;}).join('<span style="color:var(--muted)"> / </span>')}</div>
         <div style="font-size:.68rem;color:var(--muted)">Tera: <span style="color:${(typeColors[p.teraType]||{}).text||'var(--accent)'};font-weight:700">${p.teraType}</span></div>
@@ -4729,6 +4764,7 @@ function buildExpanded(p, stats) {
     let genderOptions='';
     if(pData.gender==='none') genderOptions=`<option value="none" selected>—</option>`;
     else if(pData.gender==='f') genderOptions=`<option value="female" selected>♀ Female</option>`;
+    else if(pData.gender==='m') genderOptions=`<option value="male" selected>♂ Male</option>`;
     else genderOptions=`<option value="male" ${p.gender==='male'?'selected':''}>♂ Male</option><option value="female" ${p.gender==='female'?'selected':''}>♀ Female</option>`;
 
     const ivSpinners=statKeys.map(k=>`
@@ -4871,7 +4907,7 @@ function buildExpanded(p, stats) {
             </div>
             <div class="ctrl-group">
                 <label>Gender</label>
-                <select onchange="updateField('${p.uid}','gender',this.value)" ${pData.gender==='none'||pData.gender==='f'?'disabled':''}>
+                <select onchange="updateField('${p.uid}','gender',this.value)" ${pData.gender==='none'||pData.gender==='f'||pData.gender==='m'?'disabled':''}>
                     ${genderOptions}
                 </select>
             </div>
@@ -5350,6 +5386,7 @@ async function getEvolutions(slug) {
             for (const k of result) { try { const rr = await fetch('https://pokeapi.co/api/v2/pokemon/' + k + '-' + region); if (rr.ok) keep.push(k); } catch (e) { keep.push(k); } }
             if (keep.length) result = keep;
         }
+        result = await evoExpand(result, sd, region);
         evoCache[slug] = result;
         return result;
     } catch(e) { evoCache[slug]=[]; return []; }
@@ -5359,6 +5396,37 @@ async function getEvolutions(slug) {
 const EVO_REGION_RE = /-(alola|galar|hisui|paldea)(?:-.*)?$/;
 // Evolutions that only exist from a regional form (so devolving them must land on that form)
 const EVO_REGION_PRE = { obstagoon:'galar', perrserker:'galar', sirfetchd:'galar', 'mr-rime':'galar', cursola:'galar', runerigus:'galar', overqwil:'hisui', sneasler:'hisui', clodsire:'paldea' };
+const EVO_REGION_END = /-(alola|galar|hisui|paldea)$/;
+const EVO_SPLIT = { meowstic:1, oinkologne:1, basculegion:1, wormadam:1, lycanroc:1, toxtricity:1, dudunsparce:1, maushold:1, gourgeist:1 };   // evolutions that split into separate forms
+const evoSpCache = {};
+async function evoSpecies(name) {
+    if (evoSpCache[name] !== undefined) return evoSpCache[name];
+    try { const r = await fetch('https://pokeapi.co/api/v2/pokemon-species/' + name); evoSpCache[name] = r.ok ? await r.json() : null; } catch (e) { evoSpCache[name] = null; }
+    return evoSpCache[name];
+}
+/* Turn species names into the full list of choices: regional variants of the evolution (when the earlier stage has no regional form of its own) and split forms */
+async function evoExpand(result, sd, region) {
+    const curHasRegional = (sd.varieties || []).some(v => EVO_REGION_END.test(v.pokemon.name));
+    const out = [];
+    for (const k of result) {
+        if (region || EVO_REGION_PRE[k]) { out.push(k); continue; }
+        const ks = await evoSpecies(k), vs = ks ? (ks.varieties || []).map(v => v.pokemon.name) : [];
+        if (EVO_SPLIT[k]) {
+            const forms = vs.filter(n => !/-(mega|gmax|totem)/.test(n) && !EVO_REGION_END.test(n));
+            if (forms.length > 1) { forms.forEach(f => out.push(f)); continue; }
+        }
+        out.push(k);
+        if (!curHasRegional) vs.filter(n => EVO_REGION_END.test(n)).forEach(n => out.push(n));
+    }
+    return out.filter((v, i, a) => a.indexOf(v) === i);
+}
+function evoLabel(slug) {
+    const cap = w => w.charAt(0).toUpperCase() + w.slice(1), nice = t => t.split('-').map(cap).join(' ');
+    const pre = { alola: 'Alolan ', galar: 'Galarian ', hisui: 'Hisuian ', paldea: 'Paldean ' };
+    const m = slug.match(EVO_REGION_END); if (m) return pre[m[1]] + nice(slug.slice(0, -m[0].length));
+    for (const sp of Object.keys(EVO_SPLIT)) if (slug.startsWith(sp + '-')) return cap(sp) + ' (' + nice(slug.slice(sp.length + 1)) + ')';
+    return nice(slug);
+}
 async function pokeSlugFor(species) {
     try { const r = await fetch('https://pokeapi.co/api/v2/pokemon/' + species); if (r.ok) return species; } catch (e) {}
     try {   // some species (Toxtricity, Basculegion…) only exist under their default form's name
@@ -5389,7 +5457,7 @@ async function evolvePokemon(key) {
         const overlay = document.createElement('div'); overlay.className='modal-overlay';
         overlay.innerHTML=`<div class="modal-box"><h3>Evolve ${name} into…</h3><div class="modal-list">${evos.map(evo=>{
             const id=pokemonIdMap[evo]||0;
-            const display=evo.charAt(0).toUpperCase()+evo.slice(1).replace(/-./g,s=>'-'+s[1].toUpperCase());
+            const display=evoLabel(evo);
             return `<button class="modal-pokemon-btn" onmousedown="this.closest('.modal-overlay').remove();doEvolveInto('${key}','${evo}')"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png'"><span>${display}</span></button>`;
         }).join('')}</div><button class="modal-cancel" onclick="this.closest('.modal-overlay').remove()">Cancel</button></div>`;
         document.body.appendChild(overlay);
@@ -5411,6 +5479,7 @@ async function doEvolveInto(fromKey, evoSlug, verb) {
         let genderRate=-1;
         try { const sr=await fetch(d.species.url);if(sr.ok){const sd=await sr.json();genderRate=sd.gender_rate;} } catch(e){}
         let gender='mf'; if(genderRate===-1)gender='none'; else if(genderRate===8)gender='f';
+        if(/-female$/.test(evoSlug))gender='f'; else if(/-male$/.test(evoSlug))gender='m';
         const types=d.types.map(t=>t.type.name.charAt(0).toUpperCase()+t.type.name.slice(1));
         const abilities=d.abilities.map(a=>a.ability.name.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' '));
         const baseStats={};
@@ -5422,7 +5491,7 @@ async function doEvolveInto(fromKey, evoSlug, verb) {
             ...p,
             name:newName,
             ability:(abilities.includes(p.ability)||isCustomAb(p,p.ability))?p.ability:(abilities[0]||''),
-            gender:gender==='none'?'none':(gender==='f'?'female':p.gender),
+            gender:gender==='none'?'none':(gender==='f'?'female':(gender==='m'?'male':p.gender)),
             _data:newData,
             _learnset:[], _newGen:null, _lsV:0
         };
@@ -5702,7 +5771,7 @@ function guideCounterApply() {
 
 /* ===================== V2.52: SHOWDOWN EXPORT / IMPORT ===================== */
 const SD_EV = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe']];
-function sdSpecies(n) { const m = { 'Mr-Mime': 'Mr. Mime', 'Mime-Jr': 'Mime Jr.', 'Mr-Rime': 'Mr. Rime', 'Type-Null': 'Type: Null', 'Ho-Oh': 'Ho-Oh', 'Porygon-Z': 'Porygon-Z' }; return m[n] || n; }
+function sdSpecies(n) { n = String(n).replace(/^(Nidoran)-(Male|Female)$/, (x, a, g) => a + '-' + g[0]).replace(/-Female$/, '-F').replace(/-Male$/, ''); const m = { 'Mr-Mime': 'Mr. Mime', 'Mime-Jr': 'Mime Jr.', 'Mr-Rime': 'Mr. Rime', 'Type-Null': 'Type: Null', 'Ho-Oh': 'Ho-Oh', 'Porygon-Z': 'Porygon-Z' }; return m[n] || n; }
 function sdExport(list) {
     return list.map(p => {
         const sp = sdSpecies(p.name), head = (p.nickname && p.nickname !== p.name ? `${p.nickname} (${sp})` : sp) + (p.item ? ` @ ${p.item}` : '');
@@ -7735,12 +7804,8 @@ function dexFillAbilities(root) {
 async function dexDetail(body) {
     const id = dexState.sel, was = body.dataset.v === 'detail' || body.dataset.v === 'cmp', fromList = body.dataset.v === 'list', keepY = window.scrollY, h0 = body.offsetHeight;
     if (h0 && (was || fromList || body.dataset.v === 'abil' || body.dataset.v === 'move')) body.style.minHeight = h0 + 'px';          // hold the height while loading so phones don't snap to the top
-    if (was) { body.style.opacity = '.5'; body.style.pointerEvents = 'none'; }   // Pokémon to Pokémon: leave the current page on screen (dimmed) until the next one is ready, so nothing blanks or jumps
-    else {
-        body.innerHTML = '<div class="dx-note">Loading…</div>';
-        // from the list: hold the page height (so it can't collapse and snap up toward the home screen) and move to the Pokémon NOW, so it loads in place with no second jump
-        if (fromList && !dexState.arrive) window.scrollTo({ top: Math.max(0, body.getBoundingClientRect().top + window.scrollY - 70), left: 0, behavior: 'instant' });
-    }
+    if (was || fromList) { body.style.opacity = '.5'; body.style.pointerEvents = 'none'; }   // keep the current page on screen (dimmed) until the next one is ready: no blank frame, one swap
+    else { body.innerHTML = '<div class="dx-note">Loading…</div>'; }
     const [sp, base] = await Promise.all([dexSpec(id), dexMon(id)]);
     if (dexState.sel !== id) return;
     if (!sp || !base) { body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; body.innerHTML = '<button class="guide-back" onclick="dexBack()"><span class="pb-ico">‹</span>Back</button><div class="dx-note">Couldn\'t load this Pokémon (check your connection).</div>'; return; }
@@ -7748,9 +7813,7 @@ async function dexDetail(body) {
     const fname = forms.some(f => f.name === dexState.form) ? dexState.form : base.name;
     const d = fname === base.name ? base : ((await dexMon(fname)) || base);
     if (dexState.sel !== id) return;
-    const evo = sp.evolution_chain ? await dexEvo(sp.evolution_chain.url) : null;
-    const evoHtml = evo && evo.chain && evo.chain.evolves_to.length ? await dexEvoHtml(evo, dexRegionOf(d.name, sp.name), d.id) : '';
-    if (dexState.sel !== id) return;
+    const evoP = sp.evolution_chain ? dexEvo(sp.evolution_chain.url).then(evo => (evo && evo.chain && evo.chain.evolves_to.length) ? dexEvoHtml(evo, dexRegionOf(d.name, sp.name), d.id) : '').catch(() => '') : Promise.resolve('');   // not awaited: the page shows first, evolution fills in
     const form = forms.find(f => f.name === d.name);
     const mvSrc = (d.moves && d.moves.length && !/-(mega|primal|gmax)/.test(d.name)) ? d : base;      // Megas / Primals / Gmax use the base form's moves
     // ---- info table
@@ -7805,17 +7868,18 @@ async function dexDetail(body) {
             <div class="dx-row dx-rowab"><span>Abilities</span><div class="dx-abs">${dexAbilHtml(abil, norm)}</div></div>
         </div></div>${formRow}
         ${dexEntriesHtml(sp)}
-        ${dexInfoBoxes(sp, d)}
         <div class="dx-act"><button type="button" class="pill-btn" onclick="dexAddPool('${d.name}')">Add to Draft Pool</button><button type="button" class="pill-btn" onclick="dexCmpStart(${d.id})">Compare</button></div>
+        ${dexInfoBoxes(sp, d)}
         <div class="dx-note"><b>Base stats</b></div>${dexStatsHtml(d.stats)}${dexRangeHtml(d.stats)}${/-gmax/i.test(d.name) ? DEX_GMAX_NOTE : ''}
         <div class="dx-note"><b>Type matchups</b> · damage taken</div>${dexTypeChartHtml(d)}
-        <div class="dx-note"><b>Evolution</b></div>${evoHtml ? `<div class="dx-evo">${evoHtml}</div>` : '<div class="dx-note">Does not evolve.</div>'}
+        <div class="dx-note"><b>Evolution</b></div><div class="dx-evo" id="dxEvoBox"><div class="dx-note">Loading…</div></div>
         <div class="dx-tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" onclick="dexState.tab='${k}';dexUpdate()">${l}${rows[k] ? ' (' + rows[k].length + ')' : ''}</button>`).join('')}
             <select onchange="dexState.vg=this.value;dexUpdate()">${vgs.map(v => `<option value="${v}" ${v === vg ? 'selected' : ''}>${dexName(v)}</option>`).join('')}</select></div>
         ${hint}${cur.length ? legend + head + listHtml : '<div class="dx-note">No moves of this kind in this game.</div>'}
         <div class="dx-note">Hover a move (or tap ⓘ) for what it does; tap it for full details and every Pokémon that learns it.</div>` + nav;
     dexFillMoves(cur.slice());
     dexFillAbilities(body);
+    evoP.then(h => { if (dexState.sel !== id) return; const bx = document.getElementById('dxEvoBox'); if (!bx) return; if (h) bx.innerHTML = h; else bx.outerHTML = '<div class="dx-note">Does not evolve.</div>'; });
     body.dataset.v = 'detail'; body.style.minHeight = ''; body.style.opacity = ''; body.style.pointerEvents = ''; dexPlace(body, was ? keepY : null, fromList);
 }
 
@@ -8301,15 +8365,14 @@ tkTileRefresh();
 /* ===================== V2.56: ACCENT THEMES + GLOBAL SEARCH ===================== */
 const TH_SW = [['Sky', '#a0c4ff'], ['Mint', '#7ee0b0'], ['Aqua', '#5fe0e0'], ['Lime', '#b8e86a'], ['Gold', '#ffd166'], ['Coral', '#ff8f7a'], ['Rose', '#ff9ec4'], ['Lavender', '#c4a8ff']];
 const TH_PG = [['midnight', 'Midnight', '#1a1a2e', '#0f3460'], ['ocean', 'Ocean', '#0d3b6e', '#04060d'], ['obsidian', 'Obsidian', '#0d0d12', '#24242f'], ['forest', 'Forest', '#0f1f19', '#1c4a37'], ['royal', 'Royal', '#1e1633', '#3d2a73'], ['crimson', 'Crimson', '#2a1218', '#5c1d2e'], ['slate', 'Slate', '#1b2128', '#34414f'], ['dusk', 'Dusk', '#1d2033', '#3b3128']];
-const TH_ART = [['', 'None'], ['6', 'Charizard'], ['249', 'Lugia'], ['150', 'Mewtwo'], ['94', 'Gengar'], ['197', 'Umbreon'], ['384', 'Rayquaza']];
-const thState = () => { const t = tkJ('beanTheme', {}) || {}; return { accent: t.accent || TH_SW[0][1], page: t.page || 'midnight', art: t.art || '' }; };
+const thState = () => { const t = tkJ('beanTheme', {}) || {}; return { accent: t.accent || TH_SW[0][1], page: t.page || 'midnight' }; };
 const thGet = () => thState().accent;
 function thSave(p) { const s = Object.assign(thState(), p); try { localStorage.setItem('beanTheme', JSON.stringify(s)); } catch (e) {} return s; }
 function thApply(s) {
     s = s || thState(); const r = document.documentElement;
     r.style.setProperty('--accent', s.accent);
     if (s.page && s.page !== 'midnight') r.dataset.page = s.page; else delete r.dataset.page;
-    if (s.art) r.dataset.art = s.art; else delete r.dataset.art;
+    delete r.dataset.art;
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--bg').trim() || '#1a1a2e';
 }
 function thLum(hex) { const n = parseInt(hex.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
@@ -8318,21 +8381,18 @@ function thOpen() {
     const ui = tkOverlay(`<h3>Theme</h3><p>Pick a page style and an accent colour. Both save with your account.</p>
         <div class="th-h">Page</div>
         <div class="th-pg">${TH_PG.map(([k, n, c1, c2]) => `<button type="button" data-p="${k}" style="background:linear-gradient(160deg,${c1},${c2})" class="${S.page === k ? 'on' : ''}" aria-pressed="${S.page === k}">${n}</button>`).join('')}</div>
-        <div class="th-h">Background art</div>
-        <div class="th-art">${TH_ART.map(([k, n]) => `<button type="button" data-a="${k}" class="${S.art === k ? 'on' : ''}" aria-pressed="${S.art === k}">${n}</button>`).join('')}</div>
         <div class="th-h">Accent</div>
         <div class="th-sw">${TH_SW.map(([n, c]) => `<button type="button" data-c="${c}" style="background:${c}" class="${S.accent.toLowerCase() === c ? 'on' : ''}" aria-label="${n}" aria-pressed="${S.accent.toLowerCase() === c}">${n}</button>`).join('')}</div>
         <div class="bk-row"><label class="pill-btn" style="gap:8px">Custom <input type="color" id="thC" value="${S.accent}" style="width:28px;height:20px;border:0;padding:0;background:none"></label><button type="button" class="pill-btn" data-a="reset">Reset all</button></div>
         <div class="bk-msg" id="thMsg" role="status"></div>`);
     ui.box.classList.add('tk-sm');
     const mark = (sel, attr, val) => ui.box.querySelectorAll(sel).forEach(b => { const on = b.dataset[attr] === val; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    const paint = s => { thApply(s); mark('.th-pg button', 'p', s.page); mark('.th-art button', 'a', s.art); mark('.th-sw button', 'c', s.accent.toLowerCase()); };
+    const paint = s => { thApply(s); mark('.th-pg button', 'p', s.page); mark('.th-sw button', 'c', s.accent.toLowerCase()); };
     ui.box.addEventListener('click', e => {
         const msg = ui.box.querySelector('#thMsg'); let b;
         if ((b = e.target.closest('.th-pg button'))) { msg.textContent = ''; paint(thSave({ page: b.dataset.p })); return; }
-        if ((b = e.target.closest('.th-art button'))) { msg.textContent = ''; paint(thSave({ art: b.dataset.a })); return; }
         if ((b = e.target.closest('.th-sw button'))) { msg.textContent = ''; paint(thSave({ accent: b.dataset.c })); return; }
-        if (e.target.closest('[data-a=reset]')) { ui.box.querySelector('#thC').value = TH_SW[0][1]; paint(thSave({ accent: TH_SW[0][1], page: 'midnight', art: '' })); }
+        if (e.target.closest('[data-a=reset]')) { ui.box.querySelector('#thC').value = TH_SW[0][1]; paint(thSave({ accent: TH_SW[0][1], page: 'midnight' })); }
     });
     ui.box.querySelector('#thC').addEventListener('change', e => {
         const m = ui.box.querySelector('#thMsg');
@@ -8763,5 +8823,135 @@ function rgOpen() {
 }
 rgSchedule(true);
 </script>
+<!-- ===== Online features (Firebase): sign-in, profiles, friends, team sharing, Soul Link ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function () {
+if (!window.firebase) return;   // offline or blocked: the rest of the site works exactly as before
+firebase.initializeApp({ apiKey: "AIzaSyDulWPpv7-G-LngCA07rkVdAYnF6HzWEtc", authDomain: "pokebeanonline.firebaseapp.com", databaseURL: "https://pokebeanonline-default-rtdb.firebaseio.com", projectId: "pokebeanonline", storageBucket: "pokebeanonline.firebasestorage.app", messagingSenderId: "1083602333820", appId: "1:1083602333820:web:8c9ec5f00a0c1fa5d919f9" });
+const auth = firebase.auth(), db = firebase.database();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { try { showToast(m); } catch (e) { alert(m); } };
+const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+let found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
+try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
+const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
+const slim = () => list().slice(0, 40).map(p => ({ id: String(p.uid), n: p.name || '?', nn: p.nickname || '', a: p.active ? 1 : 0, f: p.fainted ? 1 : 0, ab: p.ability || '', it: p.item || '', lv: p.level || 0, mv: (p.moves || []).filter(Boolean) }));
+const uname = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+const prof = () => { try { return profileGet(); } catch (e) { return {}; } };
+const myName = () => (prof().name || (me && me.displayName) || 'Trainer').slice(0, 20);
+const shareOn = () => { try { return localStorage.getItem('beanShareTeam') === '1'; } catch (e) { return false; } };
+const partner = () => soul && soul.members ? Object.keys(soul.members).find(u => u !== me.uid) : null;
+
+async function pushProfile() {
+  if (!me) return; const p = prof(); let av = ''; try { av = profileAv0(p).src; } catch (e) {}
+  const o = { name: myName(), av, title: p.title || '', color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
+  lastPub = JSON.stringify([o.name, o.team, o.top]); await db.ref('users/' + me.uid).update(o); if (myUser) db.ref('usernames/' + myUser).update({ uid: me.uid, name: o.name, av }).catch(() => {});
+}
+async function ensure() {
+  const s = await db.ref('users/' + me.uid + '/code').once('value'); myCode = s.val() || '';
+  for (let i = 0; !myCode && i < 6; i++) { const c = rc(); try { await db.ref('codes/' + c).set(me.uid); await db.ref('users/' + me.uid + '/code').set(c); myCode = c; } catch (e) {} }
+  myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); });
+  if (soulId) useSoul(soulId);
+}
+function loadFriends() { Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(); })); if (tab === 'fr') draw(); }
+function useSoul(id) {
+  if (soulRef) soulRef.off(); soulId = id; try { localStorage.setItem('beanSoulId', id); } catch (e) {}
+  soulRef = db.ref('soul/' + id); soulRef.on('value', s => { soul = s.val(); if (soul && soul.members && Object.keys(soul.members).length >= 2 && !soul.locked) soulRef.child('locked').set(true).catch(() => {}); applyFaints(); if (tab === 'sl') draw(); }, () => { soul = null; if (tab === 'sl') draw(); }); lastSoul = '';
+}
+function applyFaints() {   // two-way: a partner's faint or revive is mirrored here, once per change
+  const pu = partner(); if (!soul || !pu || !soul.pairs || !me) return; const pt = (soul.teams && soul.teams[pu] && soul.teams[pu].mons) || [], K = 'beanSoulPrev_' + soulId; let prev = {}, ch = 0;
+  try { prev = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+  Object.entries(soul.pairs).forEach(([k, p]) => { const t = pt.find(x => x.id === p[pu]), m = list().find(x => String(x.uid) === p[me.uid]); if (!t || !m) return;
+    const f = t.f ? 1 : 0, was = prev[k], nm = m.nickname || m.name; if (f === was) return;
+    if (f && !m.fainted) { m.fainted = true; m.active = false; ch = 1; toast('Soul Link: ' + nm + ' fainted with its partner'); }
+    else if (!f && was === 1 && m.fainted) { m.fainted = false; ch = 1; toast('Soul Link: ' + nm + ' was revived with its partner'); }
+    prev[k] = f; });
+  try { localStorage.setItem(K, JSON.stringify(prev)); } catch (e) {} if (ch) { try { render(); } catch (e) {} }
+}
+setInterval(() => {   // push changes every few seconds, only when something actually changed
+  if (!me) return; applyFaints(); const mons = slim();
+  if (soulId && soulRef) { const s = JSON.stringify(mons); if (s !== lastSoul) { lastSoul = s; db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons }).catch(() => {}); } }
+  if (shareOn()) { const k = JSON.stringify([myName(), mons, prof().top]); if (k !== lastPub) pushProfile().catch(() => {}); }
+}, 3000);
+auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; fData = {}; soul = null; draw(); } });
+
+const mon = m => `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc((m.mv || []).join(', '))}"><img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(String(m.n).toLowerCase().replace(/[^a-z0-9]/g, ''))}.png" onerror="this.style.display='none'">${esc(m.nn || m.n)}${m.f ? ' ☠' : ''}</span>`;
+const team = t => (t || []).length ? `<div class="bo-t6">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
+function acct() {
+  const g = me.isAnonymous;
+  return `<p><b>${esc(myName())}</b> <small>${g ? 'guest' : esc(me.email || 'Google')}</small></p><p>Username: ${myUser ? '<b>@' + esc(myUser) + '</b>' : '<small>not set, friends can\'t search for you yet</small>'}</p><div class="bo-row"><input id="boUn" placeholder="${myUser ? 'Change username' : 'Pick a username'}" maxlength="16" autocapitalize="none" autocomplete="off"><button class="bo-p" onclick="BO.setUser()">Save</button></div><p>Friend code: <b class="bo-code">${esc(myCode || '…')}</b></p><p><small>Friends can find you by username or this code. Your name, avatar and top 6 are visible to signed-in users${shareOn() ? ', plus your team' : ''}. Edit your look in your normal profile.</small></p>
+  <label class="bo-l"><input type="checkbox" ${shareOn() ? 'checked' : ''} onchange="BO.share(this.checked)"> Share my team with friends</label>
+  ${g ? '<p><small>Guest accounts are lost if you clear browser data.</small></p><button class="bo-p" onclick="BO.link()">Link to Google</button> ' : ''}<button onclick="BO.out()">Sign out</button>`;
+}
+function fr() {
+  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h"><img class="bo-av" src="${esc(d.av)}" onerror="this.style.display='none'"><div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
+  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res"><img class="bo-av" src="${esc(x.av)}" onerror="this.style.display='none'"><div><b>${esc(x.name)}</b>${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
+  return `<div class="bo-row"><input id="boFc" placeholder="Search username or friend code" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')BO.search()"><button class="bo-p" onclick="BO.search()">Search</button></div>${res}<b>Friends</b>${cards || '<p><small>No friends yet.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
+}
+function sl() {
+  const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
+  if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p><button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
+  const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
+  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p]) => { const a = mine.find(x => x.id === p[me.uid]), b = theirs.find(x => x.id === p[pu]); return `<div class="bo-pr${(a && a.f) || (b && b.f) ? ' dead' : ''}">${a ? mon(a) : '?'} ↔ ${b ? mon(b) : '?'} <button onclick="BO.unpair('${k}')">✕</button></div>`; }).join('');
+  return `<p>Soul Link code: <b class="bo-code">${esc(soulId)}</b> <small>${pu ? 'friend connected' : 'waiting for your friend to join'}</small></p><b>Pairs</b>${prs || '<br><small>None yet</small>'}
+  ${pu ? `<div class="bo-row"><select id="boA">${opt(mine)}</select><select id="boB">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}
+  <b>${esc((pt && pt.n) || 'Friend')}'s team</b>${team(theirs)}<b>Your team</b>${team(mine)}<button onclick="BO.leave()">Leave Soul Link</button>` + exp;
+}
+function draw() {
+  if (!ov) return; const b = ov.querySelector('.bo-b'); ov.querySelectorAll('.bo-tabs button').forEach(x => x.className = x.dataset.t === tab ? 'on' : '');
+  if (!me) { b.innerHTML = '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>'; return; }
+  b.innerHTML = tab === 'acct' ? acct() : tab === 'fr' ? fr() : sl();
+}
+const err = e => toast(e.code === 'PERMISSION_DENIED' || /permission/i.test(e.message || '') ? 'Not allowed (wrong code or link is full)' : (e.code || e.message));
+window.BO = {
+  open() { if (!ov) { ov = document.createElement('div'); ov.className = 'bo-ov'; ov.innerHTML = '<div class="bo-box"><div class="bo-top"><b>Online</b><button onclick="BO.close()">✕</button></div><div class="bo-tabs"><button data-t="acct" onclick="BO.tab(\'acct\')">Account</button><button data-t="fr" onclick="BO.tab(\'fr\')">Friends</button><button data-t="sl" onclick="BO.tab(\'sl\')">Soul Link</button></div><div class="bo-b"></div></div>'; document.body.appendChild(ov); } ov.style.display = 'block'; if (me) pushProfile().catch(() => {}); draw(); },
+  close() { ov.style.display = 'none'; }, tab(t) { tab = t; draw(); },
+  g() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast('Sign-in failed: ' + (e.code || e.message))); },
+  guest() { auth.signInAnonymously().catch(e => toast('Guest sign-in failed: ' + (e.code || e.message))); },
+  link() { me.linkWithPopup(new firebase.auth.GoogleAuthProvider()).then(() => { toast('Linked to Google'); draw(); }).catch(e => toast(e.code === 'auth/credential-already-in-use' ? 'That Google account already has a profile. Sign out, then sign in with Google.' : (e.code || e.message))); },
+  out() { auth.signOut(); }, share(v) { try { localStorage.setItem('beanShareTeam', v ? '1' : '0'); } catch (e) {} pushProfile().then(draw); },
+  async setUser() { const n = uname(document.getElementById('boUn').value); if (n.length < 3) return toast('Use 3 to 16 letters, numbers or _'); if (n === myUser) return;
+    let av = ''; try { av = profileAv0(prof()).src; } catch (e) {}
+    try { await db.ref('usernames/' + n).set({ uid: me.uid, name: myName(), av }); } catch (e) { return toast('That username is taken'); }
+    const old = myUser; try { await db.ref('users/' + me.uid + '/user').set(n); } catch (e) { return err(e); } myUser = n; if (old) db.ref('usernames/' + old).remove().catch(() => {}); toast('Username saved'); draw(); },
+  async search() { const q = document.getElementById('boFc').value.trim(); if (q.length < 2) return toast('Type at least 2 characters'); const out = {}, lo = uname(q);
+    try { if (lo.length >= 2) { const s = await db.ref('usernames').orderByKey().startAt(lo).endAt(lo + '\uf8ff').limitToFirst(8).once('value'); s.forEach(c => { const v = c.val(); if (v && v.uid) out[v.uid] = { uid: v.uid, name: v.name, av: v.av, user: c.key }; }); }
+      if (/^[A-Za-z0-9]{6}$/.test(q)) { const u = (await db.ref('codes/' + q.toUpperCase()).once('value')).val(); if (u && !out[u]) { const d = (await db.ref('users/' + u).once('value')).val(); if (d) out[u] = { uid: u, name: d.name, av: d.av, user: d.user || '' }; } }
+    } catch (e) { return err(e); } delete out[me.uid]; found = Object.values(out); searched = true; draw(); },
+  addU(u) { db.ref('friends/' + me.uid + '/' + u).set(true).then(() => { toast('Friend added'); draw(); }).catch(err); },
+  rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { fData = {}; loadFriends(); },
+  async mk() { const id = rc(); try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
+  async join() { const id = document.getElementById('boSc').value.trim().toUpperCase(); if (!id) return; try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
+  pair() { const a = document.getElementById('boA').value, b = document.getElementById('boB').value, pu = partner(); if (!a || !b || !pu) return toast('Pick one Pokémon from each side'); db.ref('soul/' + soulId + '/pairs').push({ [me.uid]: a, [pu]: b }).catch(err); },
+  unpair(k) { db.ref('soul/' + soulId + '/pairs/' + k).remove(); },
+  leave() { if (soulRef) soulRef.off(); soulRef = null; soul = null; soulId = ''; try { localStorage.removeItem('beanSoulId'); } catch (e) {} draw(); },
+  copy() { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ n: myName(), mons: slim() })))); (navigator.clipboard ? navigator.clipboard.writeText(c).then(() => toast('Code copied')) : Promise.reject()).catch(() => prompt('Copy this code', c)); },
+  paste() { const c = prompt("Paste your friend's code"); if (!c) return; try { manual = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); draw(); } catch (e) { toast("That code didn't work"); } }
+};
+})();
+</script>
+<style>
+.bo-ov{display:none;position:fixed;inset:0;z-index:10000;background:rgba(5,5,15,.78);backdrop-filter:blur(3px);overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.bo-box{max-width:520px;margin:0 auto;min-height:100%;background:var(--bg);color:var(--text);padding:16px;font-size:.92rem}
+.bo-top{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;margin-bottom:12px}
+.bo-tabs{display:flex;gap:4px;padding:4px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;margin-bottom:14px}
+.bo-box .bo-tabs button{flex:1;margin:0;border-color:transparent;background:transparent}.bo-box .bo-tabs button.on{background:var(--bg3);border-color:var(--accent);color:#fff}
+.bo-box button{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 15px;margin:4px 6px 4px 0;background:var(--bg2);border:1px solid var(--border);border-radius:999px;color:var(--muted2);font:600 .8rem inherit;font-family:inherit;line-height:1;cursor:pointer;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.bo-box button:hover{border-color:var(--accent);color:#fff}.bo-box button.bo-p{background:var(--bg5);border-color:var(--accent);color:#fff}
+.bo-box .bo-top button{width:34px;padding:0;margin:0}
+.bo-box input,.bo-box select{height:38px;min-width:0;flex:1;padding:0 12px;background:var(--bg4);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;font-size:16px;color-scheme:dark;outline:none;transition:border-color .15s}
+.bo-box input:focus,.bo-box select:focus{border-color:var(--accent)}.bo-box input[type=checkbox]{height:auto;flex:none;accent-color:var(--accent);margin-right:8px}
+.bo-box select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:10px 6px}
+.bo-b p,.bo-b hr{margin:10px 0}.bo-b hr{border:0;border-top:1px solid var(--border)}.bo-row{display:flex;gap:8px;align-items:center;margin:8px 0}.bo-row button{margin:0}.bo-l{display:flex;align-items:center;margin:12px 0}
+.bo-code{font-size:1.15rem;letter-spacing:.15em;color:var(--accent)}.bo-b small{color:var(--muted2)}
+.bo-c,.bo-res{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg2)}.bo-res{display:flex;gap:10px;align-items:center}.bo-res>div{flex:1}
+.bo-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.bo-av{width:44px;height:44px;border-radius:50%;background:var(--bg4);object-fit:contain;image-rendering:pixelated}
+.bo-t6{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bo-m{display:inline-flex;align-items:center;gap:2px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:1px 10px 1px 2px;font-size:.8rem}
+.bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead{text-decoration:line-through}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+</style>
+
 </body>
 </html>
