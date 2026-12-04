@@ -6068,15 +6068,15 @@ function syncWipeLocal() {
 function syncAskAccount(other) {
     return new Promise(res => {
         const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'acctOverlay';
-        const sum = (() => { try { return bkSummary(bkCollect()); } catch (e) { return ''; } })();
+        const sum = (() => { try { const d = bkCollect().data; return bkSummary({ data: d }) + (d.beanRangerCaught && d.beanRangerCaught !== '{}' ? ' · Rangers progress' : '') + (d.beanProfile ? ' · profile' : ''); } catch (e) { return ''; } })();
         ov.innerHTML = `<div class="modal-box sync-box"><h3>${other ? 'Different account' : 'Save this device\u2019s data?'}</h3>
             <p>${other ? 'The teams, Rangers progress and profile on this device belong to a <b>different Google account</b>. What should happen with this account?' : 'You\u2019ve been using the site without an account. Do you want to save what\u2019s on this device to this account, or start fresh?'}</p>
             <div class="bk-msg">On this device: ${sum}</div>
             <div class="bk-row" style="flex-direction:column;align-items:stretch;gap:8px">
                 <button type="button" class="pill-btn" data-c="merge">${other ? 'Move it to this account' : 'Save it to this account'}</button>
                 <div class="bk-sum" style="margin:-4px 0 4px">${other ? 'Merges this device\u2019s data into this account.' : 'Uploads it, and merges with anything already saved here.'}</div>
-                <button type="button" class="pill-btn danger" data-c="fresh">Start fresh</button>
-                <div class="bk-sum" style="margin:-4px 0 4px">Clears this device. You\u2019ll only see what\u2019s already saved in this account${other ? '' : ' (the data on this device will be lost)'}.</div>
+                <button type="button" class="pill-btn danger" data-c="fresh">Use this account\u2019s saved data</button>
+                <div class="bk-sum" style="margin:-4px 0 4px">Clears this device and loads whatever is already saved in this account (it does not erase the account\u2019s saved data)${other ? '' : ' (the data on this device will be lost)'}.</div>
                 <button type="button" class="pill-btn" data-c="cancel">Cancel</button></div></div>`;
         document.body.appendChild(ov);
         ov.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; ov.remove(); res(b.dataset.c); });
@@ -6174,14 +6174,35 @@ function syncModalFill(el) {
     const stat = { syncing: 'Syncing…', idle: 'Everything is saved to your Google Drive.' + (sync.last ? ' Last synced ' + new Date(sync.last).toLocaleTimeString() + '.' : ''), paused: 'Sync is paused: Google needs you to reconnect.', error: 'Something went wrong talking to Google Drive. Your teams are still safe on this device.' }[sync.status] || '';
     el.innerHTML = `<p>Sign in with Google to keep your teams, calc teams and trainer progress in sync between your phone and computer. They're stored in a private, hidden app folder in <b>your own Google Drive</b>. This site never sees your password or your email.</p>
         ${why ? `<div class="bk-msg bad">${why}</div>` : ''}${on && stat ? `<div class="bk-msg ok">${stat}</div>` : ''}
-        <div class="bk-row">${on ? `<button type="button" class="pill-btn" data-a="now">Sync now</button>${sync.status === 'paused' ? '<button type="button" class="pill-btn" data-a="in">Reconnect</button>' : ''}<button type="button" class="pill-btn danger" data-a="out">Sign out</button>` : `<button type="button" class="pill-btn" data-a="in" ${why ? 'disabled' : ''}>Sign in with Google</button>`}</div>
+        <div class="bk-row">${on ? `<button type="button" class="pill-btn" data-a="now">Sync now</button>${sync.status === 'paused' ? '<button type="button" class="pill-btn" data-a="in">Reconnect</button>' : ''}<button type="button" class="pill-btn danger" data-a="out">Sign out</button><button type="button" class="pill-btn danger" data-a="reset">Erase this account\u2019s saved data</button>` : `<button type="button" class="pill-btn" data-a="in" ${why ? 'disabled' : ''}>Sign in with Google</button>`}</div>
         <div class="bk-sum">When you sign out, you can choose whether to keep your teams on this device.</div>
         <div class="sync-note"><b>🔒 Please read</b><p>This site is a hobby team builder. It is <b>not designed to store personal or sensitive information</b>. It never asks for or keeps your email or password, and you shouldn't type passwords, personal details or anything private into team names, notes or your profile.</p><p>Your data is only saved in your browser and, if you sign in, in a hidden app folder in <b>your own</b> Google Drive. You can sign out, or remove access at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, at any time. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy policy</a>.</p></div>`;
+}
+async function syncResetCloud() {
+    if (document.getElementById('rsOverlay')) return;
+    const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'rsOverlay';
+    ov.innerHTML = '<div class="modal-box"><h3>Erase this account\u2019s data?</h3><p id="rsMsg">This permanently deletes everything saved in the Google account you\u2019re signed into <b>and</b> clears this device: teams, calc teams, profile and Rangers progress. You\u2019ll start completely empty. <b>Your other Google accounts are not touched.</b> This can\u2019t be undone.</p><div class="bk-row" id="rsBtns"><button type="button" class="pill-btn danger" data-r="go">Yes, erase it</button><button type="button" class="pill-btn" data-r="no">Cancel</button></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', async e => {
+        const b = e.target.closest('button[data-r]'); if (!b) return;
+        if (b.dataset.r === 'no') return ov.remove();
+        const msg = ov.querySelector('#rsMsg'), btns = ov.querySelector('#rsBtns'); btns.hidden = true; msg.textContent = 'Erasing…';
+        for (let i = 0; i < 100 && sync.running; i++) await new Promise(r => setTimeout(r, 100));
+        sync.running = true;
+        try {
+            if (!(await syncToken(true))) throw new Error('auth');
+            const id = await syncAccountId();
+            await syncUpload({ data: {}, meta: {} });
+            syncWipeLocal(); if (id) syncRaw('beanSyncOwner', id);
+            location.reload();
+        } catch (er) { sync.running = false; msg.textContent = 'Couldn\u2019t erase it (offline, or Google needs you to reconnect). Nothing was changed.'; btns.innerHTML = '<button type="button" class="pill-btn" data-r="no">Close</button>'; btns.hidden = false; }
+    });
 }
 async function syncAct(a) {
     if (a === 'in') { if (!syncConfigured() || location.protocol === 'file:') return; syncRaw('beanSyncOn', '1'); await syncRun('signin'); }
     else if (a === 'now') await syncRun('manual');
     else if (a === 'out') syncSignOut();
+    else if (a === 'reset') syncResetCloud();
 }
 /* one last upload before signing out. Unlike a normal sync it never reloads the page and never pops up a Google window. */
 async function syncFinal() {
