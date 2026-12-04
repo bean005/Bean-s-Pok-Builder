@@ -820,6 +820,7 @@ details.cx-fx>summary small.cx-fxsum { display:block; margin-top:2px; font-weigh
 .guide-tile{flex:1 1 240px;text-align:left;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px;color:var(--text);cursor:pointer}
 .guide-tile:hover:not(.off){border-color:var(--accent);background:var(--bg5)}
 .guide-tile.off{opacity:.5;cursor:default;border-style:dashed}
+#rgBtn{border-color:#38bdf8}
 .rg-btn#homeSyncBtn{min-width:78px;height:24px;padding:0 9px;font-size:.66rem;justify-content:center;text-align:center}
 .home-qrow{position:absolute;top:62px;right:14px;z-index:5;display:flex;align-items:center;gap:6px}
 .rg-btn{position:static;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg2);color:var(--muted2);font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit}
@@ -1318,6 +1319,8 @@ details.prof-sec[open]{padding-bottom:10px}
 .home-bar .home-rcol{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .home-bar .profile-chip{order:1}
 .home-bar #rgBtn{height:40px;padding:0 14px;width:auto;justify-content:center;font-size:.7rem}
+.home-bar #rgBtn{order:1;border:1px solid #38bdf8}@media (hover:hover){.home-bar #rgBtn:hover{border-color:#38bdf8}}
+.home-bar #homeSyncBtn{order:2}
 .home-bar #homeSyncBtn,.home-bar #homeOnlineBtn{display:inline-flex;height:24px;min-width:78px;padding:0 9px;font-size:.66rem;justify-content:center;text-align:center;order:2}
 .home-bar #homeOnlineBtn,.home-bar #homeSyncBtn{height:22px;width:74px;min-width:74px;padding:0;font-size:.62rem;white-space:nowrap;overflow:hidden;transition:none}
 .home-bar .rg-btn,.home-bar .prof-btn{transition:none}
@@ -1677,7 +1680,7 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
 <h1 class="seo-h1">Bean's PokéBuilder: Pokémon Team Builder, Damage Calculator, Trainer Guide and Pokédex</h1>
 <!-- HOME SCREEN -->
 <div id="homeScreen" class="screen active">
-    <div class="home-bar"><div class="home-qrow"><button type="button" class="rg-btn" id="homeSyncBtn" onclick="homeSyncTap()" aria-label="Resync" style="display:none">Sync</button><button type="button" class="rg-btn" id="rgBtn" onclick="rgOpen()" aria-label="Rangers"><svg class="rg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="48 15" transform="rotate(-50 12 12)"/><path d="M17.2 2.6 21.6 3.4 19.6 7.4z" fill="#38bdf8"/><circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M6.4 12a5.6 5.6 0 0 1 11.2 0z" fill="#ef4444"/><path d="M6.4 12h11.2" stroke="#0f172a" stroke-width="1.4"/><circle cx="12" cy="12" r="1.9" fill="#fff" stroke="#0f172a" stroke-width="1.2"/></svg><span>Rangers</span></button></div><div class="home-rcol"><div class="profile-chip" id="profileChip"></div><button type="button" class="rg-btn" id="homeOnlineBtn" onclick="BO.open()">Online</button></div></div>
+    <div class="home-bar"><div class="home-qrow"><button type="button" class="rg-btn" id="rgBtn" onclick="rgOpen()" aria-label="Rangers"><svg class="rg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="48 15" transform="rotate(-50 12 12)"/><path d="M17.2 2.6 21.6 3.4 19.6 7.4z" fill="#38bdf8"/><circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M6.4 12a5.6 5.6 0 0 1 11.2 0z" fill="#ef4444"/><path d="M6.4 12h11.2" stroke="#0f172a" stroke-width="1.4"/><circle cx="12" cy="12" r="1.9" fill="#fff" stroke="#0f172a" stroke-width="1.2"/></svg><span>Rangers</span></button><button type="button" class="rg-btn" id="homeSyncBtn" onclick="homeSyncTap()" aria-label="Resync" style="display:none">Sync</button></div><div class="home-rcol"><div class="profile-chip" id="profileChip"></div><button type="button" class="rg-btn" id="homeOnlineBtn" onclick="BO.open()">Online</button></div></div>
     <div class="home-logo">Bean's<br><span>PokéBuilder</span></div>
     <div class="home-subtitle" id="homeSub">Build your team, craft your strategy</div>
     <div class="home-card" id="homeCard" style="display:none" onclick="profileOpen()" title="Edit your profile"></div>
