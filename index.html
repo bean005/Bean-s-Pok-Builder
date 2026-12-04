@@ -7,6 +7,13 @@
 <title>Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex</title>
 <meta name="description" content="Bean's PokéBuilder is a free Pokémon team builder with a damage calculator, trainer guide, Pokédex, and a roaming Pokémon catching minigame.">
 <meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PokéBuilder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bean's PokéBuilder">
 <meta property="og:title" content="Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex">
@@ -1299,12 +1306,22 @@ details.prof-sec[open]{padding-bottom:10px}
 .prof-find{display:flex;gap:10px;align-items:center;margin-top:4px}
 .prof-find .ab-modal-input{margin-bottom:0;flex:1;min-width:0}
 .prof-shiny{font-size:.78rem;color:var(--muted2);white-space:nowrap;display:flex;gap:6px;align-items:center}
-.home-bar{display:contents}
+.home-bar{display:contents}.home-rcol{display:contents}#homeOnlineBtn{display:none}
 @media (max-width:768px){
 .home-bar{position:absolute;top:10px;left:10px;right:14px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.home-bar .profile-chip{order:1}.home-bar .home-qrow{order:2;flex-direction:column-reverse;align-items:flex-end;gap:6px}
 .home-bar .home-qrow,.home-bar .profile-chip{position:static;top:auto;right:auto}
 .home-bar .rg-btn{padding:0 9px;white-space:nowrap}
 .home-bar .prof-btn{height:40px;max-width:150px}
+/* left: Rangers + Resync, right: Profile (old size/spot) + Online */
+.home-bar{left:10px;right:14px;display:flex;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:8px}
+.home-bar .home-qrow{order:1;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px}
+.home-bar .home-rcol{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.home-bar .profile-chip{order:1}
+.home-bar #rgBtn{height:40px;padding:0 14px;width:auto;justify-content:center;font-size:.7rem}
+.home-bar #homeSyncBtn,.home-bar #homeOnlineBtn{display:inline-flex;height:24px;min-width:78px;padding:0 9px;font-size:.66rem;justify-content:center;text-align:center;order:2}
+.home-bar #homeOnlineBtn,.home-bar #homeSyncBtn{height:22px;width:74px;min-width:74px;padding:0;font-size:.62rem;white-space:nowrap;overflow:hidden;transition:none}
+.home-bar .rg-btn,.home-bar .prof-btn{transition:none}
+.home-online-orig{display:none!important}
 }
 /* Rangers: boss and mini-boss effects */
 @keyframes rgIntro{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}16%{transform:none;opacity:1}78%{transform:none;opacity:1}100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
@@ -1660,7 +1677,7 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
 <h1 class="seo-h1">Bean's PokéBuilder: Pokémon Team Builder, Damage Calculator, Trainer Guide and Pokédex</h1>
 <!-- HOME SCREEN -->
 <div id="homeScreen" class="screen active">
-    <div class="home-bar"><div class="home-qrow"><button type="button" class="rg-btn" id="homeSyncBtn" onclick="homeSyncTap()" aria-label="Resync" style="display:none">Sync</button><button type="button" class="rg-btn" id="rgBtn" onclick="rgOpen()" aria-label="Rangers"><svg class="rg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="48 15" transform="rotate(-50 12 12)"/><path d="M17.2 2.6 21.6 3.4 19.6 7.4z" fill="#38bdf8"/><circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M6.4 12a5.6 5.6 0 0 1 11.2 0z" fill="#ef4444"/><path d="M6.4 12h11.2" stroke="#0f172a" stroke-width="1.4"/><circle cx="12" cy="12" r="1.9" fill="#fff" stroke="#0f172a" stroke-width="1.2"/></svg><span>Rangers</span></button></div><div class="profile-chip" id="profileChip"></div></div>
+    <div class="home-bar"><div class="home-qrow"><button type="button" class="rg-btn" id="homeSyncBtn" onclick="homeSyncTap()" aria-label="Resync" style="display:none">Sync</button><button type="button" class="rg-btn" id="rgBtn" onclick="rgOpen()" aria-label="Rangers"><svg class="rg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="48 15" transform="rotate(-50 12 12)"/><path d="M17.2 2.6 21.6 3.4 19.6 7.4z" fill="#38bdf8"/><circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M6.4 12a5.6 5.6 0 0 1 11.2 0z" fill="#ef4444"/><path d="M6.4 12h11.2" stroke="#0f172a" stroke-width="1.4"/><circle cx="12" cy="12" r="1.9" fill="#fff" stroke="#0f172a" stroke-width="1.2"/></svg><span>Rangers</span></button></div><div class="home-rcol"><div class="profile-chip" id="profileChip"></div><button type="button" class="rg-btn" id="homeOnlineBtn" onclick="BO.open()">Online</button></div></div>
     <div class="home-logo">Bean's<br><span>PokéBuilder</span></div>
     <div class="home-subtitle" id="homeSub">Build your team, craft your strategy</div>
     <div class="home-card" id="homeCard" style="display:none" onclick="profileOpen()" title="Edit your profile"></div>
@@ -1696,7 +1713,7 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn" onclick="BO.open()">Online</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn home-online-orig" onclick="BO.open()">Online</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -5904,7 +5921,7 @@ function dexInfoBoxes(sp, d) {
 const BEAN_GOOGLE_CLIENT_ID = (window.BEAN_CONFIG && window.BEAN_CONFIG.googleClientId) || 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';   // <- paste your own Client ID here, or put it in config.js (see SETUP_SYNC.md)
 const SYNC_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const SYNC_FILE = 'beanspokebuilder-sync.json';
-const sync = { token: null, exp: 0, fileId: null, tc: null, cb: null, status: 'off', last: 0, debounce: 5000, timer: null, running: false, firstRun: true, applying: false, pending: null };
+const sync = { token: null, exp: 0, fileId: null, tc: null, cb: null, status: 'off', last: 0, debounce: 8000, timer: null, running: false, firstRun: true, applying: false, pending: null };
 const syncConfigured = () => !/^YOUR_/.test(BEAN_GOOGLE_CLIENT_ID);
 const syncWanted = () => { try { return localStorage.getItem('beanSyncOn') === '1'; } catch (e) { return false; } };
 const _lsSet = Storage.prototype.setItem;
@@ -5947,6 +5964,9 @@ function syncMergeStates(L, R, last) {
     });
     return { data, meta };
 }
+const syncSig = D => { let h = 5381, n = 0; Object.keys(D).sort().forEach(k => { const t = k + '\u0001' + D[k]; n += t.length; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; }); return h + ':' + n; };
+const syncSigGet = () => { try { return localStorage.getItem('beanSyncSig') || ''; } catch (e) { return ''; } };
+const syncSigSet = D => syncRaw('beanSyncSig', syncSig(D));
 const syncDiff = (A, B) => Object.keys(A).some(k => A[k] !== B[k]) || Object.keys(B).some(k => !(k in A));
 const syncLocalState = () => ({ data: bkCollect().data, meta: syncMeta() });
 function syncApply(M) {
@@ -6027,21 +6047,25 @@ async function syncRun(reason) {
     if (sync.running) return;
     if (reason !== 'signin' && !syncWanted()) return;
     if (reason !== 'signin' && reason !== 'manual' && !(sync.token && Date.now() < sync.exp - 60000)) { if (sync.status !== 'paused') syncSet('paused'); return; }   // signed in earlier but the token has lapsed: wait for a tap instead of popping up
-    sync.running = true; syncSet('syncing');
+    sync.running = true; sync.dirty = false;
+    if (reason === 'change') sync.status = 'syncing'; else syncSet('syncing');   // quiet background syncs no longer flash the button
     try {
         const tok = await syncToken(reason === 'signin' || reason === 'manual');
         if (!tok) { if (reason === 'signin') { try { localStorage.removeItem('beanSyncOn'); } catch (e) {} syncSet('off'); } else syncSet('paused'); return; }
         const L = syncLocalState(), R = (await syncDownload()) || { data: {}, meta: {} }, last = +syncMeta().__last || 0;
-        const M = syncMergeStates(L, R, last);
+        // If the cloud copy is exactly what THIS device last wrote/saw, nobody else has changed it: local simply wins (no merge, no false "newer teams")
+        const remoteSame = !!R.data && Object.keys(R.data).length > 0 && syncSig(R.data) === syncSigGet();
+        const M = remoteSame ? { data: L.data, meta: L.meta } : syncMergeStates(L, R, last);
         if (syncDiff(M.data, R.data)) await syncUpload(M);
         if (syncDiff(M.data, L.data)) {
-            if (sync.firstRun || reason === 'signin' || reason === 'manual') { syncApply(M); syncReload(); return; }
+            if (sync.firstRun || reason === 'signin' || reason === 'manual') { syncSigSet(M.data); syncApply(M); syncReload(); return; }
             sync.pending = M; syncToast(); syncSet('idle'); return;                  // don't change teams under someone who is mid-build
         }
+        syncSigSet(M.data);
         syncRaw('beanSyncMeta', JSON.stringify(Object.assign(syncMeta(), { __last: Date.now() })));
-        sync.firstRun = false; sync.last = Date.now(); sync.dirty = false; syncSet('idle');
+        sync.firstRun = false; sync.last = Date.now(); syncSet('idle');
     } catch (e) { syncSet(e && e.message === 'auth' ? 'paused' : 'error'); }
-    finally { sync.running = false; }
+    finally { sync.running = false; if (sync.dirty) syncSchedule(); }   // edits made WHILE syncing get their own follow-up sync
 }
 function syncSchedule() {
     if (!syncWanted() || !syncConfigured() || location.protocol === 'file:') return;
@@ -6111,6 +6135,7 @@ async function syncFinal() {
         const L = syncLocalState(), R = (await syncDownload()) || { data: {}, meta: {} }, last = +syncMeta().__last || 0;
         const M = syncMergeStates(L, R, last);
         if (syncDiff(M.data, R.data)) await syncUpload(M);
+        syncSigSet(M.data);
         return true;
     } catch (e) { return false; }
     finally { sync.running = false; }
@@ -8839,6 +8864,8 @@ let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, t
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
 const slim = () => list().slice(0, 40).map(p => ({ id: String(p.uid), n: p.name || '?', nn: p.nickname || '', a: p.active ? 1 : 0, f: p.fainted ? 1 : 0, ab: p.ability || '', it: p.item || '', lv: p.level || 0, mv: (p.moves || []).filter(Boolean) }));
+const avKind = (src, k) => k || (/\/trainers\//.test(src || '') ? 't' : /\/pokemon\//.test(src || '') ? 'p' : 'b');
+const avHTML = (src, k, bd) => src ? `<span class="prof-ava bo-pa ${bd === 'w' ? 'wh' : 'bk'}"><img class="zk-${avKind(src, k)}" onload="profileFit(this)" src="${esc(src)}" alt="" onerror="this.onerror=null;this.className='zk-b';this.src='${PROFILE_BALL}'"></span>` : '';
 const uname = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
 const prof = () => { try { return profileGet(); } catch (e) { return {}; } };
 const myName = () => (prof().name || (me && me.displayName) || 'Trainer').slice(0, 20);
@@ -8846,8 +8873,8 @@ const shareOn = () => { try { return localStorage.getItem('beanShareTeam') === '
 const partner = () => soul && soul.members ? Object.keys(soul.members).find(u => u !== me.uid) : null;
 
 async function pushProfile() {
-  if (!me) return; const p = prof(); let av = ''; try { av = profileAv0(p).src; } catch (e) {}
-  const o = { name: myName(), av, title: p.title || '', color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
+  if (!me) return; const p = prof(); let av = '', avk = '', avbd = ''; try { const a0 = profileAv0(p); av = a0.src; avk = a0.k || ''; avbd = p.bd === 'w' ? 'w' : ''; } catch (e) {}
+  const o = { name: myName(), av, avk, avbd, title: p.title || '', color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
   lastPub = JSON.stringify([o.name, o.team, o.top]); await db.ref('users/' + me.uid).update(o); if (myUser) db.ref('usernames/' + myUser).update({ uid: me.uid, name: o.name, av }).catch(() => {});
 }
 async function ensure() {
@@ -8884,13 +8911,14 @@ const fb = u => fnd[u] ? '<br><span class="bo-f">Founder</span>' : '';
 const team = t => (t || []).length ? `<div class="bo-t6">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
   const g = me.isAnonymous;
-  return `<p><b>${esc(myName())}</b> <small>${g ? 'guest' : esc(me.email || 'Google')}</small>${fb(me.uid)}</p><p>Username: ${myUser ? '<b>@' + esc(myUser) + '</b>' : '<small>not set, friends can\'t search for you yet</small>'}</p><div class="bo-row"><input id="boUn" placeholder="${myUser ? 'Change username' : 'Pick a username'}" maxlength="16" autocapitalize="none" autocomplete="off"><button class="bo-p" onclick="BO.setUser()">Save</button></div><p>Friend code: <b class="bo-code">${esc(myCode || '…')}</b></p><p><small>Friends can find you by username or this code. Your name, avatar and top 6 are visible to signed-in users${shareOn() ? ', plus your team' : ''}. Edit your look in your normal profile.</small></p>
+  let _av = ''; try { const a0 = profileAv0(prof()); _av = avHTML(a0.src, a0.k, prof().bd); } catch (e) {}
+  return `<p style="display:flex;align-items:center;gap:10px">${_av}<span><b>${esc(myName())}</b> <small>${g ? 'guest' : esc(me.email || 'Google')}</small>${fb(me.uid)}</span></p><p>Username: ${myUser ? '<b>@' + esc(myUser) + '</b>' : '<small>not set, friends can\'t search for you yet</small>'}</p><div class="bo-row"><input id="boUn" placeholder="${myUser ? 'Change username' : 'Pick a username'}" maxlength="16" autocapitalize="none" autocomplete="off"><button class="bo-p" onclick="BO.setUser()">Save</button></div><p>Friend code: <b class="bo-code">${esc(myCode || '…')}</b></p><p><small>Friends can find you by username or this code. Your name, avatar and top 6 are visible to signed-in users${shareOn() ? ', plus your team' : ''}. Edit your look in your normal profile.</small></p>
   <label class="bo-l"><input type="checkbox" ${shareOn() ? 'checked' : ''} onchange="BO.share(this.checked)"> Share my team with friends</label>
   ${g ? '<p><small>Guest accounts are lost if you clear browser data.</small></p><button class="bo-p" onclick="BO.link()">Link to Google</button> ' : ''}<button onclick="BO.out()">Sign out</button>`;
 }
 function fr() {
-  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h"><img class="bo-av" src="${esc(d.av)}" onerror="this.style.display='none'"><div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${fb(u)}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
-  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res"><img class="bo-av" src="${esc(x.av)}" onerror="this.style.display='none'"><div><b>${esc(x.name)}</b>${fb(x.uid)}${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
+  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${fb(u)}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
+  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res">${avHTML(x.av, x.avk, x.avbd)}<div><b>${esc(x.name)}</b>${fb(x.uid)}${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
   return `<div class="bo-row"><input id="boFc" placeholder="Search username or friend code" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')BO.search()"><button class="bo-p" onclick="BO.search()">Search</button></div>${res}<b>Friends</b>${cards || '<p><small>No friends yet.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
 }
 function sl() {
@@ -8950,11 +8978,12 @@ window.BO = {
 .bo-b p,.bo-b hr{margin:10px 0}.bo-b hr{border:0;border-top:1px solid var(--border)}.bo-row{display:flex;gap:8px;align-items:center;margin:8px 0}.bo-row button{margin:0}.bo-l{display:flex;align-items:center;margin:12px 0}
 .bo-code{font-size:1.15rem;letter-spacing:.15em;color:var(--accent)}.bo-b small{color:var(--muted2)}.bo-f{display:inline-block;font-size:.88rem;font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#b894ff,#e9dcc0 50%,#93dbb4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .bo-c,.bo-res{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;background:var(--bg2)}.bo-res{display:flex;gap:10px;align-items:center}.bo-res>div{flex:1}
-.bo-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.bo-av{width:44px;height:44px;border-radius:50%;background:var(--bg4);object-fit:contain;image-rendering:pixelated}
+.bo-h{display:flex;gap:10px;align-items:center;margin-bottom:6px}.bo-av{width:44px;height:44px;border-radius:50%;background:var(--bg4);object-fit:contain;image-rendering:pixelated}.bo-pa{width:48px;height:48px;flex:none}
 .bo-t6{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bo-m{display:inline-flex;align-items:center;gap:2px;background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:1px 10px 1px 2px;font-size:.8rem}
 .bo-m img{width:30px;height:30px;image-rendering:pixelated}.bo-m.dead,.bo-pr.dead{opacity:.55}.bo-m.dead{text-decoration:line-through}.bo-pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
 @media(max-width:560px){.home-tools{flex-wrap:nowrap;justify-content:center;gap:5px}.home-tools .pill-btn{padding:0 9px;font-size:.7rem;gap:4px;flex:0 1 auto;min-width:0}}
 </style>
 
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
