@@ -160,7 +160,8 @@ h2 { font-size:.95rem; font-weight:700; letter-spacing:.08em; text-transform:upp
 .pokemon *:focus { outline:none!important; box-shadow:none!important; }
 .pokemon-summary { display:grid; grid-template-columns:72px 1fr 1fr 1fr 60px; align-items:center; gap:8px; }
 .poke-img { width:64px; height:64px; image-rendering:pixelated; }
-.summary-info .poke-name { font-weight:700; font-size:.88rem; color:#fff; }
+.summary-info { min-width:0; }
+.summary-info .poke-name { font-weight:700; font-size:.88rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .summary-info .poke-type { color:var(--accent); font-size:.75rem; }
 /* nickname sits in a fixed one-line slot so cards never grow; long nicknames truncate and never widen the column */
 .summary-info .poke-nick { font-size:.7rem; line-height:.85rem; height:.85rem; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:0; min-width:100%; }
@@ -4749,7 +4750,7 @@ function buildCard(p) {
     <img src="${sprite(p)}" class="poke-img dx-link" title="Open in Dex" onclick="event.stopPropagation();openInDex('${p.name}')" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png'">
     <div class="summary-info">
         ${p.nickname?`<div class="poke-nick" title="${String(p.nickname).replace(/"/g,'&quot;')}">${p.nickname}</div>`:''}
-        <div class="poke-name">${p.name}${dupTag(p)}</div>
+        <div class="poke-name"${p.name.length>12?` style="font-size:${p.name.length>16?'.7':'.78'}rem"`:''}>${p.name}${dupTag(p)}</div>
         <div class="poke-type">${p._data.type.map(t=>{const c=typeColors[t];return `<span style="color:${c?c.text:'var(--accent)'};font-weight:700">${t}</span>`;}).join('<span style="color:var(--muted)"> / </span>')}</div>
         <div style="font-size:.68rem;color:var(--muted)">Tera: <span style="color:${(typeColors[p.teraType]||{}).text||'var(--accent)'};font-weight:700">${p.teraType}</span></div>
     </div>
