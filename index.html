@@ -8,8 +8,11 @@
 <meta name="description" content="Bean's PokéBuilder is a free Pokémon team builder with a damage calculator, trainer guide, Pokédex, and a roaming Pokémon catching minigame.">
 <meta name="theme-color" content="#1a1a2e">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PokéBuilder">
@@ -1309,7 +1312,8 @@ details.prof-sec[open]{padding-bottom:10px}
 .prof-find .ab-modal-input{margin-bottom:0;flex:1;min-width:0}
 .prof-shiny{font-size:.78rem;color:var(--muted2);white-space:nowrap;display:flex;gap:6px;align-items:center}
 .home-bar{display:contents}.home-rcol{display:contents}#homeOnlineBtn{display:none}
-@media (max-width:768px){
+/* same corner layout on phone and desktop: Rangers + Online top-left, Profile + Sync top-right */
+@media all{
 .home-bar{position:absolute;top:10px;left:10px;right:14px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.home-bar .profile-chip{order:1}.home-bar .home-qrow{order:2;flex-direction:column-reverse;align-items:flex-end;gap:6px}
 .home-bar .home-qrow,.home-bar .profile-chip{position:static;top:auto;right:auto}
 .home-bar .rg-btn{padding:0 9px;white-space:nowrap}
@@ -6453,7 +6457,7 @@ function profileCard() {
     if (!syncWanted() || !has) { el.innerHTML = ''; el.style.display = 'none'; return; }
     const acc = profileAccent(p); if (acc) el.style.setProperty('--pa', acc); else el.style.removeProperty('--pa');
     const rank = profileRank(B), title = p.title || rank;
-    const line1 = `<div class="hc-line1">${rank === 'Master Trainer' && !p.title ? '👑 ' : ''}${profileTitleHTML(title)}${B.list.length ? ` · ${B.list.length} Badge${B.list.length === 1 ? '' : 's'}` : ''}</div>`;
+    const line1 = `<div class="hc-line1">${window.boFounderHTML ? window.boFounderHTML() + ' ' : ''}${rank === 'Master Trainer' && !p.title ? '👑 ' : ''}${profileTitleHTML(title)}${B.list.length ? ` · ${B.list.length} Badge${B.list.length === 1 ? '' : 's'}` : ''}</div>`;
     const img = (n, i) => { const id = profileMonId(n); return id ? `<span class="hc-mon${tsA[i] ? ' shiny' : ''}" title="${calcEsc(n)}${tsA[i] ? ' (shiny)' : ''}"><img class="zk-p" onload="profileFit(this)" src="${profileImg(id, tsA[i])}" alt="${calcEsc(n)}" onerror="this.onerror=null;this.src='${PROFILE_BALL}'"></span>` : '<span class="hc-mon empty"></span>'; };
     const six = topA.some(Boolean) ? `<div class="hc-six">${topA.map(img).join('')}</div>` : '';
     const tyc = p.type && PROFILE_TYPES[p.type] ? `<span class="hc-ty">Type: <i class="hc-typill" style="--tc:${PROFILE_TYPES[p.type]}">${calcEsc(p.type)}</i></span>` : '';
@@ -6480,7 +6484,7 @@ function profileOpen() {
     const ov = document.createElement('div'); ov.className = 'modal-overlay';
     ov.innerHTML = `<div class="modal-box prof-box"><h3>Your profile</h3>
         <div class="prof-top"><span class="prof-avwrap"><span class="prof-ava big bk"><img id="profPrev" alt=""></span><button type="button" class="prof-bd" id="profBd" title="Avatar backdrop: black / white" aria-label="Toggle avatar backdrop">◐</button></span>
-            <div class="prof-nmwrap"><label class="bk-h" for="profName">Display name</label><input id="profName" class="ab-modal-input" maxlength="20" placeholder="Trainer" autocomplete="off" spellcheck="false"></div></div>
+            <div class="prof-nmwrap">${window.boFounderHTML ? window.boFounderHTML() : ''}<label class="bk-h" for="profName">Display name</label><input id="profName" class="ab-modal-input" maxlength="20" placeholder="Trainer" autocomplete="off" spellcheck="false"></div></div>
         <div class="bk-msg" id="profMsg"></div>
         <details class="prof-sec"><summary>Change avatar</summary>
         <div id="profGrid"></div>
@@ -8951,7 +8955,7 @@ const auth = firebase.auth(), db = firebase.database();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toast = m => { try { showToast(m); } catch (e) { alert(m); } };
 const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
-let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
+let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, incoming = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
 let soulTeamId = ''; try { soulTeamId = localStorage.getItem('beanSoulTeam') || ''; } catch (e) {}
@@ -8976,11 +8980,19 @@ async function pushProfile() {
 async function ensure() {
   const s = await db.ref('users/' + me.uid + '/code').once('value'); myCode = s.val() || '';
   for (let i = 0; !myCode && i < 6; i++) { const c = rc(); try { await db.ref('codes/' + c).set(me.uid); await db.ref('users/' + me.uid + '/code').set(c); myCode = c; } catch (e) {} }
-  myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; loadF(me.uid); await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); });
+  myUser = (await db.ref('users/' + me.uid + '/user').once('value')).val() || ''; loadF(me.uid); await pushProfile(); db.ref('friends/' + me.uid).on('value', s => { friends = s.val() || {}; loadFriends(); checkSent(); });
+  db.ref('requests/' + me.uid).on('value', s => { incoming = s.val() || {}; Object.keys(incoming).forEach(loadF); badge(); if (tab === 'fr' || tab === 'rq') draw(true); }, () => {});
   if (soulId) useSoul(soulId);
 }
-function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (ov && ov.style.display !== 'none') draw(true); }).catch(() => {}); }
-function loadFriends() { Object.keys(friends).forEach(loadF); Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr') draw(true); })); if (tab === 'fr') draw(); }
+function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (me && u === me.uid) { try { profileRender(); } catch (e) {} } if (ov && ov.style.display !== 'none') draw(true); }).catch(() => {}); }
+const pend = () => Object.entries(incoming).filter(([u, v]) => v && !v.status);
+function badge() { const n = pend().length; const b = ov && ov.querySelector('[data-t="rq"]'); if (b) { const t = 'Requests' + (n ? ' (' + n + ')' : ''); if (b.textContent !== t) b.textContent = t; } document.querySelectorAll('#homeOnlineBtn,.home-online-orig').forEach(x => x.classList.toggle('has-req', n > 0)); }
+function checkSent() {   // requests I sent: if they accepted, we're friends; if the request is gone (declined / cancelled), drop it
+  if (!me) return; Object.keys(friends).filter(u => friends[u] === 'sent').forEach(u => db.ref('requests/' + u + '/' + me.uid).once('value').then(sn => { const v = sn.val();
+    if (v && v.status === 'accepted') { db.ref('friends/' + me.uid + '/' + u).set(true).catch(() => {}); db.ref('requests/' + u + '/' + me.uid).remove().catch(() => {}); toast((fData[u] && fData[u].name || 'Someone') + ' accepted your friend request'); }
+    else if (!v) { db.ref('friends/' + me.uid + '/' + u).remove().catch(() => {}); toast('A friend request was declined'); } }).catch(() => {}));
+}
+function loadFriends() { Object.keys(friends).forEach(loadF); Object.keys(friends).forEach(u => db.ref('users/' + u).once('value').then(s => { fData[u] = s.val(); if (tab === 'fr' || tab === 'rq') draw(true); }).catch(() => {})); if (tab === 'fr' || tab === 'rq') draw(); }
 function useSoul(id) {
   if (soulRef) soulRef.off(); soulId = id; try { localStorage.setItem('beanSoulId', id); } catch (e) {}
   soulRef = db.ref('soul/' + id); soulRef.on('value', s => { soul = s.val(); if (soul && soul.members && Object.keys(soul.members).length >= 2 && !soul.locked) soulRef.child('locked').set(true).catch(() => {}); applyFaints(); if (tab === 'sl') draw(true); }, () => { soul = null; if (tab === 'sl') draw(true); }); lastSoul = '';
@@ -9011,12 +9023,22 @@ setInterval(() => {   // push changes every few seconds, only when something act
   if (soulId && soulRef) { const s = JSON.stringify(smons); if (s !== lastSoul) { lastSoul = s; db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons: smons }).catch(() => {}); } }
   if (shareOn()) { const k = JSON.stringify([myName(), mons, prof().top]); if (k !== lastPub) pushProfile().catch(() => {}); }
 }, 3000);
-auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; fData = {}; soul = null; draw(); } });
+setInterval(checkSent, 20000);
+auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; incoming = {}; fData = {}; soul = null; badge(); draw(); } });
 
 const sprIds = n => { let h = String(n || '').toLowerCase().trim().replace(/[.'’:%]/g, '').replace(/\s+/g, '-').replace(/-(male|incarnate|standard|ordinary|average|plant|solo|altered|land|overcast|shield|disguised|baile|amped|single-strike|midday|normal|aria|natural|50|red-striped|full-belly)$/, '').replace(/-female$/, '-f').replace(/-male-/, '-').replace(/-female-/, '-f-').replace(/[^a-z0-9-]/g, ''), j = h.replace(/-/g, ''); return h === j ? [h] : [h, j]; };
 window.boSpr = function (im) { const c = (im.dataset.c || '').split(','), S = ['gen5', 'gen6', 'dex'], k = (+im.dataset.k || 0) + 1; im.dataset.k = k; const si = Math.floor(k / c.length); if (si >= S.length) { im.onerror = null; try { im.src = PROFILE_BALL; } catch (e) { im.style.visibility = 'hidden'; } return; } if (si > 0) im.style.imageRendering = 'auto'; im.src = 'https://play.pokemonshowdown.com/sprites/' + S[si] + '/' + c[k % c.length] + '.png'; };
-const mon = m => { const c = sprIds(m.n); return `<span class="bo-m${m.f ? ' dead' : ''}" title="${esc([m.n].concat(m.mv || []).join(', '))}"><img data-c="${esc(c.join(','))}" src="https://play.pokemonshowdown.com/sprites/gen5/${esc(c[0])}.png" onerror="boSpr(this)" alt=""><span class="bo-mn">${esc(m.nn || m.n)}</span></span>`; };
-const fb = u => fnd[u] ? '<br><span class="bo-f">Founder</span>' : '';
+const tyCache = {};
+function monTy(n) {   // primary type of a Pokémon by name (cached; fetched once, then the screen redraws)
+  const k = String(n || '').toLowerCase().trim().replace(/[.'’:%]/g, '').replace(/\s+/g, '-'); if (!k) return '';
+  if (k in tyCache) return tyCache[k] || ''; tyCache[k] = '';
+  if (typeof dexMon === 'function') { const tryK = (x, last) => dexMon(x).then(d => { const t = d && d.types && d.types[0] && d.types[0].type.name; if (t) { tyCache[k] = t.charAt(0).toUpperCase() + t.slice(1); if (ov && ov.style.display !== 'none') draw(true); } else if (!last) tryK(k.split('-')[0], true); }).catch(() => { if (!last && k.indexOf('-') > 0) tryK(k.split('-')[0], true); }); tryK(k, k.indexOf('-') < 0); }
+  return '';
+}
+const mon = m => { const c = sprIds(m.n), ty = monTy(m.n), tc = ty && typeof typeColors !== 'undefined' ? typeColors[ty] : null, st = tc ? ` style="border-color:${tc.border};background:${tc.bg};color:${tc.text}"` : ''; return `<span class="bo-m${m.f ? ' dead' : ''}"${st} title="${esc([m.n].concat(m.mv || []).join(', '))}"><img data-c="${esc(c.join(','))}" src="https://play.pokemonshowdown.com/sprites/gen5/${esc(c[0])}.png" onerror="boSpr(this)" alt=""><span class="bo-mn">${esc(m.nn || m.n)}</span></span>`; };
+const FBADGE = '<span class="bo-f" title="Founder of Bean\'s PokéBuilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-c" d="M12 1.6c-2.4 0-4.2 1.8-4.2 4h1.7c0-1.3 1-2.3 2.5-2.3s2.5 1 2.5 2.3h1.7c0-2.2-1.8-4-4.2-4z"/><path class="am-g" d="M12 6.3c-3.6 0-6.3 2.7-6.3 6.1 0 3.9 3.1 8.2 6.3 10.1 3.2-1.9 6.3-6.2 6.3-10.1 0-3.4-2.7-6.1-6.3-6.1z"/><path class="am-s" d="M9 10.4c.5-1.2 1.6-2 2.9-2.1-1.2.7-2 1.7-2.3 3.1-.4 1.2-.4 2.4 0 3.5-1.3-1.2-1.4-3.1-.6-4.5z"/><circle class="am-d" cx="12" cy="13.2" r="1.7"/></svg>FOUNDER</span>';
+const fb = u => fnd[u] ? '<br>' + FBADGE : '';
+window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
 const team = t => (t || []).length ? `<div class="bo-pc">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
   const g = me.isAnonymous;
@@ -9025,10 +9047,27 @@ function acct() {
   <label class="bo-l"><input type="checkbox" ${shareOn() ? 'checked' : ''} onchange="BO.share(this.checked)"> Share my team with friends</label>
   ${g ? '<p><small>Guest accounts are lost if you clear browser data.</small></p><button class="bo-p" onclick="BO.link()">Link to Google</button> ' : ''}<button onclick="BO.out()">Sign out</button>`;
 }
+function fcard(u, d) {
+  const fav = (d.top || []).filter(Boolean);
+  return `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${(fnd[u] || d.title) ? '<div class="bo-ttl">' + (fnd[u] ? FBADGE : '') + (d.title ? '<span class="bo-tt">' + (() => { try { return profileTitleHTML(d.title); } catch (e) { return esc(d.title); } })() + '</span>' : '') + '</div>' : ''}</div></div>
+    ${fav.length ? `<div class="bo-lb bo-lf">★ Favorites</div><div class="bo-pc bo-fav">${fav.map(n => mon({ n })).join('')}</div>` : ''}
+    <div class="bo-lb bo-lt">Team</div>${d.team ? team(d.team) : '<div class="bo-ns">Not shared. They can turn this on in their Online tab.</div>'}
+    <div class="bo-ft"><button onclick="BO.rm('${u}')">Remove</button></div></div>`;
+}
 function fr() {
-  const cards = Object.keys(friends).map(u => { const d = fData[u]; return d ? `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${fb(u)}${d.title ? '<br><small>' + esc(d.title) + '</small>' : ''}</div></div>${(d.top || []).length ? '<small>Top: ' + d.top.map(esc).join(' · ') + '</small>' : ''}${d.team ? team(d.team) : '<small>Team not shared</small>'}<button onclick="BO.rm('${u}')">Remove</button></div>` : ''; }).join('');
-  const res = !searched ? '' : found.length ? found.map(x => `<div class="bo-res">${avHTML(x.av, x.avk, x.avbd)}<div><b>${esc(x.name)}</b>${fb(x.uid)}${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${friends[x.uid] ? '<small>Added</small>' : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`}</div>`).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
-  return `<div class="bo-row"><input id="boFc" placeholder="Search username or friend code" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')BO.search()"><button class="bo-p" onclick="BO.search()">Search</button></div>${res}<b>Friends</b>${cards || '<p><small>No friends yet.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
+  const ids = Object.keys(friends).filter(u => friends[u] === true);
+  const cards = ids.map(u => fData[u] ? fcard(u, fData[u]) : '').join('');
+  const res = !searched ? '' : found.length ? found.map(x => { const inc = incoming[x.uid] && !incoming[x.uid].status;
+    const act = friends[x.uid] === true ? '<small>Friends</small>' : friends[x.uid] === 'sent' ? '<small>Request sent</small>' : inc ? `<button class="bo-p" onclick="BO.accept('${esc(x.uid)}')">Accept</button>` : `<button class="bo-p" onclick="BO.addU('${esc(x.uid)}')">Add</button>`;
+    return `<div class="bo-res">${avHTML(x.av, x.avk, x.avbd)}<div><b>${esc(x.name)}</b>${fb(x.uid)}${x.user ? '<br><small>@' + esc(x.user) + '</small>' : ''}</div>${act}</div>`; }).join('') : '<p><small>No one found. Check the spelling or ask for their friend code.</small></p>';
+  const share = `<div class="bo-sec"><label class="bo-l" style="margin:0 0 4px"><input type="checkbox" ${shareOn() ? 'checked' : ''} onchange="BO.share(this.checked)"> <b>Share my team with friends</b></label><small>${shareOn() ? 'On: friends can see the Pokémon on your open team (names, nicknames, levels and moves).' : 'Off: friends only see your profile and favorites. Turn this on to let them see your team.'}</small></div>`;
+  return `${share}<div class="bo-row"><input id="boFc" placeholder="Search username or friend code" autocapitalize="none" autocomplete="off" onkeydown="if(event.key==='Enter')BO.search()"><button class="bo-p" onclick="BO.search()">Search</button></div>${res}<b>Friends${ids.length ? ' <small>' + ids.length + '</small>' : ''}</b>${cards || '<p><small>No friends yet. Search above to send a request.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
+}
+function rq() {
+  const inc = pend(), sent = Object.keys(friends).filter(u => friends[u] === 'sent');
+  const ic = inc.map(([u, v]) => `<div class="bo-res">${avHTML(v.av, v.avk, v.avbd)}<div><b>${esc(v.name || 'Trainer')}</b>${fb(u)}${v.user ? '<br><small>@' + esc(v.user) + '</small>' : ''}</div><div class="bo-ra"><button class="bo-p" onclick="BO.accept('${esc(u)}')">Accept</button><button onclick="BO.decline('${esc(u)}')">Decline</button></div></div>`).join('');
+  const sc = sent.map(u => { const d = fData[u] || {}; return `<div class="bo-res">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name || 'Trainer')}</b>${fb(u)}${d.user ? '<br><small>@' + esc(d.user) + '</small>' : ''}</div><button onclick="BO.cancel('${esc(u)}')">Cancel</button></div>`; }).join('');
+  return `<b>Friend requests${inc.length ? ' <small>' + inc.length + '</small>' : ''}</b>${ic || '<p><small>No new requests.</small></p>'}<b>Sent${sent.length ? ' <small>' + sent.length + '</small>' : ''}</b>${sc || '<p><small>Nothing waiting. Requests you send show up here until they accept.</small></p>'}<button onclick="BO.refresh()">Refresh</button>`;
 }
 function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
@@ -9047,7 +9086,8 @@ function sl() {
 let lastDraw = '', drawLate = false;
 function draw(bg) {   // bg = a background update (live data arrived): never rebuild the screen if nothing changed, and never while you're typing / choosing in a field
   if (!ov) return; const b = ov.querySelector('.bo-b'); ov.querySelectorAll('.bo-tabs button').forEach(x => { const c = x.dataset.t === tab ? 'on' : ''; if (x.className !== c) x.className = c; });
-  const html = !me ? '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>' : tab === 'acct' ? acct() : tab === 'fr' ? fr() : sl();
+  badge();
+  const html = !me ? '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>' : tab === 'acct' ? acct() : tab === 'fr' ? fr() : tab === 'rq' ? rq() : sl();
   if (html === lastDraw) return;
   const a = document.activeElement;
   if (bg && a && b.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { drawLate = true; return; }
@@ -9055,7 +9095,7 @@ function draw(bg) {   // bg = a background update (live data arrived): never reb
 }
 const err = e => toast(e.code === 'PERMISSION_DENIED' || /permission/i.test(e.message || '') ? 'Not allowed (wrong code or link is full)' : (e.code || e.message));
 window.BO = {
-  open() { if (!ov) { ov = document.createElement('div'); ov.className = 'bo-ov'; ov.innerHTML = '<div class="bo-box"><div class="bo-top"><b>Online</b><button onclick="BO.close()">✕</button></div><div class="bo-tabs"><button data-t="acct" onclick="BO.tab(\'acct\')">Account</button><button data-t="fr" onclick="BO.tab(\'fr\')">Friends</button><button data-t="sl" onclick="BO.tab(\'sl\')">Soul Link</button></div><div class="bo-b"></div></div>'; document.body.appendChild(ov); ov.addEventListener('focusout', () => setTimeout(() => { if (drawLate) draw(); }, 150)); } ov.style.display = 'block'; lastDraw = ''; if (me) pushProfile().catch(() => {}); draw(); },
+  open() { if (!ov) { ov = document.createElement('div'); ov.className = 'bo-ov'; ov.innerHTML = '<div class="bo-box"><div class="bo-top"><b>Online</b><button onclick="BO.close()">✕</button></div><div class="bo-tabs"><button data-t="acct" onclick="BO.tab(\'acct\')">Account</button><button data-t="fr" onclick="BO.tab(\'fr\')">Friends</button><button data-t="rq" onclick="BO.tab(\'rq\')">Requests</button><button data-t="sl" onclick="BO.tab(\'sl\')">Soul Link</button></div><div class="bo-b"></div></div>'; document.body.appendChild(ov); ov.addEventListener('focusout', () => setTimeout(() => { if (drawLate) draw(); }, 150)); } ov.style.display = 'block'; lastDraw = ''; if (me) pushProfile().catch(() => {}); draw(); },
   close() { ov.style.display = 'none'; }, tab(t) { tab = t; lastDraw = ''; draw(); },
   g() { auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast('Sign-in failed: ' + (e.code || e.message))); },
   guest() { auth.signInAnonymously().catch(e => toast('Guest sign-in failed: ' + (e.code || e.message))); },
@@ -9069,8 +9109,15 @@ window.BO = {
     try { if (lo.length >= 2) { const s = await db.ref('usernames').orderByKey().startAt(lo).endAt(lo + '\uf8ff').limitToFirst(8).once('value'); s.forEach(c => { const v = c.val(); if (v && v.uid) out[v.uid] = { uid: v.uid, name: v.name, av: v.av, user: c.key }; }); }
       if (/^[A-Za-z0-9]{6}$/.test(q)) { const u = (await db.ref('codes/' + q.toUpperCase()).once('value')).val(); if (u && !out[u]) { const d = (await db.ref('users/' + u).once('value')).val(); if (d) out[u] = { uid: u, name: d.name, av: d.av, user: d.user || '' }; } }
     } catch (e) { return err(e); } delete out[me.uid]; found = Object.values(out); found.forEach(x => loadF(x.uid)); searched = true; draw(); },
-  addU(u) { db.ref('friends/' + me.uid + '/' + u).set(true).then(() => { toast('Friend added'); draw(); }).catch(err); },
-  rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { fData = {}; loadFriends(); },
+  async addU(u) {
+    if (incoming[u] && !incoming[u].status) return BO.accept(u);   // they already asked me: just accept
+    let av = '', avk = '', avbd = ''; try { const a0 = profileAv0(prof()); av = a0.src; avk = a0.k || ''; avbd = prof().bd === 'w' ? 'w' : ''; } catch (e) {}
+    try { await db.ref('requests/' + u + '/' + me.uid).set({ t: Date.now(), name: myName(), user: myUser, av, avk, avbd }); await db.ref('friends/' + me.uid + '/' + u).set('sent'); toast('Friend request sent'); } catch (e) { err(e); } draw();
+  },
+  async accept(u) { try { await db.ref('friends/' + me.uid + '/' + u).set(true); await db.ref('requests/' + me.uid + '/' + u + '/status').set('accepted'); toast('Friend added'); } catch (e) { err(e); } },
+  decline(u) { db.ref('requests/' + me.uid + '/' + u).remove().then(() => toast('Request declined')).catch(err); },
+  cancel(u) { db.ref('requests/' + u + '/' + me.uid).remove().catch(() => {}); db.ref('friends/' + me.uid + '/' + u).remove().then(() => toast('Request cancelled')).catch(err); },
+  rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { fData = {}; loadFriends(); checkSent(); },
   async mk() { const id = rc(); try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
   async join() { const id = document.getElementById('boSc').value.trim().toUpperCase(); if (!id) return; try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
   pair() { const a = document.getElementById('boA').value, b = document.getElementById('boB').value, pu = partner(); if (!a || !b || !pu) return toast('Pick one Pokémon from each side'); db.ref('soul/' + soulId + '/pairs').push({ [me.uid]: a, [pu]: b }).catch(err); },
@@ -9121,8 +9168,52 @@ window.BO = {
 .bo-pr{background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:6px 8px;gap:8px;flex-wrap:nowrap;margin:6px 0}
 .bo-pr .bo-m{flex:1;min-width:0;justify-content:center;padding:1px 6px 1px 2px}.bo-pr .bo-mn{max-width:90px}.bo-pr button{margin:0 0 0 auto;width:30px;height:30px;padding:0;flex:none}
 .bo-pn{color:var(--muted2);font-size:.75rem}.bo-ar{color:var(--accent);font-weight:800}
+.bo-f{display:inline-flex;align-items:center;gap:4px;margin:3px 6px 3px 0;vertical-align:middle;font-size:.62rem;font-weight:800;letter-spacing:.14em;padding:2px 9px 2px 6px;border-radius:999px;color:#3a2400;-webkit-text-fill-color:#3a2400;background:linear-gradient(110deg,#e8a317 0%,#fde68a 30%,#fff7d1 50%,#fde68a 70%,#e8a317 100%);background-size:240% 100%;animation:boShine 3.2s linear infinite;box-shadow:0 0 9px rgba(250,204,21,.45),inset 0 0 0 1px rgba(255,255,255,.55);-webkit-background-clip:border-box;background-clip:border-box}
+.bo-f svg{width:14px;height:14px;flex:none}.bo-f .am-c{fill:#8a5a00}.bo-f .am-g{fill:#bff3ff;stroke:#0b5a78;stroke-width:.8}.bo-f .am-s{fill:#fff}.bo-f .am-d{fill:#38bdf8}
+.bo-ttl{display:flex;align-items:center;flex-wrap:wrap;margin-top:2px;font-size:.8rem}.bo-tt{font-weight:700}
+.bo-lf{color:#fde047}.bo-lt{color:#7dd3fc}
+.bo-fav .bo-m,.bo-pc .bo-m{border-width:1.5px}
+@keyframes boShine{to{background-position:-240% 0}}@media (prefers-reduced-motion:reduce){.bo-f{animation:none}}
+.bo-lb{font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2);margin:12px 0 6px}
+.bo-ns{font-size:.8rem;color:var(--muted2);background:var(--bg4);border:1px dashed var(--border);border-radius:10px;padding:8px 10px}
+.bo-ft{display:flex;justify-content:flex-end;margin-top:10px}.bo-ft button{margin:0}
+.bo-fav .bo-m img{width:42px;height:42px}
+.bo-ra{display:flex;flex-direction:column;gap:2px;flex:none!important}.bo-ra button{margin:0}
+.bo-box .bo-tabs button{padding:0 6px;font-size:.76rem}
+.has-req{position:relative}.has-req::after{content:"";position:absolute;top:3px;right:6px;width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
 </style>
 
+
+<style id="polish">
+/* ===== one consistent look for buttons, dropdowns and states; no layout shifts ===== */
+button,select,summary,label{-webkit-tap-highlight-color:transparent}
+button,.pill-btn,.btn,select{touch-action:manipulation}
+button{font-family:inherit}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+:where(button,select,input,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pokemon *:focus-visible{outline:none}
+/* dropdowns */
+.ctrl-group select,.ability-info-wrap select,.cx-abwrap select,.calc-tools select,.cx-load-head select,.cx-f select,.gc-capbox select,.gs-tools select,.guide-bar select,.dx-bar select,.dx-tabs select,.dx-move select,.bo-box select,.prof-box select,.modal-box select{appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer;box-sizing:border-box;min-height:32px;background-color:var(--bg3);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px;border:1px solid var(--border);border-radius:10px;color:var(--text);padding-left:11px;padding-right:30px;text-overflow:ellipsis;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.ctrl-group select:hover,.ability-info-wrap select:hover,.cx-abwrap select:hover,.calc-tools select:hover,.cx-load-head select:hover,.cx-f select:hover,.gc-capbox select:hover,.gs-tools select:hover,.guide-bar select:hover,.dx-bar select:hover,.dx-tabs select:hover,.dx-move select:hover,.bo-box select:hover,.prof-box select:hover,.modal-box select:hover{border-color:var(--accent)}
+.ctrl-group select:focus,.ability-info-wrap select:focus,.cx-abwrap select:focus,.calc-tools select:focus,.cx-load-head select:focus,.cx-f select:focus,.gc-capbox select:focus,.gs-tools select:focus,.guide-bar select:focus,.dx-bar select:focus,.dx-tabs select:focus,.dx-move select:focus,.bo-box select:focus,.prof-box select:focus,.modal-box select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(160,196,255,.18)}
+select option{background:var(--bg2);color:var(--text)}
+/* buttons: only colour/shadow animate, size and position never change */
+.pill-btn,.btn,.bo-box button,.dx-tabs button,.dx-form,.dx-shinebtn{transition:border-color .15s,background-color .15s,color .15s,box-shadow .15s,filter .15s,transform .08s}
+.pill-btn,.btn{user-select:none;-webkit-user-select:none}
+.btn{border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.pill-btn:active:not(:disabled),.btn:active:not(:disabled),.bo-box button:active{transform:scale(.97)}
+@media (hover:hover){
+  .pill-btn:not(:disabled):hover{background-color:var(--bg3);border-color:var(--accent);color:#fff}
+  .btn:not(:disabled):hover{filter:brightness(1.12)}
+}
+/* active tabs keep the same weight, so labels never change width and nothing shifts */
+.dx-tabs button,.dx-form,.dx-shinebtn,.dx-tabs button.on,.dx-form.on,.dx-shinebtn.on{font-weight:700}
+/* cards: glow instead of moving, so the hover can't flicker at the card edge */
+.mode-card,.gv-bd{transition:border-color .2s,box-shadow .2s,background-color .2s}
+.mode-card:hover,.gv-bd:hover{transform:none}
+.mode-card:hover{box-shadow:0 0 0 1px var(--accent),0 10px 34px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
