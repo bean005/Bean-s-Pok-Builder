@@ -9122,7 +9122,7 @@ window.BO = {
   async accept(u) { try { await db.ref('friends/' + me.uid + '/' + u).set(true); await db.ref('requests/' + me.uid + '/' + u + '/status').set('accepted'); toast('Friend added'); } catch (e) { err(e); } },
   decline(u) { db.ref('requests/' + me.uid + '/' + u).remove().then(() => toast('Request declined')).catch(err); },
   cancel(u) { db.ref('requests/' + u + '/' + me.uid).remove().catch(() => {}); db.ref('friends/' + me.uid + '/' + u).remove().then(() => toast('Request cancelled')).catch(err); },
-  rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { fData = {}; loadFriends(); checkSent(); },
+  rm(u) { db.ref('friends/' + me.uid + '/' + u).remove(); delete fData[u]; }, refresh() { loadFriends(); checkSent(); },
   async mk() { const id = rc(); try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
   async join() { const id = document.getElementById('boSc').value.trim().toUpperCase(); if (!id) return; try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
   pair() { const a = document.getElementById('boA').value, b = document.getElementById('boB').value, pu = partner(); if (!a || !b || !pu) return toast('Pick one Pokémon from each side'); db.ref('soul/' + soulId + '/pairs').push({ [me.uid]: a, [pu]: b }).catch(err); },
