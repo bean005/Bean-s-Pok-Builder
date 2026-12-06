@@ -9206,6 +9206,9 @@ select option{background:var(--bg2);color:var(--text)}
   .pill-btn:not(:disabled):hover{background-color:var(--bg3);border-color:var(--accent);color:#fff}
   .btn:not(:disabled):hover{filter:brightness(1.12)}
 }
+/* Online / Sync: pill only slightly bigger, larger text dead-centre; profile chip keeps its full name on desktop */
+.home-bar #homeOnlineBtn,.home-bar #homeSyncBtn{height:24px;width:78px;min-width:78px;padding:0;font-size:.74rem;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media (min-width:769px){.home-bar .prof-btn{max-width:280px}}
 /* active tabs keep the same weight, so labels never change width and nothing shifts */
 .dx-tabs button,.dx-form,.dx-shinebtn,.dx-tabs button.on,.dx-form.on,.dx-shinebtn.on{font-weight:700}
 /* cards: glow instead of moving, so the hover can't flicker at the card edge */
