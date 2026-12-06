@@ -6457,7 +6457,7 @@ function profileCard() {
     if (!syncWanted() || !has) { el.innerHTML = ''; el.style.display = 'none'; return; }
     const acc = profileAccent(p); if (acc) el.style.setProperty('--pa', acc); else el.style.removeProperty('--pa');
     const rank = profileRank(B), title = p.title || rank;
-    const line1 = `<div class="hc-line1">${window.boFounderHTML ? window.boFounderHTML() + ' ' : ''}${rank === 'Master Trainer' && !p.title ? '👑 ' : ''}${profileTitleHTML(title)}${B.list.length ? ` · ${B.list.length} Badge${B.list.length === 1 ? '' : 's'}` : ''}</div>`;
+    const line1 = `<div class="hc-line1">${window.boFounderHTML && p.title !== 'Founder' ? window.boFounderHTML() + ' ' : ''}${rank === 'Master Trainer' && !p.title ? '👑 ' : ''}${profileTitleHTML(title)}${B.list.length ? ` · ${B.list.length} Badge${B.list.length === 1 ? '' : 's'}` : ''}</div>`;
     const img = (n, i) => { const id = profileMonId(n); return id ? `<span class="hc-mon${tsA[i] ? ' shiny' : ''}" title="${calcEsc(n)}${tsA[i] ? ' (shiny)' : ''}"><img class="zk-p" onload="profileFit(this)" src="${profileImg(id, tsA[i])}" alt="${calcEsc(n)}" onerror="this.onerror=null;this.src='${PROFILE_BALL}'"></span>` : '<span class="hc-mon empty"></span>'; };
     const six = topA.some(Boolean) ? `<div class="hc-six">${topA.map(img).join('')}</div>` : '';
     const tyc = p.type && PROFILE_TYPES[p.type] ? `<span class="hc-ty">Type: <i class="hc-typill" style="--tc:${PROFILE_TYPES[p.type]}">${calcEsc(p.type)}</i></span>` : '';
@@ -7107,6 +7107,7 @@ function guideTitleDefs() {   // every unlockable title: one per game, one per r
         out.push({ t: 'Pokémon Master', kind: 'all', ok: guideAllFull(), hint: 'beat every game' });
     } catch (e) {}
     try { out.push(...rgTitleDefs()); } catch (e) {}
+    out.push({ t: 'Founder', kind: 'founder', ok: !!(window.boIsFounder && window.boIsFounder()), hint: 'founders only' });   // only the founders list can equip it
     return out;
 }
 const guideUnlockTitles = guideTitleDefs;
@@ -7114,6 +7115,7 @@ function guideTitleColor(c) { const n = parseInt(String(c).slice(1), 16), l = v 
 const GUIDE_PAIRED = ['rb', 'frlg', 'gsc', 'hgss', 'rs', 'oras', 'dp', 'bdsp', 'bw', 'b2w2', 'xy', 'sm', 'usum', 'swsh', 'sv'];   // games with two versions, so the title shows both colours
 function guideTitleLook(t) {   // game title = that game's colour; region = gradient of its games; Pokémon Master = gold-to-rainbow
     const d = guideTitleDefs().find(x => x.t === t || (x.alts && x.alts.includes(t))); if (!d) return null;
+    if (d.kind === 'founder') return { grad: 'linear-gradient(90deg,#e8a317,#fff1a8 50%,#e8a317)' };
     if (d.kind === 'champ') return { grad: 'linear-gradient(90deg,#ffb300,#fff0a8 50%,#ffb300)' };
     if (d.kind === 'ranger') return d.grad ? { grad: d.grad } : { color: d.color };
     if (d.kind === 'game' && (GUIDE_PAIRED.includes(d.id) || /^cb_/.test(d.id))) { const m = GAME_META[d.id], mix = c => `color-mix(in srgb, ${c} ${guideTitleColor(c) >= .1 ? 86 : 55}%, #fff)`; return { grad: `linear-gradient(90deg, ${mix(m[0])} 15%, ${mix(m[1])} 85%)` }; }   // first version's colour on the left, second on the right
@@ -7121,7 +7123,9 @@ function guideTitleLook(t) {   // game title = that game's colour; region = grad
     if (d.kind === 'region') { let cols = []; guideGroupIds(d.grp).forEach(id => { const m = GAME_META[id]; if (m) { cols.push(m[0]); if (GUIDE_PAIRED.includes(id) || /^cb_/.test(id)) cols.push(m[1]); } }); cols = cols.filter((c, i) => cols.indexOf(c) === i); if (cols.length < 2) { const m = GAME_META[guideGroupIds(d.grp)[0]] || ['#8ab4ff', '#fff']; cols = [m[0], m[1]]; } return { grad: `linear-gradient(90deg, ${cols.map(c => `color-mix(in srgb, ${c} 70%, #fff)`).join(', ')})` }; }
     return { grad: 'linear-gradient(90deg,#ffd54f,#ff8a65,#f06292,#ba68c8,#4fc3f7)' };
 }
+const FOUNDER_AMULET = '<svg class="fa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#c98a10" d="M12 1.6c-2.4 0-4.2 1.8-4.2 4h1.7c0-1.3 1-2.3 2.5-2.3s2.5 1 2.5 2.3h1.7c0-2.2-1.8-4-4.2-4z"/><path fill="#bff3ff" stroke="#0b5a78" stroke-width=".8" d="M12 6.3c-3.6 0-6.3 2.7-6.3 6.1 0 3.9 3.1 8.2 6.3 10.1 3.2-1.9 6.3-6.2 6.3-10.1 0-3.4-2.7-6.1-6.3-6.1z"/><path fill="#fff" d="M9 10.4c.5-1.2 1.6-2 2.9-2.1-1.2.7-2 1.7-2.3 3.1-.4 1.2-.4 2.4 0 3.5-1.3-1.2-1.4-3.1-.6-4.5z"/><circle cx="12" cy="13.2" r="1.7" fill="#38bdf8"/></svg>';
 function profileTitleHTML(t) {
+    if (t === 'Founder') return `<span class="ttl ttl-founder">${FOUNDER_AMULET}<span class="ttl-grad" style="background-image:linear-gradient(90deg,#e8a317,#fff1a8 50%,#e8a317)">Founder</span></span>`;
     try { const k = guideTitleLook(t); if (k && k.parts) return `<span class="ttl">${k.parts.map(p => `<span style="color:${p.color}">${calcEsc(p.text)}</span>`).join('<span style="opacity:.55"> / </span>')}</span>`; if (k) return k.grad ? `<span class="ttl ttl-grad" style="background-image:${k.grad}">${calcEsc(t)}</span>` : `<span class="ttl" style="color:${k.color}">${calcEsc(t)}</span>`; } catch (e) {}
     return calcEsc(t);
 }
@@ -8974,7 +8978,7 @@ const partner = () => soul && soul.members ? Object.keys(soul.members).find(u =>
 
 async function pushProfile() {
   if (!me) return; const p = prof(); let av = '', avk = '', avbd = ''; try { const a0 = profileAv0(p); av = a0.src; avk = a0.k || ''; avbd = p.bd === 'w' ? 'w' : ''; } catch (e) {}
-  const o = { name: myName(), av, avk, avbd, title: p.title || '', color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
+  const o = { name: myName(), av, avk, avbd, title: (p.title === 'Founder' && !fnd[me.uid]) ? '' : (p.title || ''), color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
   lastPub = JSON.stringify([o.name, o.team, o.top]); await db.ref('users/' + me.uid).update(o); if (myUser) db.ref('usernames/' + myUser).update({ uid: me.uid, name: o.name, av }).catch(() => {});
 }
 async function ensure() {
@@ -8984,7 +8988,7 @@ async function ensure() {
   db.ref('requests/' + me.uid).on('value', s => { incoming = s.val() || {}; Object.keys(incoming).forEach(loadF); badge(); if (tab === 'fr' || tab === 'rq') draw(true); }, () => {});
   if (soulId) useSoul(soulId);
 }
-function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (me && u === me.uid) { try { profileRender(); } catch (e) {} } if (ov && ov.style.display !== 'none') draw(true); }).catch(() => {}); }
+function loadF(u) { db.ref('founders/' + u).once('value').then(s => { fnd[u] = !!s.val(); if (me && u === me.uid) { try { profileRender(); } catch (e) {} if (fnd[u]) pushProfile().catch(() => {}); } if (ov && ov.style.display !== 'none') draw(true); }).catch(() => {}); }
 const pend = () => Object.entries(incoming).filter(([u, v]) => v && !v.status);
 function badge() { const n = pend().length; const b = ov && ov.querySelector('[data-t="rq"]'); if (b) { const t = 'Requests' + (n ? ' (' + n + ')' : ''); if (b.textContent !== t) b.textContent = t; } document.querySelectorAll('#homeOnlineBtn,.home-online-orig').forEach(x => x.classList.toggle('has-req', n > 0)); }
 function checkSent() {   // requests I sent: if they accepted, we're friends; if the request is gone (declined / cancelled), drop it
@@ -9038,6 +9042,7 @@ function monTy(n) {   // primary type of a Pokémon by name (cached; fetched onc
 const mon = m => { const c = sprIds(m.n), ty = monTy(m.n), tc = ty && typeof typeColors !== 'undefined' ? typeColors[ty] : null, st = tc ? ` style="border-color:${tc.border};background:${tc.bg};color:${tc.text}"` : ''; return `<span class="bo-m${m.f ? ' dead' : ''}"${st} title="${esc([m.n].concat(m.mv || []).join(', '))}"><img data-c="${esc(c.join(','))}" src="https://play.pokemonshowdown.com/sprites/gen5/${esc(c[0])}.png" onerror="boSpr(this)" alt=""><span class="bo-mn">${esc(m.nn || m.n)}</span></span>`; };
 const FBADGE = '<span class="bo-f" title="Founder of Bean\'s PokéBuilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-c" d="M12 1.6c-2.4 0-4.2 1.8-4.2 4h1.7c0-1.3 1-2.3 2.5-2.3s2.5 1 2.5 2.3h1.7c0-2.2-1.8-4-4.2-4z"/><path class="am-g" d="M12 6.3c-3.6 0-6.3 2.7-6.3 6.1 0 3.9 3.1 8.2 6.3 10.1 3.2-1.9 6.3-6.2 6.3-10.1 0-3.4-2.7-6.1-6.3-6.1z"/><path class="am-s" d="M9 10.4c.5-1.2 1.6-2 2.9-2.1-1.2.7-2 1.7-2.3 3.1-.4 1.2-.4 2.4 0 3.5-1.3-1.2-1.4-3.1-.6-4.5z"/><circle class="am-d" cx="12" cy="13.2" r="1.7"/></svg>FOUNDER</span>';
 const fb = u => fnd[u] ? '<br>' + FBADGE : '';
+window.boIsFounder = () => !!(me && fnd[me.uid]);
 window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
 const team = t => (t || []).length ? `<div class="bo-pc">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
@@ -9049,7 +9054,7 @@ function acct() {
 }
 function fcard(u, d) {
   const fav = (d.top || []).filter(Boolean);
-  return `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${(fnd[u] || d.title) ? '<div class="bo-ttl">' + (fnd[u] ? FBADGE : '') + (d.title ? '<span class="bo-tt">' + (() => { try { return profileTitleHTML(d.title); } catch (e) { return esc(d.title); } })() + '</span>' : '') + '</div>' : ''}</div></div>
+  return `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${(fnd[u] || (d.title && d.title !== 'Founder')) ? '<div class="bo-ttl">' + (fnd[u] ? FBADGE : '') + (d.title && d.title !== 'Founder' ? '<span class="bo-tt">' + (() => { try { return profileTitleHTML(d.title); } catch (e) { return esc(d.title); } })() + '</span>' : '') + '</div>' : ''}</div></div>
     ${fav.length ? `<div class="bo-lb bo-lf">★ Favorites</div><div class="bo-pc bo-fav">${fav.map(n => mon({ n })).join('')}</div>` : ''}
     <div class="bo-lb bo-lt">Team</div>${d.team ? team(d.team) : '<div class="bo-ns">Not shared. They can turn this on in their Online tab.</div>'}
     <div class="bo-ft"><button onclick="BO.rm('${u}')">Remove</button></div></div>`;
@@ -9209,6 +9214,8 @@ select option{background:var(--bg2);color:var(--text)}
 /* Online / Sync: pill only slightly bigger, larger text dead-centre; profile chip keeps its full name on desktop */
 .home-bar #homeOnlineBtn,.home-bar #homeSyncBtn{height:24px;width:78px;min-width:78px;padding:0;font-size:.74rem;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 @media (min-width:769px){.home-bar .prof-btn{max-width:280px}}
+/* equipped Founder title */
+.ttl-founder{display:inline-flex;align-items:center;gap:4px;font-weight:800;letter-spacing:.04em}.ttl-founder .fa-ico{width:15px;height:15px;flex:none}.ttl-founder .ttl-grad{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 /* active tabs keep the same weight, so labels never change width and nothing shifts */
 .dx-tabs button,.dx-form,.dx-shinebtn,.dx-tabs button.on,.dx-form.on,.dx-shinebtn.on{font-weight:700}
 /* cards: glow instead of moving, so the hover can't flicker at the card edge */
