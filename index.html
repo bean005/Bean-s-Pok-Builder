@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex</title>
-<meta name="description" content="Bean's PokéBuilder is a free Pokémon team builder with a damage calculator, trainer guide, Pokédex, and a roaming Pokémon catching minigame.">
+<title>PokéBean: Team Builder, Pokédex, Damage Calc &amp; Trainer Guide</title>
+<meta name="description" content="PokéBean, all-in-one Pokémon companion: team builder, damage calc, Pokédex, trainer guides + Cobbleverse, Soul Link, Rangers minigame. Add friends and build.">
 <meta name="theme-color" content="#1a1a2e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -15,15 +15,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PokéBuilder">
+<meta name="apple-mobile-web-app-title" content="PokéBean">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Bean's PokéBuilder">
-<meta property="og:title" content="Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex">
-<meta property="og:description" content="Build Pokémon teams, calculate damage, study every game's trainers, look up any Pokémon, and catch roaming Pokémon. Free.">
+<meta property="og:site_name" content="PokéBean">
+<meta property="og:title" content="PokéBean: Team Builder, Pokédex, Damage Calc &amp; Trainer Guide">
+<meta property="og:description" content="PokéBean, all-in-one Pokémon companion: team builder, damage calc, Pokédex, trainer guides + Cobbleverse, Soul Link, Rangers minigame. Add friends and build.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bean's PokéBuilder: Team Builder, Damage Calc, Trainer Guide &amp; Pokédex">
-<meta name="twitter:description" content="Build Pokémon teams, calculate damage, study every game's trainers, look up any Pokémon, and catch roaming Pokémon. Free.">
+<meta name="twitter:title" content="PokéBean: Team Builder, Pokédex, Damage Calc &amp; Trainer Guide">
+<meta name="twitter:description" content="PokéBean, all-in-one Pokémon companion: team builder, damage calc, Pokédex, trainer guides + Cobbleverse, Soul Link, Rangers minigame. Add friends and build.">
 <link rel="canonical" href="https://pokebean.net/">
 <meta property="og:url" content="https://pokebean.net/">
 <meta property="og:image" content="https://pokebean.net/og-image.png">
@@ -1689,11 +1689,11 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
 <path d="M26.5 35.5a5.5 5.5 0 0 1 11 0z" fill="#ef4444" stroke="none"/><circle cx="32" cy="35.5" r="5.5"/><path d="M26.5 35.5h11"/><circle cx="32" cy="35.5" r="1.7" fill="#fff" stroke="none"/>
 <circle cx="25" cy="52" r="2.6" fill="currentColor" stroke="none"/><path d="M34 52h10"/></g></symbol>
 </defs></svg>
-<h1 class="seo-h1">Bean's PokéBuilder: Pokémon Team Builder, Damage Calculator, Trainer Guide and Pokédex</h1>
+<h1 class="seo-h1">PokéBean (formerly Bean's PokéBuilder): Pokémon Team Builder, Damage Calculator, Trainer Guide and Pokédex</h1>
 <!-- HOME SCREEN -->
 <div id="homeScreen" class="screen active">
     <div class="home-bar"><div class="home-qrow"><button type="button" class="rg-btn" id="rgBtn" onclick="rgOpen()" aria-label="Rangers"><svg class="rg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="48 15" transform="rotate(-50 12 12)"/><path d="M17.2 2.6 21.6 3.4 19.6 7.4z" fill="#38bdf8"/><circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/><path d="M6.4 12a5.6 5.6 0 0 1 11.2 0z" fill="#ef4444"/><path d="M6.4 12h11.2" stroke="#0f172a" stroke-width="1.4"/><circle cx="12" cy="12" r="1.9" fill="#fff" stroke="#0f172a" stroke-width="1.2"/></svg><span>Rangers</span></button><button type="button" class="rg-btn" id="homeSyncBtn" onclick="homeSyncTap()" aria-label="Resync" style="display:none">Sync</button></div><div class="home-rcol"><div class="profile-chip" id="profileChip"></div><button type="button" class="rg-btn" id="homeOnlineBtn" onclick="BO.open()">Online</button></div></div>
-    <div class="home-logo">Bean's<br><span>PokéBuilder</span></div>
+    <div class="home-logo">Poké<span style="display:inline;font-size:inherit;font-weight:inherit;letter-spacing:inherit">Bean</span></div>
     <div class="home-subtitle" id="homeSub">Build your team, craft your strategy</div>
     <div class="home-card" id="homeCard" style="display:none" onclick="profileOpen()" title="Edit your profile"></div>
         <div class="mode-cards">
@@ -1728,7 +1728,7 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
         <button type="button" class="mini-tile" onclick="tkOpen()"><span class="mt-i" aria-hidden="true"><img class="mt-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png" alt="" onerror="this.remove()"></span><span><b>Hunts &amp; Dex</b><small id="tkTileSub">Shiny counter, living dex</small></span></button>
     </div>
     <div class="scroll-hint">Click a mode above, then scroll down to get started</div>
-    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn home-online-orig" onclick="BO.open()">Online</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button></div>
+    <div class="home-tools"><button type="button" class="pill-btn" onclick="bkOpen()">Backup &amp; Restore</button><button type="button" class="pill-btn home-online-orig" onclick="BO.open()">Online</button><button type="button" class="pill-btn" onclick="aboutOpen()">About</button><button type="button" class="pill-btn" onclick="thOpen()">Theme</button><button type="button" class="pill-btn" onclick="sdOpen()">Showdown</button></div>
     <div id="sectionHost" class="section-host"></div>
 </div>
 
@@ -5626,6 +5626,37 @@ function bkApply(o, mode) {
     window.__noAutoSave = true;   // otherwise the page would save its old in-memory teams over the import on reload
     location.reload();
 }
+function aboutOpen() {
+    if (document.getElementById('aboutOv')) return;
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay'; ov.id = 'aboutOv';
+    ov.innerHTML = `<div class="modal-box" style="width:560px;max-height:85vh;overflow-y:auto;line-height:1.55">
+<h3 style="font-size:1.15rem">About PokéBean</h3>
+<p style="font-size:.74rem;opacity:.7">Formerly Bean's PokéBuilder</p>
+<p>Inspired by wanting a better website to build my Pokémon team, I set out to make one. PokéBean is a team builder for any game and any needs. It's a solo dev project that I've spent the last 8 months creating. It was also inspired by Cobbleverse, which my friend Courage and I constantly play different types of Nuzlockes on.</p>
+<p>The site is constantly being updated, so watch for new content and bear with me through any bugs you run into. You can report bugs by emailing <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a> or messaging me online @bean.</p>
+<h3>What's in it</h3>
+<p><b>Team builder:</b> The feature the site was founded on.</p>
+<p><b>Damage calculator:</b> Pull from your own draft pool, build a team just for the calc, or update your existing draft pool team. For opponents you can add any team in the game, although some trainers may not have the correct Pokémon yet (a trainer guide issue), which I'm working on. I don't have the luxury of years of foundation and player testing that other builders have, so if you find any damage calc quirks that look incorrect, please let me know at <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a>.</p>
+<p><b>Trainer guide (under construction):</b> The Cobbleverse section is fully verified and correct. For the mainline games, we don't have every trainer's Pokémon, items and EVs perfect yet, so some entries are unverified while I work through them.</p>
+<p><b>Pokédex:</b> Add Pokémon straight to your draft pool from here.</p>
+<p><b>Randomizer:</b> Generate Pokémon, abilities, or both.</p>
+<p><b>Hunts &amp; Dex:</b> A catch counter for shiny hunting, plus a shiny dex and living dex.</p>
+<p><b>Soul Link:</b> Link up with a friend during your run.</p>
+<p><b>Online:</b> Add friends, check out their teams, and show off what you've made. Your profile holds your favorites, either your personal favorite 6 or ones from Rangers, plus your favorite type, a badge, and an equipped title. You start with a set of titles and unlock many more through Rangers or by beating games, regions and generations in the trainer guide, all of them unique.</p>
+<p><b>Pokémon Rangers:</b> One of my favorite additions. It's a mini game you can toggle on and off. Courage and I spend so much time on the site that it became a great way to pass the time along the way.</p>
+<h3>Thank you</h3>
+<p>Speaking of Courage, thank you for helping me along the way with creative ideas and for finding bugs I never knew I had.</p>
+<p>This is a passion project, created and updated only by me. The site isn't perfect yet, although I feel great about what I've been able to make so far. I really hope you enjoy it as much as I do, and you can add me online @bean.</p>
+<p style="font-weight:700;color:var(--accent)">Happy building.</p>
+<button class="modal-cancel" type="button">Close</button></div>`;
+    const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.querySelector('.modal-cancel').addEventListener('click', close);
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(ov);
+}
 function bkOpen() {
     const overlay = document.createElement('div'); overlay.className = 'modal-overlay';
     overlay.innerHTML = `<div class="modal-box"><h3>Backup &amp; Restore</h3>
@@ -5645,7 +5676,7 @@ function bkOpen() {
     const check = text => {
         pending = bkParse(text); imp.hidden = !pending;
         if (pending) say(`Found a backup (${bkSummary(pending)}${pending.saved ? ', saved ' + new Date(pending.saved).toLocaleDateString() : ''}).`, 'ok');
-        else say(text && text.trim() ? "That doesn't look like a Bean's PokéBuilder backup." : '', text && text.trim() ? 'bad' : '');
+        else say(text && text.trim() ? "That doesn't look like a PokéBean backup." : '', text && text.trim() ? 'bad' : '');
     };
     const close = () => overlay.remove();
     ta.addEventListener('input', () => check(ta.value));
@@ -9040,7 +9071,7 @@ function monTy(n) {   // primary type of a Pokémon by name (cached; fetched onc
   return '';
 }
 const mon = m => { const c = sprIds(m.n), ty = monTy(m.n), tc = ty && typeof typeColors !== 'undefined' ? typeColors[ty] : null, st = tc ? ` style="border-color:${tc.border};background:${tc.bg};color:${tc.text}"` : ''; return `<span class="bo-m${m.f ? ' dead' : ''}"${st} title="${esc([m.n].concat(m.mv || []).join(', '))}"><img data-c="${esc(c.join(','))}" src="https://play.pokemonshowdown.com/sprites/gen5/${esc(c[0])}.png" onerror="boSpr(this)" alt=""><span class="bo-mn">${esc(m.nn || m.n)}</span></span>`; };
-const FBADGE = '<span class="bo-f" title="Founder of Bean\'s PokéBuilder"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-c" d="M12 1.6c-2.4 0-4.2 1.8-4.2 4h1.7c0-1.3 1-2.3 2.5-2.3s2.5 1 2.5 2.3h1.7c0-2.2-1.8-4-4.2-4z"/><path class="am-g" d="M12 6.3c-3.6 0-6.3 2.7-6.3 6.1 0 3.9 3.1 8.2 6.3 10.1 3.2-1.9 6.3-6.2 6.3-10.1 0-3.4-2.7-6.1-6.3-6.1z"/><path class="am-s" d="M9 10.4c.5-1.2 1.6-2 2.9-2.1-1.2.7-2 1.7-2.3 3.1-.4 1.2-.4 2.4 0 3.5-1.3-1.2-1.4-3.1-.6-4.5z"/><circle class="am-d" cx="12" cy="13.2" r="1.7"/></svg>FOUNDER</span>';
+const FBADGE = '<span class="bo-f" title="Founder of PokéBean"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="am-c" d="M12 1.6c-2.4 0-4.2 1.8-4.2 4h1.7c0-1.3 1-2.3 2.5-2.3s2.5 1 2.5 2.3h1.7c0-2.2-1.8-4-4.2-4z"/><path class="am-g" d="M12 6.3c-3.6 0-6.3 2.7-6.3 6.1 0 3.9 3.1 8.2 6.3 10.1 3.2-1.9 6.3-6.2 6.3-10.1 0-3.4-2.7-6.1-6.3-6.1z"/><path class="am-s" d="M9 10.4c.5-1.2 1.6-2 2.9-2.1-1.2.7-2 1.7-2.3 3.1-.4 1.2-.4 2.4 0 3.5-1.3-1.2-1.4-3.1-.6-4.5z"/><circle class="am-d" cx="12" cy="13.2" r="1.7"/></svg>FOUNDER</span>';
 const fb = u => fnd[u] ? '<br>' + FBADGE : '';
 window.boIsFounder = () => !!(me && fnd[me.uid]);
 window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
