@@ -5635,7 +5635,7 @@ function aboutOpen() {
 <h3 style="font-size:1.15rem">About PokéBean</h3>
 <p style="font-size:.74rem;opacity:.7">Formerly Bean's PokéBuilder</p>
 <p>Inspired by wanting a better website to build my Pokémon team, I set out to make one. PokéBean is a team builder for any game and any needs. It's a solo dev project that I've spent the last 8 months creating. It was also inspired by Cobbleverse, which my friend Courage and I constantly play different types of Nuzlockes on.</p>
-<p>The site is constantly being updated, so watch for new content and bear with me through any bugs you run into. You can report bugs by emailing <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a> or messaging me online @bean.</p>
+<p>The site is constantly being updated, so watch for new content and bear with me through any bugs you run into. You can report bugs by emailing <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a>.</p>
 <h3>What's in it</h3>
 <p><b>Team builder:</b> The feature the site was founded on.</p>
 <p><b>Damage calculator:</b> Pull from your own draft pool, build a team just for the calc, or update your existing draft pool team. For opponents you can add any team in the game, although some trainers may not have the correct Pokémon yet (a trainer guide issue), which I'm working on. I don't have the luxury of years of foundation and player testing that other builders have, so if you find any damage calc quirks that look incorrect, please let me know at <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a>.</p>
@@ -5648,7 +5648,7 @@ function aboutOpen() {
 <p><b>Pokémon Rangers:</b> One of my favorite additions. It's a mini game you can toggle on and off. Courage and I spend so much time on the site that it became a great way to pass the time along the way.</p>
 <h3>Thank you</h3>
 <p>Speaking of Courage, thank you for helping me along the way with creative ideas and for finding bugs I never knew I had.</p>
-<p>This is a passion project, created and updated only by me. The site isn't perfect yet, although I feel great about what I've been able to make so far. I really hope you enjoy it as much as I do, and you can add me online @bean.</p>
+<p>This is a passion project, created and updated only by me. The site isn't perfect yet, although I feel great about what I've been able to make so far. I really hope you enjoy it as much as I do, and you can add me as a friend online @bean. There's no in-site messaging, so for bugs please email <a href="mailto:hello@pokebean.net" style="color:var(--accent)">hello@pokebean.net</a>.</p>
 <h3>Privacy</h3>
 <p>Privacy is something I'm big on, and honestly, I do not want to be responsible for storing your information. As such, I've set the site up so that almost everything stays in your own browser, and the only things saved online are the bare minimum needed for friends and profiles to work. There are no ads, and I'm not selling or sharing anything with anyone. The only thing I measure is anonymous visit counts (like how many people visit and which page), using GoatCounter, a privacy-friendly counter that uses no cookies and doesn't follow you around the web.</p>
 <p><b>On your device:</b> Your teams, hunts, dex progress, themes and settings are saved in your own browser. That data stays with you, so clearing your browser data or switching devices will remove it unless you've made a backup.</p>
@@ -8636,7 +8636,7 @@ document.addEventListener('keydown', e => {
 
 /* ===================== RANGER SIDE GAME ===================== */
 const RG_LEGS = new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,494,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,793,794,795,796,797,798,799,800,801,802,803,804,805,806,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1014,1015,1016,1017,1024,1025]);
-const RG_PSEUDO = new Set([149,248,373,376,445,635,706,784,887,998]);   // Dragonite, Tyranitar, Salamence, Metagross, Garchomp, Hydreigon, Goodra, Kommo-o, Dragapult, Baxcalibur
+const RG_PSEUDO = new Set([149,248,373,376,445,635,706,784,887,998,289,1018]);   // Dragonite, Tyranitar, Salamence, Metagross, Garchomp, Hydreigon, Goodra, Kommo-o, Dragapult, Baxcalibur
 /* signature moves for the cover legendaries and the other Pokémon over 600 base stats: [move, pattern, colour, option] */
 const RG_SIG = {
     150: ['Psystrike', 'vanish', '#f0abfc'], 249: ['Aeroblast', 'beam', '#93c5fd', 'h'], 250: ['Sacred Fire', 'blast', '#fb923c'], 245: ['Aurora Beam', 'beam', '#a5f3fc', 'h'],
@@ -8703,6 +8703,7 @@ function rgTitleDefs() {
     const n = Object.keys(c).length, sh = Object.values(c).reduce((a, x) => a + ((x && x[1]) || 0), 0);
     const T = [[1, 'Fledgling Ranger', '#86efac'], [20, 'Field Ranger', '#7dd3fc'], [50, 'Senior Ranger', '#c4b5fd'], [100, 'Elite Ranger', '#fcd34d'], [150, 'Ranger Captain', '#fda4af'], [200, 'Ranger Commander', '#fdba74']];
     const out = T.map(([k, t, color]) => ({ t, kind: 'ranger', color, ok: n >= k, hint: 'catch ' + k + ' species with Rangers' }));
+    out.push({ t: 'Ranger Legend', kind: 'ranger', color: '#f0abfc', ok: (() => { try { return (JSON.parse(localStorage.getItem('beanRangerPrestige') || '{}').n || 0) > 0; } catch (e) { return false; } })(), hint: 'prestige in Rangers (unlocks at 800 species)' });
     out.push({ t: 'Shiny Spotter', kind: 'ranger', grad: 'linear-gradient(90deg,#fde68a,#ffffff,#fde68a)', ok: sh >= 1, hint: 'catch a shiny with Rangers' });
     return out;
 }
@@ -8739,8 +8740,9 @@ const _rgSeen = new Set();   // species that have already shown up on this visit
 function rgPick(shiny) {   // no repeats: skips anything you've already caught or already seen this visit. Shiny ones may repeat.
     const c = rgCaught(), n = Object.keys(c).length, ok = id => shiny || (!c[id] && !_rgSeen.has(id));
     const fromSet = set => { const b = Array.from(set).filter(ok); return b.length ? b[(Math.random() * b.length) | 0] : 0; };
-    if (n >= 25 && Math.random() < 0.07) { const id = fromSet(RG_LEGS); if (id) return id; }
-    if (n >= 12 && Math.random() < 0.08) { const id = fromSet(RG_PSEUDO); if (id) return id; }
+    const ramp = n >= 800 ? Math.min(0.05, (n - 800) * 0.00025) : 0;   // late game: boss chances climb a little from 800 species up to +5% at 1000
+    if (n >= 150 && Math.random() < 0.05 + ramp) { const id = fromSet(RG_LEGS); if (id) return id; }
+    if (n >= 50 && Math.random() < 0.06 + ramp) { const id = fromSet(RG_PSEUDO); if (id) return id; }
     for (let t = 0; t < 40; t++) {
         let lo = 1, hi = 1025; const gm = guideState.view === 'guide' && (typeof currentSection === 'undefined' || currentSection === 'guide') && GAME_TEAMS[guideState.game];
         const rr = gm && (RG_REGION[guideState.game] || (DEX_GENS[gm.gen] && DEX_GENS[gm.gen]));
@@ -8777,9 +8779,9 @@ function rgSitX() {   // pick a spot along the bottom edge that isn't covering a
 }
 function rgSpawn() {
     if (!rgSet().on || document.hidden || rgBusy() || document.querySelector('.rg-roam') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return false;
-    const shiny = Math.random() < 1 / 100, id = rgPick(shiny); _rgSeen.add(id); rgBstLoad(id);
+    const opt = rgExtra(), shiny = Math.random() < 1 / 100, id = opt ? opt.id : rgPick(shiny); if (!opt) _rgSeen.add(id); rgBstLoad(id);
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => { try { rgPreload(rgScene(ty, hab, id)[0]); } catch (e) {} });   // warm up its habitat and background while it's still on screen
-    const src = profileImg(id, shiny), H = window.innerHeight, Y = window.scrollY, X = window.scrollX, r0 = Math.random();
+    const src = opt && opt.form ? formImg(opt.form, shiny) : profileImg(id, shiny), H = window.innerHeight, Y = window.scrollY, X = window.scrollX, r0 = Math.random();
     let kind = r0 < 0.3 ? 'hide' : r0 < 0.65 ? 'sit' : r0 < 0.85 ? 'peek' : 'run', el = null, im = null;
     const wrap = k => { el = document.createElement('div'); el.className = 'rg-roam ' + k; im = document.createElement('img'); im.src = src; im.alt = ''; im.draggable = false; el.appendChild(im); };
     if (kind === 'hide') {   // pops up from behind the top edge of a card that's on screen
@@ -8793,15 +8795,17 @@ function rgSpawn() {
         el.style.top = Math.round(Y + H * rgLane(kind === 'peek') / 100) + 'px';
         if (kind === 'peek') { el.style.left = 'auto'; el.style.right = '-22px'; }
     }
+    if (opt && opt.alpha) el.style.filter = 'drop-shadow(0 0 7px #ffd54f)';
     let tapped = false, logged = false;
-    const gone = () => { if (!logged) { logged = true; if (!tapped) { if (el.isConnected && !document.hidden) rgMiss(id, false, shiny); else rgStat('unseen'); } } el.remove(); };   // left the screen untouched = it got away (leaving the page or a hidden tab doesn't count)
-    im.onerror = () => { if (!logged) rgStat('unseen'); logged = true; el.remove(); }; el.onclick = () => { if (rgBusy()) return; tapped = true; el.remove(); rgBattle(id, shiny); };          // never opens on top of another popup
+    const gone = () => { if (!logged) { logged = true; if (!tapped) { if (el.isConnected && !document.hidden) { if (!opt) rgMiss(id, false, shiny); } else rgStat('unseen'); } } el.remove(); };   // left the screen untouched = it got away (leaving the page or a hidden tab doesn't count)
+    im.onerror = () => { if (!logged) rgStat('unseen'); logged = true; el.remove(); }; el.onclick = () => { if (rgBusy()) return; tapped = true; el.remove(); rgBattle(id, shiny, opt); };          // never opens on top of another popup
     el.addEventListener('animationend', gone); setTimeout(gone, 12000);   // safety: it can never get stuck on screen
     document.body.appendChild(el); rgStat('appeared'); return true;
 }
-function rgSchedule(first) { setTimeout(function tryIt() { if (!rgSpawn()) { setTimeout(tryIt, 20000); return; } rgSchedule(); }, first ? 60000 : (2 + Math.random() * 2) * 60000); }
-function rgRecord(id, shiny) {
+function rgSchedule(first) { setTimeout(function tryIt() { if (!rgSpawn()) { setTimeout(tryIt, 20000); return; } rgSchedule(); }, first ? 60000 : (1.5 + Math.random() * 2) * 60000); }
+function rgRecord(id, shiny, opt) {
     rgStat('caught');
+    if (opt) return rgRecordX(id, shiny, opt);
     const c = rgCaught(), had = Object.keys(c).length, e = c[id] || [0, 0, Date.now()]; e[0]++; if (shiny) e[1]++; c[id] = e;
     try { localStorage.setItem('beanRangerCaught', JSON.stringify(c)); } catch (er) {}
     const n = Object.keys(c).length, anyShiny = Object.values(c).reduce((a, x) => a + x[1], 0), TT = { 1: 'Fledgling Ranger', 20: 'Field Ranger', 50: 'Senior Ranger', 100: 'Elite Ranger', 150: 'Ranger Captain', 200: 'Ranger Commander' };
@@ -8810,19 +8814,19 @@ function rgRecord(id, shiny) {
     if (n > had && (n === 1 || n === 20 || n === 50 || (n >= 100 && n % 50 === 0))) out.push('Ranger milestone: ' + n + ' species caught!' + (TT[n] ? ' Title unlocked: ' + TT[n] + '.' : ''));
     return out.join(' ');
 }
-function rgBattle(id, shiny) {
+function rgBattle(id, shiny, opt) {
     rgCry(id);   // the cry plays once you're in the battle screen
-    const tier = rgTier(id), boss = tier > 0, n = Object.keys(rgCaught()).length;
-    let hpMax = rgHpFor(id, tier), tMax = rgTimeFor(id, tier), r = tier === 2 ? 40 : tier === 1 ? 34 : 28, spd = tier === 2 ? 1.5 : tier === 1 ? 1.25 : 1;
+    const tier = opt && opt.alpha ? Math.max(1, rgTier(id)) : rgTier(id), boss = tier > 0, n = Object.keys(rgCaught()).length, nm = opt && opt.form ? opt.form.label : rgName(id);
+    let hpMax = rgHpFor(id, tier) + (opt && opt.alpha ? 2 : 0), tMax = rgTimeFor(id, tier), r = tier === 2 ? 40 : tier === 1 ? 34 : 28, spd = tier === 2 ? 1.5 : tier === 1 ? 1.25 : 1;
     const gm = guideState.view === 'guide' && (typeof currentSection === 'undefined' || currentSection === 'guide') && GAME_TEAMS[guideState.game], mt = gm && GAME_META[guideState.game];
     let seen = { n: 0, b: 0 }; try { seen = Object.assign(seen, JSON.parse(localStorage.getItem('beanRangerSeen') || '{}')); } catch (e) {}
     const showHint = boss ? seen.b < 2 : seen.n < 2; if (boss) seen.b++; else seen.n++;      // the tip only shows for your first 2 encounters (and first 2 bosses)
     try { localStorage.setItem('beanRangerSeen', JSON.stringify(seen)); } catch (e) {}
     const ov = document.createElement('div'); ov.className = 'rg-ov'; rgLock();
-    ov.innerHTML = `<div class="rg-box" style="${mt ? `--rg1:color-mix(in srgb,${mt[0]} 40%,#0b1530);--rg2:color-mix(in srgb,${mt[1]} 30%,#0b1530)` : ''}"><button class="rg-x" aria-label="Let it go">✕</button><div class="rg-hd">${tier === 2 ? '<span class="rg-warn boss">Boss</span> ' : tier === 1 ? '<span class="rg-warn mini">Mini-boss</span> ' : ''}A wild ${shiny ? 'shiny ' : ''}${calcEsc(rgName(id))}!<small>${gm ? calcEsc(gm.name) + ' route' : 'Draw loops around it!'}</small></div><div class="rg-bars"><div class="rg-row"><span class="rg-lab">Health</span><div class="rg-bar" id="rgHp"><i></i></div><b class="rg-num" id="rgHpN">${hpMax}/${hpMax}</b></div><div class="rg-row"><span class="rg-lab">Time</span><div class="rg-bar" id="rgTm"><i></i></div><b class="rg-num" id="rgTmN">${tMax}s</b></div></div><canvas class="rg-cv" width="320" height="320"></canvas>${showHint ? `<div class="rg-hint" id="rgHint">${boss ? '⚠️ Dodge the shockwaves, and watch for its charge! If a ring or the boss touches your line, you lose that loop.' : 'Draw a loop around it to catch it.'}<br><small>The timer starts when you touch the screen.</small></div>` : ''}</div>`;
+    ov.innerHTML = `<div class="rg-box" style="${mt ? `--rg1:color-mix(in srgb,${mt[0]} 40%,#0b1530);--rg2:color-mix(in srgb,${mt[1]} 30%,#0b1530)` : ''}"><button class="rg-x" aria-label="Let it go">✕</button><div class="rg-hd">${tier === 2 ? '<span class="rg-warn boss">Boss</span> ' : tier === 1 ? '<span class="rg-warn mini">' + (opt && opt.alpha ? 'Alpha' : 'Mini-boss') + '</span> ' : ''}A wild ${shiny ? 'shiny ' : ''}${opt && opt.alpha ? 'Alpha ' : ''}${calcEsc(nm)}!<small>${gm ? calcEsc(gm.name) + ' route' : 'Draw loops around it!'}</small></div><div class="rg-bars"><div class="rg-row"><span class="rg-lab">Health</span><div class="rg-bar" id="rgHp"><i></i></div><b class="rg-num" id="rgHpN">${hpMax}/${hpMax}</b></div><div class="rg-row"><span class="rg-lab">Time</span><div class="rg-bar" id="rgTm"><i></i></div><b class="rg-num" id="rgTmN">${tMax}s</b></div></div><canvas class="rg-cv" width="320" height="320"></canvas>${showHint ? `<div class="rg-hint" id="rgHint">${boss ? '⚠️ Dodge the shockwaves, and watch for its charge! If a ring or the boss touches your line, you lose that loop.' : 'Draw a loop around it to catch it.'}<br><small>The timer starts when you touch the screen.</small></div>` : ''}</div>`;
     document.body.appendChild(ov);
     const box = ov.querySelector('.rg-box'), sub = ov.querySelector('.rg-hd small'), hpEl = ov.querySelector('#rgHp i'), tmEl = ov.querySelector('#rgTm i'), hpN = ov.querySelector('#rgHpN'), tmN = ov.querySelector('#rgTmN');
-    const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), img = new Image(); img.src = profileImg(id, shiny);
+    const cv = ov.querySelector('canvas'), cx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), img = new Image(); img.src = opt && opt.form ? formImg(opt.form, shiny) : profileImg(id, shiny);
     cv.width = cv.height = Math.round(320 * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);        // sharp lines on retina / phone screens
     const m = { x: 160, y: 160, vx: 40, vy: 30 }, tv = { x: 40, y: 30 }; let hitW = false, nt = 0, path = [], drawing = false, hp = hpMax, done = false, raf = 0, flash = 0, nextW = 3, waves = [];
     let elapsed = 0, started = false, last = performance.now();     // the clock starts on your first touch, so you have time to read
@@ -8832,7 +8836,7 @@ function rgBattle(id, shiny) {
     const shake = () => { if (calm) return; cv.classList.remove('rg-shake'); void cv.offsetWidth; cv.classList.add('rg-shake'); try { navigator.vibrate && navigator.vibrate(20); } catch (er) {} };
     const burst = () => { jit = 6; const col = tier === 2 ? ['#ff8a80', '#ffd180', '#fff'] : ['#ffb74d', '#ffe082', '#fff']; for (let q = 0; q < 12; q++) { const a = Math.random() * 6.283, v = 50 + Math.random() * 90; parts.push({ x: m.x, y: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.3, c: col[q % 3] }); } };
     const confetti = () => { if (calm) return; const d = document.createElement('div'); d.className = 'rg-conf'; const cs = ['#ffd54f', '#ff8a65', '#4fc3f7', '#ba68c8', '#81c784']; for (let q = 0; q < 28; q++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100) + '%'; e.style.background = cs[q % 5]; e.style.animationDelay = (Math.random() * 0.5) + 's'; d.appendChild(e); } box.appendChild(d); setTimeout(() => d.remove(), 3000); };
-    const sig = RG_SIG[id]; let nextS = 2.5, proj = [], beams = [], drops = [], vanish = 0, tele = false, dash = 0, trail = []; const dv = { x: 0, y: 0 }; let chg = null, nextC = 4 + Math.random() * 1.5;   // boss charge: windup (ph 0) then a straight rush (ph 1) at where your finger was
+    const sig = RG_SIG[id]; let nextS = 2.5, proj = [], beams = [], drops = [], vanish = 0, tele = false, dash = 0, trail = []; const dv = { x: 0, y: 0 }; let chg = null, nextC = 3 + Math.random() * 2;   // boss charge: windup (ph 0) then a straight rush (ph 1) at where your finger was
     const brk = () => { path = []; flash = 10; hitW = true; try { navigator.vibrate && navigator.vibrate(25); } catch (er) {} };
     const sigGo = () => { banner(sig[0] + '!', 'sig', sig[2]); const p = sig[1];
         if (p === 'beam') { if (sig[3] === 'x') { beams.push({ o: 'h', pos: 50 + Math.random() * 220, age: 0 }, { o: 'v', pos: 50 + Math.random() * 220, age: 0 }); } else beams.push({ o: sig[3] || 'h', pos: 50 + Math.random() * 220, age: 0 }); }
@@ -8851,12 +8855,12 @@ function rgBattle(id, shiny) {
             sub.innerHTML = '<i class="rg-dot" style="background:' + ((RG_ENV[ty[0]] || [])[2] || '#8aa') + '"></i>' + calcEsc(sc[2]) + (boss ? ' · ' + (tier === 2 ? 'dodge the shockwaves!' : 'tougher than usual') : '');
         }
     });
-    if (_rgBst[id] === undefined) rgBstLoad(id).then(b => { if (!b || started || done) return; hpMax = hp = rgCircles(b); tMax = rgSecs(b) - (boss ? 1 : 0); if (hpN) hpN.textContent = hpMax + '/' + hpMax; if (tmN) tmN.textContent = tMax + 's'; });
-    const end = won => { if (done) return; done = true; cancelAnimationFrame(raf); if (!won) rgMiss(id, true, shiny);
+    if (_rgBst[id] === undefined) rgBstLoad(id).then(b => { if (!b || started || done) return; hpMax = hp = rgCircles(b) + (opt && opt.alpha ? 2 : 0); tMax = rgSecs(b) - (boss ? 1 : 0); if (hpN) hpN.textContent = hpMax + '/' + hpMax; if (tmN) tmN.textContent = tMax + 's'; });
+    const end = won => { if (done) return; done = true; cancelAnimationFrame(raf); if (!won && !opt) rgMiss(id, true, shiny);
         if (won) { hpEl.style.width = '0%'; if (hpN) hpN.textContent = '0/' + hpMax; } else { tmEl.style.width = '0%'; if (tmN) tmN.textContent = '0s'; }   // the bar goes all the way down on the result screen
-        const hh = ov.querySelector('#rgHint'); if (hh) hh.remove(); const note = won ? rgRecord(id, shiny) : '';
+        const hh = ov.querySelector('#rgHint'); if (hh) hh.remove(); const note = won ? rgRecord(id, shiny, opt) : '';
         const res = document.createElement('div'); res.className = 'rg-res';
-        res.innerHTML = won ? `<h3>Caught ${calcEsc(rgName(id))}!</h3><p>${note ? calcEsc(note) : 'Added to Bean’s Pokédex.'}</p>` : '<h3>It got away…</h3><p>Try again next time!</p>';
+        res.innerHTML = won ? `<h3>Caught ${calcEsc(nm)}!</h3><p>${note ? calcEsc(note) : 'Added to Bean’s Pokédex.'}</p>` : '<h3>It got away…</h3><p>Try again next time!</p>';
         const b = document.createElement('button'); b.className = 'rg-btn2'; b.textContent = 'OK'; b.onclick = close; res.appendChild(b); cv.replaceWith(res); if (won && boss) confetti(); };
     document.addEventListener('keydown', esc); ov.querySelector('.rg-x').onclick = close;
     ov.addEventListener('touchmove', e => { if (e.target === cv || e.target === ov) e.preventDefault(); }, { passive: false });
@@ -8878,7 +8882,7 @@ function rgBattle(id, shiny) {
             if (chg) { chg.age += dt;
                 if (chg.ph === 0) { tv.x = 0; tv.y = 0; nt = 0.2; jit = 2; if (chg.age >= 0.65) { const dx = chg.tx - m.x, dy = chg.ty - m.y, dd = Math.hypot(dx, dy) || 1; chg.dx = dx / dd; chg.dy = dy / dd; chg.ph = 1; chg.age = 0; shake(); } }
                 else { m.vx = chg.dx * 430; m.vy = chg.dy * 430; tv.x = m.vx; tv.y = m.vy; nt = 0.2; trail.push({ x: m.x, y: m.y }); if (trail.length > 6) trail.shift();
-                    if (chg.age >= 0.5) { chg = null; nextC = 4 + Math.random() * 1.5; nt = 0; } } }
+                    if (chg.age >= 0.5) { chg = null; nextC = 3 + Math.random() * 2; nt = 0; } } }
         }           // steer smoothly instead of snapping to a new direction
         m.x += m.vx * dt; m.y += m.vy * dt;
         const M = r * 1.55;   // keep the whole sprite inside the box, with room to loop around it
@@ -8937,6 +8941,40 @@ function rgBattle(id, shiny) {
 }
 /* Rangers window: Pokédex, favorites, how to play */
 let _rgTab = 'caught', _rgGen = 1;
+/* ===== Rangers endgame: Alphas, Seasonal & Costume forms, Prestige ===== */
+const RG_SEAS = { spring: [['585', 'Spring Deerling', 585], ['586', 'Spring Sawsbuck', 586]], summer: [['585-summer', 'Summer Deerling', 585], ['586-summer', 'Summer Sawsbuck', 586]], autumn: [['585-autumn', 'Autumn Deerling', 585], ['586-autumn', 'Autumn Sawsbuck', 586]], winter: [['585-winter', 'Winter Deerling', 585], ['586-winter', 'Winter Sawsbuck', 586]] };
+const RG_COST = [['10085', 'Cosplay Pikachu', 25], ['10086', 'Rock Star Pikachu', 25], ['10087', 'Belle Pikachu', 25], ['10088', 'Pop Star Pikachu', 25], ['10089', 'Ph.D. Pikachu', 25], ['10090', 'Libre Pikachu', 25], ['10094', 'Original Cap Pikachu', 25], ['10095', 'Hoenn Cap Pikachu', 25], ['10096', 'Sinnoh Cap Pikachu', 25], ['10097', 'Unova Cap Pikachu', 25], ['10098', 'Kalos Cap Pikachu', 25], ['10099', 'Alola Cap Pikachu', 25], ['10148', 'Partner Cap Pikachu', 25], ['10160', 'World Cap Pikachu', 25]];
+const rgMk = (a, season) => ({ k: a[0], label: a[1], sp: a[2], season: season || '' });
+const rgSeasonNow = () => { const m = new Date().getMonth(); return m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter'; };   // northern-hemisphere seasons from your device's date
+const formImg = (f, shiny) => 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + (shiny ? 'shiny/' : '') + f.k + '.png';
+const rgJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || ''); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
+const rgAlphaGet = () => rgJson('beanRangerAlpha', {});
+const rgFormsGet = () => rgJson('beanRangerForms', {});
+const rgPresGet = () => Object.assign({ n: 0 }, rgJson('beanRangerPrestige', {}));
+const rgAlphaOn = () => Object.keys(rgCaught()).length >= 1025 || rgPresGet().n > 0;
+function rgExtra() {   // rarely swaps the normal spawn for an Alpha, a seasonal form or a costume form
+    const r = Math.random(), a = rgAlphaOn() ? 0.04 : 0;
+    if (r < a) { for (let t = 0; t < 30; t++) { const id = 1 + ((Math.random() * 1025) | 0); if (!RG_LEGS.has(id)) return { alpha: true, id }; } return null; }
+    if (r < a + 0.04) { const l = RG_SEAS[rgSeasonNow()], f = rgMk(l[(Math.random() * l.length) | 0], rgSeasonNow()); return { form: f, id: f.sp }; }
+    if (r < a + 0.065) { const f = rgMk(RG_COST[(Math.random() * RG_COST.length) | 0]); return { form: f, id: f.sp }; }
+    return null;
+}
+function rgRecordX(id, shiny, opt) {   // Alphas and forms are collected separately, so they never change your Pokédex or species counts
+    const key = opt.alpha ? 'beanRangerAlpha' : 'beanRangerForms', id2 = opt.alpha ? String(id) : opt.form.k, c = rgJson(key, {}), first = !c[id2], e = c[id2] || [0, 0, Date.now()]; e[0]++; if (shiny) e[1]++; c[id2] = e;
+    try { localStorage.setItem(key, JSON.stringify(c)); } catch (er) {}
+    return opt.alpha ? (first ? 'New Alpha added to your Alphas tab!' : 'Alpha caught again!') : (first ? 'New form added to your Seasonal tab!' : 'Form caught again!');
+}
+function rgAlphaBody() {
+    const n = Object.keys(rgCaught()).length, pr = rgPresGet(), on = rgAlphaOn(), A = rgAlphaGet(), ids = Object.keys(A).map(Number).sort((a, b) => a - b);
+    if (!on) return `<div class="rg-gh"><span>Alphas are locked<small>Finish the Pokédex (${n}/1025) or prestige to unlock them</small></span></div><p>Alphas are rare, tougher versions of any Pokémon. They live in their own tab, so they never count toward your Pokédex.</p><p><b>Prestige</b> is optional. It unlocks Alphas without finishing the whole Pokédex and gives you the <b>Ranger Legend</b> title. It doesn't reset or remove anything you've caught.</p><button class="rg-btn2" id="rgPres" ${n >= 800 ? '' : 'disabled'}>${n >= 800 ? 'Prestige now' : 'Prestige unlocks at 800 species (' + n + '/800)'}</button>`;
+    return `<div class="rg-gh"><span>Alphas<small>${ids.length} caught${pr.n ? ' · Ranger Legend ★' : ''}</small></span></div>` + (ids.length ? `<div class="rg-grid">${ids.map(i => `<div class="rg-cell${A[i][1] ? ' shiny' : ''}" style="cursor:default" title="${calcEsc(rgName(i))} ×${A[i][0]}"><img loading="lazy" src="${profileImg(i, A[i][1] > 0)}" alt=""></div>`).join('')}</div>` : '<p>No Alphas yet. Keep an eye out: they glow gold while they roam.</p>') + `<p>About 1 in 25 spawns can be an Alpha. They use mini-boss rules and take 2 extra loops.</p>`;
+}
+function rgFormsBody() {
+    const F = rgFormsGet(), now = rgSeasonNow(), cell = (f, e) => e ? `<div class="rg-cell${e[1] ? ' shiny' : ''}" style="cursor:default" title="${calcEsc(f.label)} ×${e[0]}"><img loading="lazy" src="${formImg(f, e[1] > 0)}" alt=""></div>` : '<div class="rg-cell" style="cursor:default" title="Not caught yet">?</div>';
+    const seas = Object.keys(RG_SEAS).map(sn => RG_SEAS[sn].map(a => rgMk(a, sn)));
+    const sCaught = seas.flat().filter(f => F[f.k]).length, cCaught = RG_COST.filter(a => F[a[0]]).length;
+    return `<div class="rg-gh"><span>Seasonal forms<small>${sCaught}/${seas.flat().length} caught · It's ${now} now</small></span></div><div class="rg-grid">${seas.flat().map(f => cell(f, F[f.k])).join('')}</div><p>Seasonal forms only appear in their own season, based on your device's date (northern hemisphere). Nothing is ever required, so you can't miss out on anything for good.</p><div class="rg-gh"><span>Costume forms<small>${cCaught}/${RG_COST.length} caught · can appear any time</small></span></div><div class="rg-grid">${RG_COST.map(a => { const f = rgMk(a); return cell(f, F[f.k]); }).join('')}</div>`;
+}
 function rgOpen() {
     if (document.querySelector('.rg-ov.win')) return;
     const ov = document.createElement('div'); ov.className = 'rg-ov win'; rgLock(); document.body.appendChild(ov);
@@ -8944,7 +8982,7 @@ function rgOpen() {
     const close = () => { if (closed) return; closed = true; ov.remove(); document.removeEventListener('keydown', esc); rgUnlock(); }, esc = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     const draw = () => {
-        const prevBox = ov.querySelector('.rg-body'), keepY = (prevBox && !resetScroll) ? prevBox.scrollTop : 0; resetScroll = false;
+        const prevTabs = ov.querySelector('.rg-tabs'), keepX = prevTabs ? prevTabs.scrollLeft : 0, prevBox = ov.querySelector('.rg-body'), keepY = (prevBox && !resetScroll) ? prevBox.scrollTop : 0; resetScroll = false;
         const c = rgCaught(), set = rgSet(), ids = Object.keys(c), sh = ids.reduce((a, k) => a + c[k][1], 0), tot = ids.reduce((a, k) => a + c[k][0], 0); let body = '';
         if (_rgTab === 'caught') {
             const gens = Object.entries(DEX_GENS).map(([g, v]) => { const have = ids.map(Number).filter(k => k >= v[0] && k <= v[1]).sort((a, b) => a - b); return { g: +g, v, have, size: v[1] - v[0] + 1, miss: v[1] - v[0] + 1 - have.length }; });
@@ -8965,15 +9003,18 @@ function rgOpen() {
             body = xs.length
                 ? `<div class="rg-gh"><span>Missed Pokémon<small>${xs.length} species · ${tm} total (appeared and left, or escaped mid-catch)</small></span><button class="rg-link" id="rgClrMiss">Clear list</button></div>` + xs.map(row).join('') + `<p>Ones you haven't caught yet are listed first.</p>` + (() => { const t = rgStatGet(); if (!t.appeared) return ''; return `<p style="font-size:.68rem;color:var(--muted)">Tally since ${new Date(t.since).toLocaleDateString()}: ${t.appeared} appeared · ${t.caught || 0} caught · ${t.missed || 0} missed${t.unseen ? ' · ' + t.unseen + ' not counted (tab hidden / image failed)' : ''}</p>`; })()
                 : `<p>Nothing missed yet. Pokémon that roam off screen before you tap them, and ones that escape mid-catch, will show up here so you know who to look out for.</p>`;
-        } else body = `<p><b>How to play</b></p><ul><li>About every 2–4 minutes a Pokémon sits at the bottom of your screen, peeks in from the side, or (less often) runs across for ~10 seconds. Tap it to start a catch. There's a ✕ to let it go, and the page behind never scrolls.</li><li>Draw a loop around it with your finger or mouse. Each closed loop takes 1 HP off the red bar. Empty the bar to catch it. Stronger Pokémon take more loops, based on total base stats: under 450 = 4 loops, 450–499 = 5, 500–549 = 6, 550–600 = 7, over 600 = 10. Cover legendaries and a few other giants also use a signature move, like Kyogre’s Origin Pulse, so watch for the name flashing on screen.</li><li>The timer (blue bar) starts when you first touch the screen. Stronger Pokémon give you less time: 30 seconds under 400 base stats, 25 seconds for 400–549, 20 seconds for 550 and up. Mini-bosses and bosses get 1 second less.</li><li>If the Pokémon touches your line, the line breaks and you restart that loop.</li><li><b>Mini-bosses</b> (pseudo-legendaries like Garchomp and Dragonite) show up after 12 species caught: loops by their base stats (usually 5–6), and now and then a shockwave.</li><li><b>Bosses</b> (legendaries and mythicals) show up after 25 species: usually 6–8 loops, faster, with shockwaves. A dashed ring warns you, then a ring sweeps out and breaks any line it touches. Bosses and mini-bosses also wind up and charge straight at your line (a red dashed line shows where), and a charge breaks any line it hits.</li><li>The background matches the Pokémon's habitat (or the game you have open in the Guide).</li><li>Shiny odds are 1 in 100. Shinies get a gold outline, and your first one unlocks the Shiny Spotter title.</li><li>Ranger titles unlock at 1, 20, 50, 100, 150 and 200 species caught. Pick them in your profile.</li><li>Tap a caught Pokémon in the Pokédex tab to favorite it (up to 6), then use them as your Top 6 from the Favorites tab.</li><li>The <b>Missed</b> tab keeps track of Pokémon that left your screen before you tapped them, and ones that escaped mid-catch (timer ran out or you closed it). Species you still haven't caught are listed first.</li><li>Use the Rangers switch above to turn the roaming Pokémon on or off.</li></ul>`;
-        ov.innerHTML = `<div class="rg-box rg-win"><button class="rg-x" aria-label="Close">✕</button><div class="rg-hd"><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/safari-ball.png" alt="" onerror="this.remove()">Bean’s Rangers<small>Roaming Pokémon side game</small></div><div class="rg-stats"><span>Caught: <b>${ids.length}/1025</b></span><span><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/shiny-charm.png" alt="" onerror="this.remove()">Shinies: <b>${sh}</b></span><span>Catches: <b>${tot}</b></span><label class="rg-sw"><input type="checkbox" id="rgOn" ${set.on ? 'checked' : ''}> Rangers on</label><label class="rg-sw"><input type="checkbox" id="rgCry" ${set.cry !== false ? 'checked' : ''}> Pokémon Cries</label></div><div class="rg-tabs">${[['caught', 'Caught'], ['dex', 'Pokédex'], ['fav', 'Favorites'], ['missed', 'Missed'], ['how', 'How to play']].map(([k, l]) => `<button class="rg-tab${_rgTab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('')}</div><div class="rg-body">${body}</div></div>`;
-        const nb = ov.querySelector('.rg-body'); if (nb) nb.scrollTop = keepY;
+        } else if (_rgTab === 'alpha') { body = rgAlphaBody();
+        } else if (_rgTab === 'forms') { body = rgFormsBody();
+        } else body = `<p><b>How to play</b></p><ul><li>About every 1.5–3.5 minutes a Pokémon sits at the bottom of your screen, peeks in from the side, or (less often) runs across for ~10 seconds. Tap it to start a catch. There's a ✕ to let it go, and the page behind never scrolls.</li><li>Draw a loop around it with your finger or mouse. Each closed loop takes 1 HP off the red bar. Empty the bar to catch it. Stronger Pokémon take more loops, based on total base stats: under 450 = 4 loops, 450–499 = 5, 500–549 = 6, 550–600 = 7, over 600 = 10. Cover legendaries and a few other giants also use a signature move, like Kyogre’s Origin Pulse, so watch for the name flashing on screen.</li><li>The timer (blue bar) starts when you first touch the screen. Stronger Pokémon give you less time: 30 seconds under 400 base stats, 25 seconds for 400–549, 20 seconds for 550 and up. Mini-bosses and bosses get 1 second less.</li><li>If the Pokémon touches your line, the line breaks and you restart that loop.</li><li><b>Mini-bosses</b> (pseudo-legendaries like Garchomp and Dragonite) show up once you've caught 50 species (about a 6% chance per spawn): loops by their base stats (usually 5–6), and now and then a shockwave.</li><li><b>Bosses</b> (legendaries and mythicals) show up once you've caught 150 species (about a 5% chance per spawn): usually 6–10 loops, faster, with shockwaves. A dashed ring warns you, then a ring sweeps out and breaks any line it touches. Bosses and mini-bosses also wind up and charge straight at your line (a red dashed line shows where), and a charge breaks any line it hits.</li><li>The background matches the Pokémon's habitat (or the game you have open in the Guide).</li><li>Shiny odds are 1 in 100. Shinies get a gold outline, and your first one unlocks the Shiny Spotter title.</li><li>Ranger titles unlock at 1, 20, 50, 100, 150 and 200 species caught. Pick them in your profile.</li><li>Tap a caught Pokémon in the Pokédex tab to favorite it (up to 6), then use them as your Top 6 from the Favorites tab.</li><li>The <b>Missed</b> tab keeps track of Pokémon that left your screen before you tapped them, and ones that escaped mid-catch (timer ran out or you closed it). Species you still haven't caught are listed first.</li><li><b>Boosts:</b> pseudo-legendaries and other 600+ stat Pokémon appear at about 6% once you've caught 50 species, and legendaries at about 5% once you've caught 150. From 800 species the chances climb a little more.</li><li><b>Endgame:</b> finish the Pokédex, or prestige at 800 species, to unlock <b>Alphas</b>, rare tougher Pokémon with their own tab. <b>Seasonal</b> and costume forms can show up at any time (seasonal ones only in their season), and a Seasonal tab appears once you catch one.</li><li>Use the Rangers switch above to turn the roaming Pokémon on or off.</li></ul>`;
+        ov.innerHTML = `<div class="rg-box rg-win"><button class="rg-x" aria-label="Close">✕</button><div class="rg-hd"><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/safari-ball.png" alt="" onerror="this.remove()">Bean’s Rangers<small>Roaming Pokémon side game</small></div><div class="rg-stats"><span>Caught: <b>${ids.length}/1025</b></span><span><img class="hs-ico" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/shiny-charm.png" alt="" onerror="this.remove()">Shinies: <b>${sh}</b></span><span>Catches: <b>${tot}</b></span><label class="rg-sw"><input type="checkbox" id="rgOn" ${set.on ? 'checked' : ''}> Rangers on</label><label class="rg-sw"><input type="checkbox" id="rgCry" ${set.cry !== false ? 'checked' : ''}> Pokémon Cries</label></div><div class="rg-tabs">${[['caught', 'Caught'], ['dex', 'Pokédex'], ['fav', 'Favorites'], ['alpha', 'Alphas']].concat(Object.keys(rgFormsGet()).length ? [['forms', 'Seasonal']] : [], [['missed', 'Missed'], ['how', 'How to play']]).map(([k, l]) => `<button class="rg-tab${_rgTab === k ? ' on' : ''}" data-t="${k}">${l}</button>`).join('')}</div><div class="rg-body">${body}</div></div>`;
+        const nb = ov.querySelector('.rg-body'); if (nb) nb.scrollTop = keepY; const nt = ov.querySelector('.rg-tabs'); if (nt) { nt.scrollLeft = keepX; const on = nt.querySelector('.on'); if (on) { const l = on.offsetLeft, r = l + on.offsetWidth; if (l < nt.scrollLeft) nt.scrollLeft = l - 8; else if (r > nt.scrollLeft + nt.clientWidth) nt.scrollLeft = r - nt.clientWidth + 8; } }
     };
     ov.addEventListener('click', e => {
         if (e.target === ov) return close();   // tap/click on the dark area outside the box closes it
-        const t = e.target.closest('[data-t],[data-i],[data-f],[data-g],.rg-x,#rgUse,#rgClrMiss'); if (!t) return;
+        const t = e.target.closest('[data-t],[data-i],[data-f],[data-g],.rg-x,#rgUse,#rgClrMiss,#rgPres'); if (!t) return;
         if (t.classList.contains('rg-x')) return close();
         if (t.id === 'rgClrMiss') { if (confirm('Clear your whole missed list?')) { try { localStorage.removeItem('beanRangerMissed'); } catch (er) {} draw(); } return; }
+        if (t.id === 'rgPres') { if (Object.keys(rgCaught()).length >= 800 && !rgPresGet().n && confirm('Prestige? You\'ll unlock Alphas and the Ranger Legend title. Nothing you\'ve caught is removed.')) { try { localStorage.setItem('beanRangerPrestige', JSON.stringify({ n: 1, t: Date.now() })); } catch (er) {} showToast('Prestige! Alphas unlocked, and you can equip the Ranger Legend title.'); draw(); } return; }
         if (t.dataset.t) { _rgTab = t.dataset.t; resetScroll = true; return draw(); }
         if (t.dataset.g) { _rgGen = +t.dataset.g; _rgTab = 'dex'; return draw(); }
         const set = rgSet();
@@ -9001,6 +9042,7 @@ const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for
 let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, incoming = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
+let soulOpen = {};   // which Pokémon is expanded on each side of the Soul Link screen
 let soulTeamId = ''; try { soulTeamId = localStorage.getItem('beanSoulTeam') || ''; } catch (e) {}
 const stList = () => (typeof savedTeams !== 'undefined' ? savedTeams : []);
 const soulTeam = () => soulTeamId ? stList().find(t => String(t.id) === soulTeamId) || null : null;
@@ -9015,10 +9057,11 @@ const myName = () => (prof().name || (me && me.displayName) || 'Trainer').slice(
 const shareOn = () => { try { return localStorage.getItem('beanShareTeam') === '1'; } catch (e) { return false; } };
 const partner = () => soul && soul.members ? Object.keys(soul.members).find(u => u !== me.uid) : null;
 
+const favSel = () => { const p = prof(), r = p.src === 'r'; return { top: ((r ? p.rtop : p.top) || []).filter(Boolean), src: r ? 'r' : 'h' }; };
 async function pushProfile() {
   if (!me) return; const p = prof(); let av = '', avk = '', avbd = ''; try { const a0 = profileAv0(p); av = a0.src; avk = a0.k || ''; avbd = p.bd === 'w' ? 'w' : ''; } catch (e) {}
-  const o = { name: myName(), av, avk, avbd, title: (p.title === 'Founder' && !fnd[me.uid]) ? '' : (p.title || ''), color: p.color || '', top: (p.top || []).filter(Boolean), share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
-  lastPub = JSON.stringify([o.name, o.team, o.top]); await db.ref('users/' + me.uid).update(o); if (myUser) db.ref('usernames/' + myUser).update({ uid: me.uid, name: o.name, av }).catch(() => {});
+  const o = { name: myName(), av, avk, avbd, title: (p.title === 'Founder' && !fnd[me.uid]) ? '' : (p.title || ''), color: p.color || '', top: favSel().top, fsrc: favSel().src, share: shareOn(), team: shareOn() ? slim() : null, t: Date.now() };
+  lastPub = JSON.stringify([o.name, o.team, o.top, o.fsrc]); await db.ref('users/' + me.uid).update(o); if (myUser) db.ref('usernames/' + myUser).update({ uid: me.uid, name: o.name, av }).catch(() => {});
 }
 async function ensure() {
   const s = await db.ref('users/' + me.uid + '/code').once('value'); myCode = s.val() || '';
@@ -9064,7 +9107,7 @@ function applyFaints() {   // two-way: a partner's faint or revive is mirrored h
 setInterval(() => {   // push changes every few seconds, only when something actually changed
   if (!me) return; applyFaints(); const mons = slim(), smons = slim(soulList());
   if (soulId && soulRef) { const s = JSON.stringify(smons); if (s !== lastSoul) { lastSoul = s; db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons: smons }).catch(() => {}); } }
-  if (shareOn()) { const k = JSON.stringify([myName(), mons, prof().top]); if (k !== lastPub) pushProfile().catch(() => {}); }
+  if (shareOn()) { const k = JSON.stringify([myName(), mons, favSel().top, favSel().src]); if (k !== lastPub) pushProfile().catch(() => {}); }
 }, 3000);
 setInterval(checkSent, 20000);
 auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; incoming = {}; fData = {}; soul = null; badge(); draw(); } });
@@ -9083,6 +9126,9 @@ const FBADGE = '<span class="bo-f" title="Founder of PokéBean"><svg viewBox="0 
 const fb = u => fnd[u] ? '<br>' + FBADGE : '';
 window.boIsFounder = () => !!(me && fnd[me.uid]);
 window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
+const sDet = m => `<div class="bo-det"><div class="bo-dh"><b>${esc(m.nn || m.n)}</b>${m.nn ? ` <small>${esc(m.n)}</small>` : ''}${m.lv ? ` <small>Lv ${esc(m.lv)}</small>` : ''}${m.f ? ' <span class="bo-pill">Fainted</span>' : ''}</div><div class="bo-dr"><span>Ability</span><b>${esc(m.ab || 'Not set')}</b></div><div class="bo-dr"><span>Item</span><b>${esc(m.it || 'None')}</b></div><div class="bo-mv">${(m.mv || []).length ? m.mv.map(x => `<span>${esc(x)}</span>`).join('') : '<small>No moves set</small>'}</div></div>`;
+const sTeam = (t, side) => { if (!(t || []).length) return '<small>No Pokémon yet</small>'; const arr = t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)), sel = arr.find(m => soulOpen[side] === m.id);
+  return `<div class="bo-pc">${arr.map(m => `<div class="bo-cw${sel === m ? ' sel' : ''}" role="button" tabindex="0" aria-expanded="${sel === m}" onclick="BO.sdet('${side}','${esc(m.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BO.sdet('${side}','${esc(m.id)}')}">${mon(m)}</div>`).join('')}</div>` + (sel ? sDet(sel) : '<small class="bo-hint">Tap a Pokémon to see its ability, item and moves.</small>'); };
 const team = t => (t || []).length ? `<div class="bo-pc">${t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)).map(mon).join('')}</div>` : '<small>No Pokémon yet</small>';
 function acct() {
   const g = me.isAnonymous;
@@ -9094,7 +9140,7 @@ function acct() {
 function fcard(u, d) {
   const fav = (d.top || []).filter(Boolean);
   return `<div class="bo-c" style="border-color:${esc(d.color || 'var(--border)')}"><div class="bo-h">${avHTML(d.av, d.avk, d.avbd)}<div><b>${esc(d.name)}</b>${d.user ? ' <small>@' + esc(d.user) + '</small>' : ''}${(fnd[u] || (d.title && d.title !== 'Founder')) ? '<div class="bo-ttl">' + (fnd[u] ? FBADGE : '') + (d.title && d.title !== 'Founder' ? '<span class="bo-tt">' + (() => { try { return profileTitleHTML(d.title); } catch (e) { return esc(d.title); } })() + '</span>' : '') + '</div>' : ''}</div></div>
-    ${fav.length ? `<div class="bo-lb bo-lf">★ Favorites</div><div class="bo-pc bo-fav">${fav.map(n => mon({ n })).join('')}</div>` : ''}
+    ${fav.length ? `<div class="bo-lb bo-lf">★ Favorites · ${d.fsrc === 'r' ? 'From Rangers' : 'Handpicked'}</div><div class="bo-pc bo-fav">${fav.map(n => mon({ n })).join('')}</div>` : ''}
     <div class="bo-lb bo-lt">Team</div>${d.team ? team(d.team) : '<div class="bo-ns">Not shared. They can turn this on in their Online tab.</div>'}
     <div class="bo-ft"><button onclick="BO.rm('${u}')">Remove</button></div></div>`;
 }
@@ -9115,22 +9161,23 @@ function rq() {
 }
 function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
-  if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
+  if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}${(() => { let l = ''; try { l = localStorage.getItem('beanSoulLast') || ''; } catch (e) {} return l ? `<div class="bo-row"><button class="bo-p" onclick="BO.rejoin()">Rejoin last run (${esc(l)})</button></div>` : ''; })()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
   const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
   const fn = esc((pt && pt.n) || 'Friend'), mt = soulTeam();
   const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]); return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}"><b class="bo-pn">#${i + 1}</b>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button></div>`; }).join('');
-  return `<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
+  return `<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div><small>You stay in this run if you close or reload the page.</small></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
   <div class="bo-sec">${soulPick()}</div>
   <div class="bo-sec"><h4>Pairs <small>You and ${fn}</small></h4>${prs || `<small>${pu ? 'No pairs yet. Pick one Pokémon from each team and tap Pair.' : 'Pairs will show up here once your friend joins.'}</small>`}
   ${pu ? `<div class="bo-row"><select id="boA">${opt(mine)}</select><select id="boB">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}</div>
-  <div class="bo-sec"><h4>${fn}'s team <small>${theirs.length}</small></h4>${pu ? team(theirs) : '<small>Waiting for your friend to join.</small>'}</div>
-  <div class="bo-sec"><h4>Your team${mt ? ' <small>' + esc(mt.name || 'Unnamed') + '</small>' : ''} <small>${mine.length}</small></h4>${team(mine)}</div>
+  <div class="bo-duo"><div class="bo-sec"><h4>${fn}'s team <small>${theirs.length}</small></h4>${pu ? sTeam(theirs, 't') : '<small>Waiting for your friend to join.</small>'}</div>
+  <div class="bo-sec"><h4>Your team${mt ? ' <small>' + esc(mt.name || 'Unnamed') + '</small>' : ''} <small>${mine.length}</small></h4>${sTeam(mine, 'm')}</div></div>
   <button onclick="BO.leave()">Leave Soul Link</button>` + SOUL_HOW + exp;
 }
 let lastDraw = '', drawLate = false;
 function draw(bg) {   // bg = a background update (live data arrived): never rebuild the screen if nothing changed, and never while you're typing / choosing in a field
   if (!ov) return; const b = ov.querySelector('.bo-b'); ov.querySelectorAll('.bo-tabs button').forEach(x => { const c = x.dataset.t === tab ? 'on' : ''; if (x.className !== c) x.className = c; });
   badge();
+  const bx = ov.querySelector('.bo-box'); if (bx) bx.classList.toggle('wide', tab === 'sl' && !!soulId);
   const html = !me ? '<p>Sign in for profiles, friends, team sharing and Soul Link. No passwords: Google handles sign-in, or play as a guest.</p><button class="bo-p" onclick="BO.g()">Sign in with Google</button> <button onclick="BO.guest()">Continue as guest</button>' : tab === 'acct' ? acct() : tab === 'fr' ? fr() : tab === 'rq' ? rq() : sl();
   if (html === lastDraw) return;
   const a = document.activeElement;
@@ -9174,13 +9221,26 @@ window.BO = {
     BO.soulTeam(String(t.id)); toast('Created "' + name + '". Open it in the builder to add Pokémon.');
   },
   openSoulTeam() { const t = soulTeam(); if (!t) return; BO.close(); try { loadTeamById(t.id); } catch (e) {} },
-  leave() { if (soulRef) soulRef.off(); soulRef = null; soul = null; soulId = ''; try { localStorage.removeItem('beanSoulId'); } catch (e) {} draw(); },
+  sdet(side, id) { soulOpen[side] = soulOpen[side] === id ? '' : id; lastDraw = ''; draw(); },
+  async rejoin() { let id = ''; try { id = localStorage.getItem('beanSoulLast') || ''; } catch (e) {} if (!id) return; try { await db.ref('soul/' + id + '/members/' + me.uid).set(true); useSoul(id); } catch (e) { err(e); } },
+  leave() { if (soulId && !confirm('Leave this Soul Link? You can rejoin with the same code afterwards.')) return; try { if (soulId) localStorage.setItem('beanSoulLast', soulId); } catch (e) {} soulOpen = {}; if (soulRef) soulRef.off(); soulRef = null; soul = null; soulId = ''; try { localStorage.removeItem('beanSoulId'); } catch (e) {} draw(); },
   copy() { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ n: myName(), mons: slim() })))); (navigator.clipboard ? navigator.clipboard.writeText(c).then(() => toast('Code copied')) : Promise.reject()).catch(() => prompt('Copy this code', c)); },
   paste() { const c = prompt("Paste your friend's code"); if (!c) return; try { manual = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); draw(); } catch (e) { toast("That code didn't work"); } }
 };
 })();
 </script>
 <style>
+.bo-box{transition:none}.bo-box.wide{max-width:940px}
+.bo-duo{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:760px){.bo-duo{grid-template-columns:1fr 1fr;gap:12px}.bo-box.wide .bo-pc{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+.bo-cw{cursor:pointer;border-radius:12px;min-width:0;-webkit-tap-highlight-color:transparent;outline:none}
+.bo-cw .bo-m{width:100%;transition:border-color .15s,box-shadow .15s}
+.bo-cw:focus-visible .bo-m,.bo-cw.sel .bo-m{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)}
+.bo-hint{display:block;margin-top:8px;color:var(--muted)}
+.bo-det{margin-top:10px;padding:10px 12px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;font-size:.82rem}
+.bo-dh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}.bo-dh b{font-size:.95rem}
+.bo-dr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--border)}.bo-dr span{color:var(--muted2)}.bo-dr b{text-align:right;font-weight:600}
+.bo-mv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.bo-mv span{background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:5px 8px;text-align:center;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bo-ov{display:none;position:fixed;inset:0;z-index:10000;background:rgba(5,5,15,.78);backdrop-filter:blur(3px);overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .bo-box{max-width:520px;margin:0 auto;min-height:100%;background:var(--bg);color:var(--text);padding:16px;font-size:.92rem}
 .bo-top{display:flex;justify-content:space-between;align-items:center;font-size:1.15rem;margin-bottom:12px}
@@ -9222,6 +9282,7 @@ window.BO = {
 .bo-ns{font-size:.8rem;color:var(--muted2);background:var(--bg4);border:1px dashed var(--border);border-radius:10px;padding:8px 10px}
 .bo-ft{display:flex;justify-content:flex-end;margin-top:10px}.bo-ft button{margin:0}
 .bo-fav .bo-m img{width:42px;height:42px}
+.bo-pc.bo-fav{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.bo-pc.bo-fav .bo-m{font-size:.56rem;padding:4px 1px}.bo-pc.bo-fav .bo-m img{width:min(42px,100%);height:auto}
 .bo-ra{display:flex;flex-direction:column;gap:2px;flex:none!important}.bo-ra button{margin:0}
 .bo-box .bo-tabs button{padding:0 6px;font-size:.76rem}
 .has-req{position:relative}.has-req::after{content:"";position:absolute;top:3px;right:6px;width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444}
