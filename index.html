@@ -905,6 +905,7 @@ body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow
 .gc-caphead{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .gc-capmsg{line-height:1.4}
 .gc-teamrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gc-chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}.gc-scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;overscroll-behavior-x:contain}.gc-scroll::-webkit-scrollbar{display:none}.gc-scroll .gs-chip{flex:0 0 auto;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc-teamrow>label{flex-basis:100%}
 .gc-teamrow>label{font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .gc-ok{color:#48c774}.gc-bad{color:#ff8a80;font-weight:700}.gc-dim{color:var(--muted)}.gc-capbox select{appearance:none;-webkit-appearance:none;color-scheme:dark;cursor:pointer;flex:1 1 180px;max-width:260px;background-color:var(--bg2);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a0c4ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:10px 6px;border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:7px 26px 7px 11px;font-size:.8rem;font-family:inherit;transition:border-color .15s,background-color .15s}
 .gc-capbox select:hover,.gc-capbox select:focus{outline:none;border-color:var(--accent)}
@@ -1275,6 +1276,10 @@ img.zk-p[src^="data:image/png"],img.zk-t[src^="data:image/png"]{transform:none;o
 .hc-mon.empty{opacity:.35}
 .hc-mon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .prof-sel{width:100%;box-sizing:border-box}
+.prof-box select.prof-sel{background-color:var(--bg5)!important;border:1.5px solid var(--accent)!important;border-radius:12px;color:#fff;font-weight:600;min-height:46px;padding-top:0;padding-bottom:0;box-shadow:0 0 0 3px rgba(126,200,255,.10);-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.prof-box select.prof-sel:hover{background-color:var(--bg3)!important}
+.prof-box select.prof-sel:focus{outline:none;box-shadow:0 0 0 3px rgba(126,200,255,.28)}
+.prof-box select.prof-sel option,.prof-box select.prof-sel optgroup{background:var(--bg2);color:#fff;font-weight:600}
 .prof-six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
 .prof-slot{aspect-ratio:1;min-width:0;background:var(--bg3);border:2px dashed var(--border2);border-radius:10px;padding:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;font-family:inherit}
 .prof-slot img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
@@ -7123,9 +7128,11 @@ function guideCapRender() {
         const over = tm.mons.filter(p => (+p.level || 0) > cap);
         msg = over.length ? `<span class="gc-bad">⚠️ Over the cap: ${over.map(p => `${calcEsc(p.nickname || p.name)} Lv ${+p.level}`).join(', ')}</span>` : '<span class="gc-ok">✅ Whole team is at or under the cap</span>';
     }
-    const cbSel = guideIsCb() ? `<div class="gc-teamrow"><label for="guideCbSel">Cap over ace</label><select id="guideCbSel" onchange="guideCbOffSet(this.value)" aria-label="Levels over the ace">${[0,1,2,3,4,5,6,8,10].map(n => `<option value="${n}" ${n === guideCbOff() ? 'selected' : ''}>+${n}</option>`).join('')}</select></div>` : '';
-    const sel = cbSel + (teams.length > 1 ? `<div class="gc-teamrow"><label for="guideCapSel">Team</label><select id="guideCapSel" onchange="guideCapPick(this.value)" aria-label="Team for level cap">${teams.map(x => `<option value="${calcEsc(x.key)}" ${tm && x.key === tm.key ? 'selected' : ''}>${calcEsc(x.label)}</option>`).join('')}</select></div>` : '');
+    const cbSel = guideIsCb() ? `<div class="gc-teamrow"><label>Cap over ace</label><div class="gc-chips">${[0,1,2,3,4,5,6,8,10].map(n => `<button type="button" class="gs-chip${n === guideCbOff() ? ' on' : ''}" aria-pressed="${n === guideCbOff()}" onclick="guideCbOffSet(${n})">+${n}</button>`).join('')}</div></div>` : '';
+    const sel = cbSel + (teams.length > 1 ? `<div class="gc-teamrow"><label>Team</label><div class="gc-chips gc-scroll">${teams.map(x => { const on = tm && x.key === tm.key; return `<button type="button" class="gs-chip${on ? ' on' : ''}" aria-pressed="${!!on}" onclick="guideCapPick('${calcEsc(x.key)}')">${calcEsc(x.label)}</button>`; }).join('')}</div></div>` : '');
+    const _old = box.querySelector('.gc-scroll'), _sx = _old ? _old.scrollLeft : 0;
     box.innerHTML = `<div class="gc-capbox"><div class="gc-caphead"><span class="guide-cap">Next gym: ${calcEsc(t.n)} · cap Lv ${cap}${guideIsCb() && !t.cap ? ` (ace ${guideAceOf(t)} +${guideCbOff()})` : ''}</span></div><div class="gc-capmsg">${msg}</div>${sel}</div>`;
+    { const sc = box.querySelector('.gc-scroll'); if (sc) { sc.scrollLeft = _sx; const on = sc.querySelector('.on'); if (!_sx && on && on.offsetLeft + on.offsetWidth > sc.clientWidth) sc.scrollLeft = on.offsetLeft - 8; } }
 }
 /* what to bring: which types hit this trainer's team hardest */
 async function guideWeakRender(t, tok) {
@@ -7445,7 +7452,7 @@ function guideRender() {
     root.innerHTML = title + `<div class="gv" style="--g1:${(GAME_META[gid] || [])[0] || '#3b82c4'};--g2:${(GAME_META[gid] || [])[1] || '#1e3a5f'}"><div class="guide-bar"><button class="guide-back" onclick="guideGo('pick')"><span class="pb-ico">‹</span>Games</button><select onchange="guideGame(this.value)">${sel}</select></div>
         ${guideHeroHtml(gid, g, prog, nDone, next)}${guideBadgeRow(gid, g, prog, done)}
         <div class="gs-tools"><div class="gs-chips">${[['all', 'All'], ['todo', 'Not beaten yet'], ['gym', 'Gym leaders']].map(([k, l]) => `<button type="button" class="gs-chip${fl === k ? ' on' : ''}" onclick="guideSetFilter('${k}')">${l}</button>`).join('')}<button type="button" class="gs-chip next" onclick="guideJumpNext()" ${next ? '' : 'disabled'}>⏭ Next unbeaten</button></div>${guideSearchBox()}</div>
-        <div id="guideCap"></div>${Object.keys(cats).length ? strip : '<div class="guide-hint">Nothing matches this filter.</div>'}<div class="gv-factbox"><div class="guide-cat">Fun facts</div>${guideFactHtml(gid)}<div id="guideRegion"></div></div><div id="guideDetail"></div></div>`;
+        <div id="guideCap"></div>${Object.keys(cats).length ? strip : '<div class="guide-hint">Nothing matches this filter.</div>'}<div id="guideDetail"></div><div class="gv-factbox"><div class="guide-cat">Fun facts</div>${guideFactHtml(gid)}<div id="guideRegion"></div></div></div>`;
     guideCapRender(); guideSearch(guideState.gq); try { guideFactReserve(); } catch (e) {} guideFactStart();
     const st = document.getElementById('guideStrip');
     if (st) { const on = st.querySelector('.gs-node.on'); st.scrollLeft = guideState.sx != null ? guideState.sx : (on ? on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2 : 0); guideScrollUpd(); }
