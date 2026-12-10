@@ -1293,6 +1293,10 @@ img.zk-p[src^="data:image/png"],img.zk-t[src^="data:image/png"]{transform:none;o
 .prof-box select.prof-sel:hover{border-color:var(--accent)!important}
 .prof-box select.prof-sel:focus{outline:none;border-color:var(--accent)!important;box-shadow:none}
 .prof-box select.prof-sel option,.prof-box select.prof-sel optgroup{background:var(--bg2);color:#fff;font-weight:600}
+.prof-box select#profRegion,.prof-box select#profTitle{background-color:#0a1d40!important;border:1px solid #3b66b0!important}
+.prof-box select#profRegion:hover,.prof-box select#profRegion:focus,.prof-box select#profTitle:hover,.prof-box select#profTitle:focus{border-color:var(--accent)!important}
+.prof-box select#profRegion option,.prof-box select#profTitle option,.prof-box select#profTitle optgroup{background:#081a38}
+.prof-box select#profRegion option{color:#fff}
 .prof-six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
 .prof-slot{aspect-ratio:1;min-width:0;background:var(--bg3);border:2px dashed var(--border2);border-radius:10px;padding:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;font-family:inherit}
 .prof-slot img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
@@ -9415,7 +9419,7 @@ const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for
 let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, incoming = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
-let boSel = {};
+let boSel = {}, soulUndo = null, undoT = 0;
 let soulOpen = {};   // which Pokémon is expanded on each side of the Soul Link screen
 let soulTeamId = ''; try { soulTeamId = localStorage.getItem('beanSoulTeam') || ''; } catch (e) {}
 const stList = () => (typeof savedTeams !== 'undefined' ? savedTeams : []);
@@ -9505,12 +9509,14 @@ const FBADGE = '<span class="bo-f" title="Founder of PokéBean"><svg viewBox="0 
 const fb = u => fnd[u] ? '<br>' + FBADGE : '';
 window.boIsFounder = () => !!(me && fnd[me.uid]);
 window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
-const sDet = m => { const nw = m.nt !== undefined; return `<div class="bo-det bo-det-in"><div class="bo-dh"><b>${esc(m.nn || m.n)}</b>${m.nn ? ` <small>${esc(m.n)}</small>` : ''}${m.lv ? ` <small>Lv ${esc(m.lv)}</small>` : ''}${m.f ? ' <span class="bo-pill">Fainted</span>' : ''}</div>
+function pushSoulNow() { if (soulId && soulRef && me) { const sm = slim(soulList()); lastSoul = JSON.stringify(sm); db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons: sm }).catch(() => {}); } }
+function persistSoul() { try { if (soulLive()) render(); else localStorage.setItem('pokeTeams', JSON.stringify(savedTeams)); } catch (e) {} pushSoulNow(); lastDraw = ''; draw(); }
+const sDet = (m, side) => { const nw = m.nt !== undefined; return `<div class="bo-det bo-det-in"><div class="bo-dh"><b>${esc(m.nn || m.n)}</b>${m.nn ? ` <small>${esc(m.n)}</small>` : ''}${m.lv ? ` <small>Lv ${esc(m.lv)}</small>` : ''}${m.f ? ' <span class="bo-pill">Fainted</span>' : ''}${side === 'm' ? ` <button class="bo-mini bo-fz${m.f ? ' rv' : ''}" onclick="BO.faint('${esc(m.id)}')">${m.f ? '↺ Revive' : '☠ Mark fainted'}</button>` : ''}</div>
 <div class="bo-d2"><div><span>Ability</span><b>${esc(m.ab || 'Not set')}</b></div><div><span>Item</span><b>${esc(m.it || 'None')}</b></div><div><span>Nature</span><b>${nw ? esc(m.nt || 'Not set') : '—'}</b></div></div>
 <div class="bo-ev"><span>EVs</span><b>${nw ? esc(evTxt(m.ev) || 'None') : '—'}</b></div><div class="bo-ev"><span>IVs</span><b>${nw ? esc(ivTxt(m.iv) || 'All 31') : '—'}</b></div>
 <div class="bo-mv">${(m.mv || []).length ? m.mv.map(x => `<span>${esc(x)}</span>`).join('') : '<small>No moves set</small>'}</div></div>`; };
 const sTeam = (t, side) => { if (!(t || []).length) return '<small>No Pokémon yet</small>'; const arr = t.slice().sort((a, b) => (b.a || 0) - (a.a || 0)), sel = arr.find(m => soulOpen[side] === m.id);
-  return `<div class="bo-pc">${arr.map(m => `<div class="bo-cw${sel === m ? ' sel' : ''}" role="button" tabindex="0" aria-expanded="${sel === m}" onclick="BO.sdet('${side}','${esc(m.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BO.sdet('${side}','${esc(m.id)}')}">${mon(m)}</div>`).join('')}${sel ? sDet(sel) : ''}</div>` + (sel ? '' : '<small class="bo-hint">Tap a Pokémon to see its ability, item, nature, EVs, IVs and moves.</small>'); };
+  return `<div class="bo-pc">${arr.map(m => `<div class="bo-cw${sel === m ? ' sel' : ''}" role="button" tabindex="0" aria-expanded="${sel === m}" onclick="BO.sdet('${side}','${esc(m.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BO.sdet('${side}','${esc(m.id)}')}">${mon(m)}</div>`).join('')}${sel ? sDet(sel, side) : ''}</div>` + (sel ? '' : '<small class="bo-hint">Tap a Pokémon to see its ability, item, nature, EVs, IVs and moves.</small>'); };
 /* The detail card sits right under the row of the Pokémon you tapped, so the rows below slide down instead of the card landing at the bottom of the page */
 function boPlace() { if (!ov) return; ov.querySelectorAll('.bo-pc').forEach(g => { const d = g.querySelector('.bo-det-in'); if (!d) return; g.appendChild(d); const sel = g.querySelector('.bo-cw.sel'); if (!sel) return; const top = sel.offsetTop; let last = sel; g.querySelectorAll('.bo-cw').forEach(c => { if (Math.abs(c.offsetTop - top) < 4) last = c; }); last.after(d); }); }
 window.addEventListener('resize', () => { try { boPlace(); } catch (e) {} });
@@ -9547,13 +9553,13 @@ function rq() {
 function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
   if (!soulId) return `<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}${(() => { let l = ''; try { l = localStorage.getItem('beanSoulLast') || ''; } catch (e) {} return l ? `<div class="bo-row"><button class="bo-p" onclick="BO.rejoin()">Rejoin last run (${esc(l)})</button></div>` : ''; })()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
-  const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), opt = a => a.map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('');
+  const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), usedM = new Set(Object.values((soul && soul.pairs) || {}).map(q => q[me.uid])), usedT = new Set(Object.values((soul && soul.pairs) || {}).map(q => q[pu])), opt = (a, used) => a.filter(m => !used.has(m.id)).map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('') || '<option value="">All paired</option>';
   const fn = esc((pt && pt.n) || 'Friend'), mt = soulTeam();
-  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]); return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}"><b class="bo-pn">#${i + 1}</b>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button></div>`; }).join('');
-  return `<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div><small>You stay in this run if you close or reload the page.</small></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
+  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]); return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}"><button class="bo-pnm" onclick="BO.namePair('${k}')">${p.nm ? '“' + esc(p.nm) + '”' : '✎ Name this pair'}</button><b class="bo-pn">#${i + 1}</b>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button></div>`; }).join('');
+  return `${soulUndo ? `<div class="bo-undo"><span><b>${esc(soulUndo.nm)}</b> ${soulUndo.was.f ? 'was revived' : 'fainted'}</span><button onclick="BO.undo()">Undo</button></div>` : ''}<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div><small>You stay in this run if you close or reload the page.</small></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
   <div class="bo-sec">${soulPick()}</div>
   <div class="bo-sec"><h4>Pairs <small>You and ${fn}</small></h4>${prs || `<small>${pu ? 'No pairs yet. Pick one Pokémon from each team and tap Pair.' : 'Pairs will show up here once your friend joins.'}</small>`}
-  ${pu ? `<div class="bo-row"><select id="boA" onchange="BO.selp(this.id,this.value)">${opt(mine)}</select><select id="boB" onchange="BO.selp(this.id,this.value)">${opt(theirs)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}</div>
+  ${pu ? `<div class="bo-row"><select id="boA" onchange="BO.selp(this.id,this.value)">${opt(mine, usedM)}</select><select id="boB" onchange="BO.selp(this.id,this.value)">${opt(theirs, usedT)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}</div>
   <div class="bo-duo"><div class="bo-sec"><h4>${fn}'s team <small>${theirs.length}</small>${theirs.length ? ' <button class="bo-mini" onclick="BO.toCalc(\'t\')">⚔ Damage Calc</button>' : ''}</h4>${pu ? sTeam(theirs, 't') : '<small>Waiting for your friend to join.</small>'}</div>
   <div class="bo-sec"><h4>Your team${mt ? ' <small>' + esc(mt.name || 'Unnamed') + '</small>' : ''} <small>${mine.length}</small>${mine.length ? ' <button class="bo-mini" onclick="BO.toCalc(\'m\')">⚔ Damage Calc</button>' : ''}</h4>${sTeam(mine, 'm')}</div></div>
   <button onclick="BO.leave()">Leave Soul Link</button>` + SOUL_HOW + exp;
@@ -9609,6 +9615,22 @@ window.BO = {
   },
   openSoulTeam() { const t = soulTeam(); if (!t) return; BO.close(); try { loadTeamById(t.id); } catch (e) {} },
   selp(id, v) { boSel[id] = v; },
+  faint(id) {
+    const m = soulList().find(x => String(x.uid) === id); if (!m) return;
+    soulUndo = { id, nm: m.nickname || m.name, was: { f: !!m.fainted, a: !!m.active } };
+    if (m.fainted) m.fainted = false; else { m.fainted = true; m.active = false; }
+    clearTimeout(undoT); undoT = setTimeout(() => { soulUndo = null; lastDraw = ''; draw(); }, 15000);
+    persistSoul();
+  },
+  undo() {
+    const u = soulUndo; if (!u) return; const m = soulList().find(x => String(x.uid) === u.id);
+    if (m) { m.fainted = u.was.f; m.active = u.was.a; }
+    soulUndo = null; clearTimeout(undoT); persistSoul();
+  },
+  namePair(k) {
+    const cur = ((soul && soul.pairs && soul.pairs[k]) || {}).nm || '', v = prompt('Name this pair (you both see it)', cur); if (v === null) return;
+    db.ref('soul/' + soulId + '/pairs/' + k + '/nm').set(v.trim().slice(0, 24) || null).catch(err);
+  },
   toCalc(which) { BO._tab = 'sl'; const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || []; if (which === 't') BO.calcPick(theirs, ((pt && pt.n) || 'Friend') + "'s team", 'opp'); else BO.calcPick(slim(soulList()), (soulTeam() && soulTeam().name) || 'My team', 'you'); },
   friendCalc(u) { BO._tab = 'fr'; const d = fData[u]; BO.calcPick((d && d.team) || [], ((d && d.name) || 'Friend') + "'s team", 'opp'); },
   calcPick(mons, name, def) {
@@ -9645,6 +9667,15 @@ window.BO = {
 .bo-d2 b{display:block;font-weight:600;font-size:.76rem;overflow-wrap:anywhere}
 .bo-ev{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--border);padding:3px 0}.bo-ev span{flex:0 0 28px}.bo-ev b{font-weight:600;font-size:.74rem;overflow-wrap:anywhere}
 .bo-det-in .bo-mv{margin-top:5px;gap:4px}.bo-det-in .bo-mv span{padding:3px 6px;font-size:.7rem}
+.bo-pnm{flex:1 0 100%;text-align:left;background:none;border:none;padding:0 0 2px;margin:0;color:var(--accent);font-size:.74rem;font-weight:700;cursor:pointer;width:auto;height:auto}
+.bo-undo{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;background:#3b1d1d;border:1px solid #b91c1c;border-radius:10px;font-size:.8rem}
+.bo-undo button{margin:0;padding:4px 14px;font-weight:700}
+.bo-fz{border-color:#b91c1c;color:#fca5a5}.bo-fz.rv{border-color:#16a34a;color:#86efac}
+.bo-pc .bo-m{position:relative}
+.bo-pc .bo-m.dead{opacity:1;filter:none;background:#1b0c0f;border-color:#7f1d1d!important;color:#9ca3af}
+.bo-pc .bo-m.dead img{filter:grayscale(1) brightness(.45)}
+.bo-pc .bo-m.dead .bo-mn{text-decoration:line-through}
+.bo-pc .bo-m.dead::after{content:"✕ FAINTED";position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:.5rem;font-weight:800;letter-spacing:.04em;color:#fff;background:#b91c1c;padding:1px 6px;border-radius:999px;white-space:nowrap}
 .bo-mini{margin-left:6px;padding:2px 9px;font-size:.66rem;font-weight:700;border-radius:999px;border:1px solid var(--border2);background:var(--bg3);color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0;vertical-align:middle}
 @media(max-width:420px){.bo-d2{grid-template-columns:1fr 1fr}}
 .bo-det{margin-top:10px;padding:10px 12px;background:var(--bg4);border:1px solid var(--border);border-radius:12px;font-size:.82rem}
