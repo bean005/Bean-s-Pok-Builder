@@ -3696,9 +3696,15 @@ const MOVE_TXT = {
     'tri-attack': 'Deals Normal-type damage. Has a 20% chance to burn, freeze or paralyze the target (about 6.7% each).',
     'triple-arrows': 'Has a high critical-hit ratio. 50% chance to lower the target\'s Defense and a 30% chance to make it flinch.'
 };
+const TM_TYPES = ['normal','fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+function tmIcon(type, px) {   // official TM sprite for the move's type (grey disc until the type is known)
+    px = px || 28; const t = String(type || '').toLowerCase();
+    if (TM_TYPES.indexOf(t) < 0) return tmSvg('', px);
+    return '<img class="tm-ic" width="' + px + '" height="' + px + '" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/tm-' + t + '.png" onerror="this.outerHTML=tmSvg(\'' + t + '\',' + px + ')">';
+}
 const TM_COL = { normal:'#c9ccd1', fire:'#ef4444', water:'#3b82f6', grass:'#22c55e', electric:'#facc15', ice:'#67e8f9', fighting:'#c2410c', poison:'#a855f7', ground:'#b7791f', flying:'#93c5fd', psychic:'#ec4899', bug:'#84cc16', rock:'#a8a29e', ghost:'#7c3aed', dragon:'#4f46e5', dark:'#57534e', steel:'#94a3b8', fairy:'#f9a8d4' };
 // Little TM disc, coloured by move type (grey until the type is known)
-function tmIcon(type, px) {
+function tmSvg(type, px) {
     px = px || 28; const c = TM_COL[String(type || '').toLowerCase()] || '#64748b';
     return '<svg class="tm-ic" width="' + px + '" height="' + px + '" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.2" fill="' + c + '"/><circle cx="16" cy="16" r="14.2" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.6"/><circle cx="16" cy="16" r="10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/><path d="M7.5 12a10 10 0 0 1 7-5.6" stroke="rgba(255,255,255,.75)" stroke-width="2" fill="none" stroke-linecap="round"/><text x="16" y="19.2" text-anchor="middle" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="1.3" paint-order="stroke">TM</text></svg>';
 }
@@ -8577,6 +8583,13 @@ function thOpen() {
     });
 }
 
+
+const GS_IC = (() => { const u = x => 'data:image/svg+xml,' + encodeURIComponent(x); return {
+  badge: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M32 4l8 6 10-1 3 9 8 6-4 9 1 10-10 3-6 8-10-4-10 4-6-8-10-3 1-10-4-9 8-6 3-9 10 1z" fill="url(#g)" stroke="#7c4a03" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="13" fill="#ef4444" stroke="#7c4a03" stroke-width="2.5"/><path d="M32 22l3 7 7 .6-5.3 4.7 1.7 7.2-6.4-3.9-6.4 3.9 1.7-7.2-5.3-4.7 7-.6z" fill="#fff"/></svg>'),
+  backup: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="8" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 16v14c0 4.4 9 8 20 8s20-3.6 20-8V16" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 30v14c0 4.4 9 8 20 8s20-3.6 20-8V30" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><circle cx="46" cy="46" r="13" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/><path d="M40 46a6 6 0 0 1 10-4.4M52 46a6 6 0 0 1-10 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M50.5 38.5v4.5H46M41.5 53.5V49H46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
+  showdown: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="22" cy="32" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><circle cx="42" cy="32" r="19" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5" fill-opacity=".92"/><path d="M32 15.2a19 19 0 0 1 0 33.6 19 19 0 0 1 0-33.6z" fill="#7c3aed" opacity=".9"/><text x="32" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="900" fill="#fff" stroke="#111827" stroke-width="2.4" paint-order="stroke">VS</text></svg>'),
+  google: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.01-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>')
+}; })();
 const GS_TOOLS = [
     ['@.calc-card .mode-img', 'Damage Calc', 'Run damage calcs', 'calc damage calculator', () => openSection('calc')],
     ['@.draft-card .mode-img', 'Draft Pool & Team Builder', 'Build and save teams', 'draft pool team builder teams', () => openSection('draft')],
@@ -8585,17 +8598,17 @@ const GS_TOOLS = [
     ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png', 'Randomizer', 'Roll random Pokémon & abilities', 'randomizer random roll nuzlocke', () => rzOpen()],
     ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png', 'Hunts & Dex', 'Shiny counter, living dex', 'shiny hunt counter living dex catch log', () => tkOpen()],
     ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/235.png', 'Theme', 'Change the accent colour', 'theme colour color accent', () => thOpen()],
-    ['', 'Backup & Restore', 'Save or load your data', 'backup restore export import data', () => bkOpen()],
-    ['', 'Showdown import / export', 'Teams as Showdown text', 'showdown import export paste', () => sdOpen()],
+    [GS_IC.backup, 'Backup & Restore', 'Save or load your data', 'backup restore export import data', () => bkOpen()],
+    [GS_IC.showdown, 'Showdown import / export', 'Teams as Showdown text', 'showdown import export paste', () => sdOpen()],
     ['@profile', 'Profile', 'Your name, title and badges', 'profile title badge avatar', () => { try { profileOpen(); } catch (e) {} }],
-    ['', 'Google sync', 'Sync across devices', 'google sync login sign in drive', () => { try { syncOpen(); } catch (e) {} }]
+    [GS_IC.google, 'Google sync', 'Sync across devices', 'google sync login sign in drive', () => { try { syncOpen(); } catch (e) {} }]
 ];
 function gsOpen() {
     const ui = tkOverlay(`<h3>Search</h3><input class="tk-in gs-in" id="gsQ" placeholder="Pokémon, trainers, moves, abilities, your teams…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search"><div class="gs-res" id="gsRes" aria-live="polite"></div>`);
     const q = ui.box.querySelector('#gsQ'), out = ui.box.querySelector('#gsRes');
     const rank = (name, nq) => { const n = dexNorm(name); if (!nq) return -1; if (n === nq) return 0; if (n.startsWith(nq)) return 1; return n.includes(nq) ? 2 : -1; };
     const pick = (list, getName, nq, max) => { const h = list.map(x => [rank(getName(x), nq), x]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0]); return { n: h.length, items: h.slice(0, max).map(a => a[1]) }; };
-    const item = (k, v, icon, label, sub, extra) => { if (icon === '@profile') { try { const pv = profileGet(); icon = profileImg(pv.av || 0, false); } catch (e) { icon = ''; } } else if (icon && icon[0] === '@') { const el = document.querySelector(icon.slice(1)); icon = el ? el.src : ''; } return `<button type="button" class="gs-item ${extra || ''}" data-k="${k}" data-v="${calcEsc(String(v))}">${/^(https?:|data:)/.test(icon) ? `<img src="${icon}" alt="" loading="lazy">` : `<span class="gs-i" aria-hidden="true" style="width:34px;flex:0 0 auto">${icon}</span>`}<span><span>${calcEsc(label)}</span>${sub ? `<small>${calcEsc(sub)}</small>` : ''}</span></button>`; };
+    const item = (k, v, icon, label, sub, extra) => { if (icon === '@profile') { try { const pv = profileGet(); icon = pv.av ? profileImg(pv.av, false) : GS_IC.badge; } catch (e) { icon = ''; } } else if (icon && icon[0] === '@') { const el = document.querySelector(icon.slice(1)); icon = el ? el.src : ''; } return `<button type="button" class="gs-item ${extra || ''}" data-k="${k}" data-v="${calcEsc(String(v))}">${/^(https?:|data:)/.test(icon) ? `<img src="${icon}" alt="" loading="lazy">` : `<span class="gs-i" aria-hidden="true" style="width:34px;flex:0 0 auto">${icon}</span>`}<span><span>${calcEsc(label)}</span>${sub ? `<small>${calcEsc(sub)}</small>` : ''}</span></button>`; };
     const run = () => {
         const raw = q.value.trim(), nq = dexNorm(raw); let h = '';
         if (!nq) {
@@ -8610,7 +8623,7 @@ function gsOpen() {
         const tr = []; try { Object.keys(GAME_TEAMS).forEach(id => (GAME_TEAMS[id].trainers || []).forEach((t, ti) => { if (rank(t.n, nq) >= 0) tr.push({ id, ti, n: t.n, r: rank(t.n, nq) }); })); } catch (e) {}
         tr.sort((a, b) => a.r - b.r);
         if (tr.length) h += `<div class="gs-h">Trainers</div>` + tr.slice(0, 6).map(t => item('tr', t.id + '|' + t.ti, '@.guide-card .mode-img', t.n, guideFullGameName(t.id))).join('') + (tr.length > 6 ? `<div class="dx-note" style="font-size:.72rem;color:var(--muted);padding:2px 8px">${tr.length - 6} more. Add a game name or a bit more of the name to narrow it down.</div>` : '');
-        const mv = pick(dexCache.moves || [], m => dexName(m), nq, 4); if (mv.items.length) h += `<div class="gs-h">Moves</div>` + mv.items.map(m => item('mv', m, tmIcon('', 30), dexName(m), 'Open in the Pokédex')).join('');
+        const mv = pick(dexCache.moves || [], m => dexName(m), nq, 4); if (mv.items.length) h += `<div class="gs-h">Moves</div>` + mv.items.map(m => item('mv', m, tmSvg('', 30), dexName(m), 'Open in the Pokédex')).join('');
         const ab = pick(dexCache.abils || [], a => dexName(a), nq, 4); if (ab.items.length) h += `<div class="gs-h">Abilities</div>` + ab.items.map(a => item('ab', a, '', dexName(a), 'Open in the Pokédex')).join('');
         const tm = savedTeams.filter(t => rank(t.name || '', nq) >= 0 || (t.pokemonList || []).some(p => rank(p.name || '', nq) >= 0)).slice(0, 4);
         if (tm.length) h += `<div class="gs-h">Your teams</div>` + tm.map(t => item('team', t.id, '@.draft-card .mode-img', t.name || 'Unnamed team', `${(t.pokemonList || []).length} Pokémon`)).join('');
