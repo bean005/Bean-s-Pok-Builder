@@ -961,6 +961,10 @@ body.rg-lock{position:fixed;left:0;right:0;width:100%;overflow-x:hidden;overflow
 .guide-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px;padding:10px;background:var(--bg3);border-radius:10px}
 .guide-head>img{height:52px}.gh-name{font-weight:800;font-size:1rem}.gh-sub{font-size:.72rem;color:var(--muted2)}
 .guide-def{margin-left:auto;font-size:.78rem;display:flex;gap:5px;align-items:center}
+.gh2{display:block}.gh-top{display:flex;align-items:flex-start;gap:10px}.gh-txt{flex:1;min-width:0}
+.gh2 .gh-top>img{height:108px;width:auto;max-width:40%;object-fit:contain;flex:none;margin-left:auto;image-rendering:pixelated}
+.gh-btns{display:grid;grid-template-columns:repeat(2,minmax(0,164px));gap:10px;justify-content:center;margin:12px auto 2px}
+.gh-btns>*{box-sizing:border-box;width:100%;height:46px;min-height:46px;margin:0!important;padding:0 8px!important;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .guide-send{background:var(--bg5);border:1px solid var(--accent);color:var(--text);border-radius:999px;padding:5px 12px;font-size:.74rem;font-weight:700;cursor:pointer}.guide-send.alt{background:var(--bg2);border-color:var(--border2)}
 .guide-hint{font-size:.74rem;color:var(--muted);font-style:italic;margin:6px 0}
 .guide-mv.pred{border:1.5px dashed #8fa6d6;background:transparent;color:var(--muted2);font-style:italic}
@@ -1276,9 +1280,9 @@ img.zk-p[src^="data:image/png"],img.zk-t[src^="data:image/png"]{transform:none;o
 .hc-mon.empty{opacity:.35}
 .hc-mon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .prof-sel{width:100%;box-sizing:border-box}
-.prof-box select.prof-sel{background-color:var(--bg5)!important;border:1.5px solid var(--accent)!important;border-radius:12px;color:#fff;font-weight:600;min-height:46px;padding-top:0;padding-bottom:0;box-shadow:0 0 0 3px rgba(126,200,255,.10);-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s,background-color .15s}
-.prof-box select.prof-sel:hover{background-color:var(--bg3)!important}
-.prof-box select.prof-sel:focus{outline:none;box-shadow:0 0 0 3px rgba(126,200,255,.28)}
+.prof-box select.prof-sel{background-color:var(--bg3)!important;border:1px solid var(--border2)!important;border-radius:12px;color:var(--text);font-weight:600;min-height:44px;padding-top:0;padding-bottom:0;box-shadow:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background-color .15s}
+.prof-box select.prof-sel:hover{border-color:var(--accent)!important}
+.prof-box select.prof-sel:focus{outline:none;border-color:var(--accent)!important;box-shadow:none}
 .prof-box select.prof-sel option,.prof-box select.prof-sel optgroup{background:var(--bg2);color:#fff;font-weight:600}
 .prof-six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
 .prof-slot{aspect-ratio:1;min-width:0;background:var(--bg3);border:2px dashed var(--border2);border-radius:10px;padding:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;font-family:inherit}
@@ -1448,6 +1452,7 @@ canvas.rg-shake{animation:rgShake .32s linear}
 .gv-prog div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--g1),var(--g2));box-shadow:0 0 8px color-mix(in srgb,var(--g1) 70%,transparent);transition:width .4s}
 .gv-count{font-size:.72rem;color:var(--muted2);font-weight:700}
 .gv-mons{display:flex;align-items:flex-end;pointer-events:none;position:relative;z-index:0;margin-left:auto}
+.gv-mons img:first-child{margin-left:0!important}
 .gv-mons img{height:92px;width:auto;image-rendering:pixelated;margin-left:-22px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .gv-next{position:relative;z-index:1;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 14px 8px 10px;border-radius:12px;border:1px solid #e0a020;background:rgba(0,0,0,.35);color:var(--text);cursor:pointer;font-family:inherit;box-shadow:0 0 14px rgba(224,160,32,.2)}
 .gv-next:hover{background:rgba(0,0,0,.5)}
@@ -1490,7 +1495,7 @@ canvas.rg-shake{animation:rgShake .32s linear}
 .gv-up b{font-size:.9rem}
 .gv-team{display:flex;gap:2px;flex-wrap:wrap}.gv-team img{height:44px;width:auto;image-rendering:pixelated}
 .gv-go{margin-left:auto}
-@media (max-width:560px){.gv-hero{padding:12px}.gv-title{font-size:1.2rem}.gv-mons img{height:64px}.gs-node{width:104px}.gv-bc{margin-left:0}}
+@media (max-width:560px){.gv-hero{padding:12px}.gv-title{font-size:1.2rem}.gv-mons{max-width:100%}.gv-mons img{height:64px;max-width:100%;object-fit:contain}.gs-node{width:104px}.gv-bc{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.gs-node.next{animation:none}}
 /* ===== Did-you-know card + frame around the whole game view ===== */
 .gv{position:relative;padding:16px 16px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--g1) 40%,var(--border2));background:linear-gradient(180deg,color-mix(in srgb,var(--g1) 7%,var(--bg2)),var(--bg2) 220px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.25);overflow:hidden}
@@ -1581,6 +1586,7 @@ canvas.rg-shake{animation:rgShake .32s linear}
 .gs-item{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;background:none;border:0;border-radius:8px;color:var(--text);font-family:inherit;font-size:.84rem;text-align:left;cursor:pointer;touch-action:manipulation}
 .gs-item:hover,.gs-item:focus-visible{background:var(--bg3);outline:none}
 .gs-item img{width:34px;height:34px;image-rendering:pixelated;flex:0 0 auto}
+.gs-item[data-open] small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 .tm-ic{display:inline-block;vertical-align:-.35em;margin-right:.35em;flex:none}.gs-item .gs-i .tm-ic{margin:0;vertical-align:middle}
 .gs-item .gs-i{width:34px;text-align:center;font-size:1.1rem;flex:0 0 auto}
 .gs-item small{display:block;color:var(--muted);font-size:.72rem}
@@ -2968,7 +2974,7 @@ function calcMoveCommit(side, i, s, val) {
 }
 
 /* ---- items ---- */
-function calcItemSlug(n) { return String(n || '').toLowerCase().replace(/\s+/g, '-'); }
+function calcItemSlug(n) { return itemNorm(n); }
 function calcItemCellHTML(side, i) {
     const p = calcState[side].roster[i], key = `${side}-${i}`;
     const d = itemDetailCache[calcItemSlug(p.item)];
@@ -4161,18 +4167,215 @@ const itemDescOverrides = {
     'iapapa-berry':       'Restores 33% HP when HP drops to 25% or below, but may confuse the holder if it dislikes sour flavor.',
 };
 
+/* More specific held-item text (exact numbers). It replaces the shorter text above wherever both exist. */
+const ITEM_DETAIL = {
+"choice-band": "Boosts Attack by 50% (1.5x), but locks the holder into the first move it selects until it switches out.",
+"choice-specs": "Boosts Special Attack by 50% (1.5x), but locks the holder into the first move it selects until it switches out.",
+"choice-scarf": "Boosts Speed by 50% (1.5x), but locks the holder into the first move it selects until it switches out.",
+"life-orb": "Boosts the power of all damaging moves by 30% (1.3x), at the cost of 10% (1/10) of the holder's max HP after each successful attack.",
+"assault-vest": "Boosts Special Defense by 50% (1.5x), but prevents the holder from selecting any Status moves.",
+"eviolite": "Boosts Defense and Special Defense by 50% (1.5x) if held by a Pokémon that can still evolve.",
+"muscle-band": "Boosts the power of physical moves by 10% (1.1x).",
+"wise-glasses": "Boosts the power of special moves by 10% (1.1x).",
+"expert-belt": "Boosts the power of super-effective moves by 20% (1.2x).",
+"metronome": "Boosts the power of a move used consecutively by 20% (1.2x) per turn, stacking up to 100% (2.0x) after 5 consecutive uses until a different move is used or the move fails.",
+"normal-gem": "Single-use item that boosts the power of the holder's first Normal-type attack by 30% (1.3x).",
+"punching-glove": "Boosts the power of punching moves by 10% (1.1x) and prevents them from making direct contact.",
+"silk-scarf": "Boosts Normal-type moves by 20% (1.2x).",
+"charcoal": "Boosts Fire-type moves by 20% (1.2x).",
+"mystic-water": "Boosts Water-type moves by 20% (1.2x).",
+"miracle-seed": "Boosts Grass-type moves by 20% (1.2x).",
+"magnet": "Boosts Electric-type moves by 20% (1.2x).",
+"never-melt-ice": "Boosts Ice-type moves by 20% (1.2x).",
+"black-belt": "Boosts Fighting-type moves by 20% (1.2x).",
+"poison-barb": "Boosts Poison-type moves by 20% (1.2x).",
+"soft-sand": "Boosts Ground-type moves by 20% (1.2x).",
+"sharp-beak": "Boosts Flying-type moves by 20% (1.2x).",
+"twisted-spoon": "Boosts Psychic-type moves by 20% (1.2x).",
+"silver-powder": "Boosts Bug-type moves by 20% (1.2x).",
+"hard-stone": "Boosts Rock-type moves by 20% (1.2x).",
+"spell-tag": "Boosts Ghost-type moves by 20% (1.2x).",
+"dragon-fang": "Boosts Dragon-type moves by 20% (1.2x).",
+"black-glasses": "Boosts Dark-type moves by 20% (1.2x).",
+"metal-coat": "Boosts Steel-type moves by 20% (1.2x).",
+"fairy-feather": "Boosts Fairy-type moves by 20% (1.2x).",
+"sea-incense": "Boosts Water-type moves by 20% (1.2x). (Sword & Shield only)",
+"wave-incense": "Boosts Water-type moves by 20% (1.2x). (Sword & Shield only)",
+"rose-incense": "Boosts Grass-type moves by 20% (1.2x). (Sword & Shield only)",
+"odd-incense": "Boosts Psychic-type moves by 20% (1.2x). (Sword & Shield only)",
+"rock-incense": "Boosts Rock-type moves by 20% (1.2x). (Sword & Shield only)",
+"weakness-policy": "Raises Attack and Special Attack by 2 stages (+100% / 2.0x) when hit by a super-effective attack.",
+"booster-energy": "Activates Protosynthesis or Quark Drive on Paradox Pokémon when Sun or Electric Terrain is not active, boosting their highest stat by 30% (1.3x), or Speed by 50% (1.5x).",
+"mirror-herb": "Copies an opponent's stat stage increases once when they occur.",
+"white-herb": "Restores any lowered stat stages back to 0 the first time a stat drop occurs.",
+"mental-herb": "Cures Taunt, Encore, Torment, Disable, Heal Block, and Infatuation once.",
+"adrenaline-orb": "Raises Speed by 1 stage (+50% / 1.5x) when affected by the Intimidate Ability.",
+"blunder-policy": "Raises Speed by 2 stages (+100% / 2.0x) when the holder misses a move due to accuracy.",
+"throat-spray": "Raises Special Attack by 1 stage (+50% / 1.5x) when the holder uses a sound-based move.",
+"absorb-bulb": "Raises Special Attack by 1 stage (+50% / 1.5x) when hit by a Water-type move.",
+"cell-battery": "Raises Attack by 1 stage (+50% / 1.5x) when hit by an Electric-type move.",
+"luminous-moss": "Raises Special Defense by 1 stage (+50% / 1.5x) when hit by a Water-type move.",
+"snowball": "Raises Attack by 1 stage (+50% / 1.5x) when hit by an Ice-type move.",
+"electric-seed": "Raises Defense by 1 stage (+50% / 1.5x) when Electric Terrain is active.",
+"grassy-seed": "Raises Defense by 1 stage (+50% / 1.5x) when Grassy Terrain is active.",
+"psychic-seed": "Raises Special Defense by 1 stage (+50% / 1.5x) when Psychic Terrain is active.",
+"misty-seed": "Raises Special Defense by 1 stage (+50% / 1.5x) when Misty Terrain is active.",
+"room-service": "Lowers the holder's Speed by 1 stage (-33.3% / 0.67x) when Trick Room is active.",
+"leftovers": "Restores 6.25% (1/16) of the holder's max HP at the end of every turn.",
+"black-sludge": "Restores 6.25% (1/16) of max HP at the end of every turn to Poison-types; damages non-Poison-types by 12.5% (1/8) of max HP per turn.",
+"shell-bell": "Restores HP equal to 12.5% (1/8) of the damage dealt by the holder's attacks.",
+"big-root": "Increases HP recovered from draining moves (such as Giga Drain, Drain Punch, Leech Seed, Ingrain, Aqua Ring, and Strength Sap) by 30% (1.3x).",
+"focus-sash": "Single-use item that lets the holder survive any single hit from 100% max HP with 1 HP remaining.",
+"focus-band": "Gives a 10% chance each time the holder takes fatal damage to survive with 1 HP remaining.",
+"heavy-duty-boots": "Grants 100% immunity to entry hazard damage and effects (Stealth Rock, Spikes, Toxic Spikes, Sticky Web) upon switching in.",
+"clear-amulet": "Prevents opponents' moves and Abilities (such as Intimidate or Parting Shot) from lowering the holder's stats.",
+"covert-cloak": "Protects the holder from secondary effects of opposing attacks (such as Fake Out flinches, Scald burns, or Icy Wind speed drops).",
+"ability-shield": "Prevents the holder's Ability from being changed, suppressed, or ignored by other Pokémon's moves or Abilities.",
+"air-balloon": "Grants 100% immunity to Ground-type moves and grounded hazards until the holder is hit by a damaging attack, at which point the balloon pops.",
+"safety-goggles": "Grants 100% immunity to powder/spore moves (such as Spore and Rage Powder) and sandstorm/hail chip damage.",
+"protective-pads": "Prevents the holder's contact moves from triggering contact effects (such as Rocky Helmet, Rough Skin, or Static).",
+"utility-umbrella": "Negates the effects of Harsh Sunlight and Rain on the holder (such as damage multipliers, weather-dependent recovery, and Hurricane/Thunder accuracy changes).",
+"destiny-knot": "If the holder becomes infatuated, the Pokémon that caused the infatuation also becomes infatuated.",
+"wide-lens": "Boosts move accuracy by 10% (1.1x).",
+"zoom-lens": "Boosts move accuracy by 20% (1.2x) if the holder moves after its target.",
+"bright-powder": "Lowers the accuracy of moves targeting the holder by 10% (0.9x).",
+"lax-incense": "Lowers the accuracy of moves targeting the holder by 10% (0.9x). (Sword & Shield only)",
+"scope-lens": "Increases the holder's critical-hit ratio by 1 stage (4.17% -> 12.5%).",
+"razor-claw": "Increases the holder's critical-hit ratio by 1 stage (4.17% -> 12.5%).",
+"kings-rock": "Adds a 10% flinch chance to damaging moves that do not already have a flinch chance.",
+"razor-fang": "Adds a 10% flinch chance to damaging moves that do not already have a flinch chance.",
+"loaded-dice": "Guarantees that variable 2-to-5 multi-hit moves (such as Bullet Seed, Icicle Spear, or Scale Shot) hit 4 or 5 times (50% chance for 4 hits, 50% chance for 5 hits), and lets Population Bomb check accuracy once instead of per hit.",
+"quick-claw": "Gives a 20% chance for the holder to move first within its priority bracket.",
+"lagging-tail": "Forces the holder to move last within its priority bracket (ignoring Trick Room).",
+"full-incense": "Forces the holder to move last within its priority bracket (ignoring Trick Room). (Sword & Shield only)",
+"eject-button": "Single-use item that immediately switches the holder out when hit by a damaging attack.",
+"eject-pack": "Single-use item that immediately switches the holder out whenever any of its stats are lowered (including self-drops from moves like Overheat or Close Combat).",
+"red-card": "Single-use item that forces the attacker to switch out to a random party member after hitting the holder with a damaging attack.",
+"shed-shell": "Allows the holder to switch out even when trapped by moves or Abilities (such as Mean Look or Shadow Tag).",
+"rocky-helmet": "Deals 16.67% (1/6) of the attacker's max HP in damage whenever the holder is hit by a contact move.",
+"flame-orb": "Inflicts a Burn on the holder at the end of the turn (halving physical damage dealt and dealing 6.25% / 1/16 max HP damage per turn unless negated by an Ability).",
+"toxic-orb": "Inflicts Bad Poison on the holder at the end of the turn (dealing 6.25% / 1/16 max HP damage on turn 1, increasing by 1/16 each turn).",
+"sticky-barb": "Damages the holder for 12.5% (1/8) of max HP at the end of every turn, and transfers to an attacker holding no item if hit by a contact move.",
+"iron-ball": "Cuts the holder's Speed by 50% (0.5x) and grounds Flying-types or Levitate users so Ground-type moves and hazards affect them.",
+"ring-target": "Removes the holder's type immunities (allowing moves they are normally immune to hit for 1x neutral damage).",
+"float-stone": "Cuts the holder's weight by 50% (0.5x), reducing damage taken from weight-based moves like Low Kick and Grass Knot.",
+"light-clay": "Extends the duration of Reflect, Light Screen, and Aurora Veil used by the holder from 5 turns to 8 turns.",
+"damp-rock": "Extends Rain summoned by the holder from 5 turns to 8 turns.",
+"heat-rock": "Extends Harsh Sunlight summoned by the holder from 5 turns to 8 turns.",
+"smooth-rock": "Extends Sandstorm summoned by the holder from 5 turns to 8 turns.",
+"icy-rock": "Extends Hail/Snow summoned by the holder from 5 turns to 8 turns.",
+"terrain-extender": "Extends Electric, Grassy, Psychic, or Misty Terrain summoned by the holder from 5 turns to 8 turns.",
+"power-herb": "Single-use item that lets two-turn charge moves (such as Meteor Beam, Solar Beam, or Sky Attack) execute immediately on turn 1.",
+"binding-band": "Increases end-of-turn trapping damage (from moves like Whirlpool, Fire Spin, or Infestation) from 12.5% (1/8) to 16.67% (1/6) of the target's max HP.",
+"grip-claw": "Extends the duration of binding/trapping moves from 4–5 turns to 7 turns.",
+"light-ball": "Doubles Pikachu's Attack and Special Attack (2.0x).",
+"leek": "Boosts critical-hit ratio by 2 stages (4.17% -> 50%). (Farfetch'd / Sirfetch'd only)",
+"thick-club": "Doubles Attack (2.0x). (Cubone / Marowak only, Sword & Shield)",
+"metal-powder": "Doubles Ditto's Defense (2.0x) before transforming. (Sword & Shield only)",
+"quick-powder": "Doubles Ditto's Speed (2.0x) before transforming. (Sword & Shield only)",
+"soul-dew": "Boosts Psychic- and Dragon-type moves by 20% (1.2x). (Latios / Latias)",
+"adamant-orb": "Boosts Dragon- and Steel-type moves by 20% (1.2x). (Dialga)",
+"adamant-crystal": "Boosts Dragon- and Steel-type moves by 20% (1.2x) and shifts Dialga into its Origin Forme.",
+"lustrous-orb": "Boosts Dragon- and Water-type moves by 20% (1.2x). (Palkia)",
+"lustrous-globe": "Boosts Dragon- and Water-type moves by 20% (1.2x) and shifts Palkia into its Origin Forme.",
+"griseous-orb": "Boosts Dragon- and Ghost-type moves by 20% (1.2x). (Giratina)",
+"griseous-core": "Boosts Dragon- and Ghost-type moves by 20% (1.2x) and shifts Giratina into its Origin Forme.",
+"rusted-sword": "Transforms Zacian into its Crowned Sword form in battle (changing its typing to Fairy/Steel and Iron Head into Behemoth Blade).",
+"rusted-shield": "Transforms Zamazenta into its Crowned Shield form in battle (changing its typing to Fighting/Steel and Iron Head into Behemoth Bash).",
+"teal-mask": "Ogerpon's Teal Mask form: Grass-type, and boosts all of its moves by 20% (1.2x).",
+"hearthflame-mask": "Ogerpon's Hearthflame Mask form: Grass/Fire-type, and boosts all of its moves by 20% (1.2x).",
+"wellspring-mask": "Ogerpon's Wellspring Mask form: Grass/Water-type, and boosts all of its moves by 20% (1.2x).",
+"cornerstone-mask": "Ogerpon's Cornerstone Mask form: Grass/Rock-type, and boosts all of its moves by 20% (1.2x).",
+"burn-drive": "Changes Genesect's Techno Blast to Fire type. (Sword & Shield only)",
+"chill-drive": "Changes Genesect's Techno Blast to Ice type. (Sword & Shield only)",
+"douse-drive": "Changes Genesect's Techno Blast to Water type. (Sword & Shield only)",
+"shock-drive": "Changes Genesect's Techno Blast to Electric type. (Sword & Shield only)",
+"blank-plate": "Boosts Normal-type moves by 20% (1.2x) and changes Arceus's type to Normal.",
+"flame-plate": "Boosts Fire-type moves by 20% (1.2x) and changes Arceus's type to Fire.",
+"splash-plate": "Boosts Water-type moves by 20% (1.2x) and changes Arceus's type to Water.",
+"zap-plate": "Boosts Electric-type moves by 20% (1.2x) and changes Arceus's type to Electric.",
+"meadow-plate": "Boosts Grass-type moves by 20% (1.2x) and changes Arceus's type to Grass.",
+"icicle-plate": "Boosts Ice-type moves by 20% (1.2x) and changes Arceus's type to Ice.",
+"fist-plate": "Boosts Fighting-type moves by 20% (1.2x) and changes Arceus's type to Fighting.",
+"toxic-plate": "Boosts Poison-type moves by 20% (1.2x) and changes Arceus's type to Poison.",
+"earth-plate": "Boosts Ground-type moves by 20% (1.2x) and changes Arceus's type to Ground.",
+"sky-plate": "Boosts Flying-type moves by 20% (1.2x) and changes Arceus's type to Flying.",
+"mind-plate": "Boosts Psychic-type moves by 20% (1.2x) and changes Arceus's type to Psychic.",
+"insect-plate": "Boosts Bug-type moves by 20% (1.2x) and changes Arceus's type to Bug.",
+"stone-plate": "Boosts Rock-type moves by 20% (1.2x) and changes Arceus's type to Rock.",
+"spooky-plate": "Boosts Ghost-type moves by 20% (1.2x) and changes Arceus's type to Ghost.",
+"draco-plate": "Boosts Dragon-type moves by 20% (1.2x) and changes Arceus's type to Dragon.",
+"dread-plate": "Boosts Dark-type moves by 20% (1.2x) and changes Arceus's type to Dark.",
+"iron-plate": "Boosts Steel-type moves by 20% (1.2x) and changes Arceus's type to Steel.",
+"pixie-plate": "Boosts Fairy-type moves by 20% (1.2x) and changes Arceus's type to Fairy.",
+"fighting-memory": "Changes Silvally's type and Multi-Attack's type to Fighting. (Sword & Shield only)",
+"flying-memory": "Changes Silvally's type and Multi-Attack's type to Flying. (Sword & Shield only)",
+"poison-memory": "Changes Silvally's type and Multi-Attack's type to Poison. (Sword & Shield only)",
+"ground-memory": "Changes Silvally's type and Multi-Attack's type to Ground. (Sword & Shield only)",
+"rock-memory": "Changes Silvally's type and Multi-Attack's type to Rock. (Sword & Shield only)",
+"bug-memory": "Changes Silvally's type and Multi-Attack's type to Bug. (Sword & Shield only)",
+"ghost-memory": "Changes Silvally's type and Multi-Attack's type to Ghost. (Sword & Shield only)",
+"steel-memory": "Changes Silvally's type and Multi-Attack's type to Steel. (Sword & Shield only)",
+"fire-memory": "Changes Silvally's type and Multi-Attack's type to Fire. (Sword & Shield only)",
+"water-memory": "Changes Silvally's type and Multi-Attack's type to Water. (Sword & Shield only)",
+"grass-memory": "Changes Silvally's type and Multi-Attack's type to Grass. (Sword & Shield only)",
+"electric-memory": "Changes Silvally's type and Multi-Attack's type to Electric. (Sword & Shield only)",
+"psychic-memory": "Changes Silvally's type and Multi-Attack's type to Psychic. (Sword & Shield only)",
+"ice-memory": "Changes Silvally's type and Multi-Attack's type to Ice. (Sword & Shield only)",
+"dragon-memory": "Changes Silvally's type and Multi-Attack's type to Dragon. (Sword & Shield only)",
+"dark-memory": "Changes Silvally's type and Multi-Attack's type to Dark. (Sword & Shield only)",
+"fairy-memory": "Changes Silvally's type and Multi-Attack's type to Fairy. (Sword & Shield only)"
+};
+Object.assign(itemDescOverrides, ITEM_DETAIL);
+
 function getItemDesc(slug, fallback) {
     return itemDescOverrides[slug] || fallback || '';
+}
+const ITEM_SPR_REPO = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+/* One slug rule for every item lookup (builder, calc, search, draft pool): "King's Rock", "king-s-rock" and "kings-rock" all resolve to kings-rock. */
+function itemNorm(n) {
+    const s = String(n || '').toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    return s === 'king-s-rock' ? 'kings-rock' : s;
+}
+/* Extra official-art names to try when PokeAPI's own file name differs */
+const ITEM_SPRITE_ALIAS = {
+    'leek': ['stick', 'leek'],
+    'adamant-crystal': ['adamant-crystal', 'adamant-orb'],
+    'lustrous-globe': ['lustrous-globe', 'lustrous-orb'],
+    'griseous-core': ['griseous-core', 'griseous-orb'],
+    'blank-plate': ['blank-plate', 'draco-plate']
+};
+function itemSpriteCandidates(slug, apiSlug, apiSprite) {
+    const names = [...new Set([apiSlug, ...(ITEM_SPRITE_ALIAS[slug] || [])])];
+    const list = [apiSprite];
+    names.forEach(n => {
+        list.push(ITEM_SPR_REPO + n + '.png');
+        list.push('https://www.serebii.net/itemdex/sprites/' + n.replace(/-/g, '') + '.png');
+    });
+    return list.filter(Boolean);
+}
+function itemGenericIcon(slug) {   // last resort so no item is ever left without a picture
+    const ch = (String(slug || '?').replace(/[^a-z0-9]/gi, '').charAt(0) || '?').toUpperCase();
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#475569" stroke="#1f2937" stroke-width="1.6"/><circle cx="16" cy="16" r="9" fill="#94a3b8"/><text x="16" y="20.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#0f172a">' + ch + '</text></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+async function itemPickSprite(urls) {   // first picture that really loads: PokeAPI, the sprite repo, then Serebii's official item art
+    urls = [...new Set((urls || []).filter(Boolean))];
+    const t = u => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = u; setTimeout(() => res(false), 4000); });
+    if (urls[0] && await t(urls[0])) return urls[0];
+    const rest = await Promise.all(urls.slice(1).map(async u => (await t(u)) ? u : ''));
+    return rest.find(Boolean) || '';
 }
 const itemDetailCache = {}; // slug → {sprite, desc}
 
 async function fetchItemDetail(slug) {
+    slug = itemNorm(slug);
     if (itemDetailCache[slug]) return itemDetailCache[slug];
     // PokeAPI names Z-Crystal held items with a double dash (e.g. firium-z--held)
     const apiSlug = /-z-held$/.test(slug) ? slug.replace(/-held$/, '--held') : slug;
     try {
         const r = await fetch(`https://pokeapi.co/api/v2/item/${apiSlug}`);
-        if (!r.ok) return zaStoneFallback(slug);
+        if (!r.ok) { const z = zaStoneFallback(slug); if (z) return z; const sp0 = await itemPickSprite(itemSpriteCandidates(slug, apiSlug, '')) || itemGenericIcon(slug); const dd = { sprite: sp0, desc: itemDescOverrides[slug] || '' }; itemDetailCache[slug] = dd; return dd; }
         const d = await r.json();
         // Fall back to the community sprite repo if PokeAPI's own sprite link is missing
         // (common for newer Gen 9 items). The <img> tag has onerror handling to hide if this 404s.
@@ -4185,15 +4388,12 @@ async function fetchItemDetail(slug) {
             const effEntry = d.effect_entries && d.effect_entries.find(e => e.language.name === 'en');
             desc = effEntry ? effEntry.short_effect.replace(/[\n\f]+/g, ' ') : '';
         }
-        let spriteFinal = sprite;
-        if (/-z-held$/.test(slug)) {
-            const ok = await new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = sprite; setTimeout(() => res(false), 4000); });
-            if (!ok) spriteFinal = zCrystalIcon(slug);
-        }
+        let spriteFinal = await itemPickSprite(itemSpriteCandidates(slug, apiSlug, sprite));
+        if (!spriteFinal) spriteFinal = /-z-held$/.test(slug) ? zCrystalIcon(slug) : itemGenericIcon(slug);
         const detail = { sprite: spriteFinal, desc };
         itemDetailCache[slug] = detail;
         return detail;
-    } catch(e) { return zaStoneFallback(slug); }
+    } catch(e) { return zaStoneFallback(slug) || { sprite: itemGenericIcon(slug), desc: itemDescOverrides[slug] || '' }; }
 }
 
 const NON_BATTLE_ITEM_CATEGORIES = [
@@ -4758,7 +4958,7 @@ function render() {
     autoSave();
     // Re-fetch item sprites/descriptions that aren't cached yet (e.g. after page reload)
     pokemonList.filter(p => p.item).forEach(async p => {
-        const slug = p.item.toLowerCase().replace(/\s+/g, '-');
+        const slug = itemNorm(p.item);
         if (!itemDetailCache[slug]) {
             await fetchItemDetail(slug);
             const cardImg = document.getElementById(`itemSprite-${p.uid}`);
@@ -4881,7 +5081,7 @@ function buildExpanded(p, stats) {
         : '';
 
     // Item info icon — show description of currently selected item (from cache)
-    const itemSlug = p.item ? p.item.toLowerCase().replace(/\s+/g,'-') : '';
+    const itemSlug = p.item ? itemNorm(p.item) : '';
     const itemDetail = itemSlug ? itemDetailCache[itemSlug] : null;
     const itemSpriteHtml = p.item
     ? `<div style="width:24px;height:24px;flex-shrink:0;">${itemDetail && itemDetail.sprite
@@ -5054,7 +5254,7 @@ async function onItemInput(input, pokeName) {
 
     function renderItemRows() {
         drop.innerHTML = matches.map(itemName => {
-            const slug = itemName.toLowerCase().replace(/\s+/g, '-');
+            const slug = itemNorm(itemName);
             const detail = itemDetailCache[slug];
             const spriteHtml = detail && detail.sprite
                 ? `<img class="item-row-sprite" src="${detail.sprite}" alt="" onerror="this.style.display='none'">`
@@ -5076,10 +5276,10 @@ async function onItemInput(input, pokeName) {
     renderItemRows();
 
     // Fetch details for uncached items in background
-    const uncached = matches.filter(i => !itemDetailCache[i.toLowerCase().replace(/\s+/g,'-')]);
+    const uncached = matches.filter(i => !itemDetailCache[itemNorm(i)]);
     if (uncached.length > 0) {
         (async () => {
-            await Promise.all(uncached.map(i => fetchItemDetail(i.toLowerCase().replace(/\s+/g,'-'))));
+            await Promise.all(uncached.map(i => fetchItemDetail(itemNorm(i))));
             if (drop.style.display !== 'none') renderItemRows();
         })();
     }
@@ -5091,7 +5291,7 @@ async function selectItem(pokeName, item) {
     if(inp) inp.value=item;
     closeItemDropdown(pokeName);
     // Ensure item detail is cached before render so the info icon shows immediately
-    const slug=item.toLowerCase().replace(/\s+/g,'-');
+    const slug=itemNorm(item);
     if(!itemDetailCache[slug]) await fetchItemDetail(slug);
     render();
 }
@@ -5805,11 +6005,11 @@ function guideCounterPools() {
     savedTeams.forEach(x => { if (x.pokemonList && x.pokemonList.length && x.id !== currentTeamId) out.push({ key: 'b:' + x.id, label: `${x.name} (${x.pokemonList.length})`, mons: ok(x.pokemonList) }); });
     return out.filter(t => t.mons.length);
 }
-function guideCounterScore(tms, mons) {
+function guideCounterScore(tms, mons, cap) {
     const defOf = (ty, ab) => getTypeDefenseWithAbility(ty, ab || '');
     const known = tms.filter(t => t.types && t.types.length);
     const per = mons.map(({ p }) => { const ud = defOf(p._data.type, p.ability); return known.map(tm => {
-        const td = defOf(tm.types, '');
+        const td = defOf(tm.types, tm.ab || '');
         const hit = Math.max(...p._data.type.map(ty => td[ty] !== undefined ? td[ty] : 1));
         const threat = Math.max(...tm.types.map(ty => ud[ty] !== undefined ? ud[ty] : 1));
         let v = hit >= 2 ? (threat <= 1 ? 3 : 2) : (hit >= 1 && threat < 1) ? 1 : hit < 1 ? -1 : 0;
@@ -5821,6 +6021,7 @@ function guideCounterScore(tms, mons) {
         mons.forEach((m, ix) => { if (chosen.includes(ix)) return;
             let g = 0; known.forEach((_, t) => { g += Math.max(covered[t], per[ix][t]) - covered[t]; });
             g += 0.05 * per[ix].reduce((a, b) => a + b, 0) + 0.002 * (+m.p.level || 0);
+            if (cap && (+m.p.level || 0) > cap) g -= 6;   // over the level cap: only use if nothing else is left
             if (g > bg) { bg = g; best = ix; } });
         chosen.push(best); known.forEach((_, t) => { covered[t] = Math.max(covered[t], per[best][t]); });
     }
@@ -5842,7 +6043,7 @@ async function guideCounterRender() {
     { const h = box.offsetHeight, y = window.scrollY; if (h) box.style.minHeight = h + 'px'; box.innerHTML = `<div class="gc-box"><div class="gc-top">${sel}<span class="gc-sum">Picking…</span></div></div>`; window.scrollTo(0, y); }
     const types = await Promise.all(t.m.map(([sp]) => guideTypesOf(String(sp).toLowerCase())));
     if (tok !== _gcnTok || guideState.ti !== ti || !document.getElementById('guideCounter')) return;
-    const r = guideCounterScore(t.m.map(([sp, lv], i) => ({ sp, lv, types: types[i] })), pool.mons);
+    const r = guideCounterScore(t.m.map(([sp, lv, x], i) => ({ sp, lv, ab: x && x.a ? cxTitle(x.a) : '', types: types[i] })), pool.mons, guideCapOf(t));
     guideState._cnt = { key: pool.key, idx: r.chosen.map(m => m.i) };
     const tp = ty => `<span class="gc-ty" style="color:${(typeColors[ty] || {}).text || '#aaa'}">${ty}</span>`;
     const picks = r.chosen.map(({ p }) => {
@@ -7200,10 +7401,18 @@ function guideEquipTitle(t) { const p = profileGet(); p.title = t; profileSave(p
 function guideAllFull() { return Object.keys(GAME_TEAMS).every(guideGameFull); }
 const guideMainIds = () => Object.keys(GAME_TEAMS).filter(id => GAME_YEAR[id]);   // the main series games (no Cobbleverse)
 function guideChampFull() { return guideMainIds().every(guideGameFull); }
+function guideAdvance(gid, k, d) {   // after beating someone, jump to the next trainer of the same kind (gym leaders -> next gym leader) until the last one
+    const tr = (GAME_TEAMS[gid] || {}).trainers || [], i0 = +k.split(':')[1], cur = tr[i0];
+    if (!cur || guideState.game !== gid || guideState.ti !== i0) return;
+    const after = tr.map((x, j) => j).filter(j => j > i0 && tr[j].c === cur.c && !guideNoProg(tr[j].c));
+    const nx = after.find(j => !d[gid + ':' + j]);
+    const to = nx !== undefined ? nx : after[0];
+    if (to !== undefined) { guideState.ti = to; guideState.sx = null; }
+}
 function guideToggle(k) {
     const gid = k.split(':')[0], grp = GAME_TEAMS[gid] && GAME_TEAMS[gid].grp;
     const was = { game: guideGameFull(gid), grp: grp ? guideGroupFull(grp) : false, all: guideAllFull(), champ: guideChampFull() };
-    const d = guideDone(); if (d[k]) delete d[k]; else d[k] = 1; try { localStorage.setItem('guideDone', JSON.stringify(d)); } catch (e) {} guideRender();
+    const d = guideDone(); if (d[k]) delete d[k]; else d[k] = 1; try { localStorage.setItem('guideDone', JSON.stringify(d)); } catch (e) {} if (d[k]) guideAdvance(gid, k, d); guideRender();
     if (!d[k] || !GAME_TEAMS[gid]) return;
     if (!was.all && guideAllFull()) guideCelebrate('all', gid);
     else if (!was.champ && guideChampFull()) guideCelebrate('champ', gid);
@@ -7484,7 +7693,7 @@ function guideCheckCalc(trainer, mine, cap) {
     const mineDef = mine.map(u => defOf(u.types, u.ability));
     const rows = trainer.map(tm => {
         if (!tm.types || !tm.types.length) return { sp: tm.sp, lv: tm.lv, types: [], unknown: true, good: [], okay: [] };
-        const tDef = defOf(tm.types, '');
+        const tDef = defOf(tm.types, tm.ab || '');
         const good = [], okay = [];
         mine.forEach((u, ui) => {
             const hit = Math.max(...u.types.map(ty => tDef[ty] !== undefined ? tDef[ty] : 1));          // best STAB type of mine vs them
@@ -7499,8 +7708,8 @@ function guideCheckCalc(trainer, mine, cap) {
     const levels = mine.map(u => +u.level || 0), umax = Math.max(...levels), umin = Math.min(...levels);
     const known = rows.filter(r => !r.unknown), gaps = known.filter(r => !r.good.length).length;
     const levelWarn = umax > 0 && umax < cap;
-    const bad = gaps + (levelWarn ? 2 : 0) + (exposed.length >= 2 ? 1 : 0);
-    return { rows, exposed, umax, umin, levelWarn, gaps, verdict: bad === 0 ? 'ready' : bad <= 2 ? 'caution' : 'risky' };
+    const unk = rows.filter(r => r.unknown).length, bad = gaps + (levelWarn ? 2 : 0) + (exposed.length >= 2 ? 1 : 0) + (unk ? 1 : 0);
+    return { rows, exposed, umax, umin, levelWarn, gaps, unk, verdict: bad === 0 ? 'ready' : bad <= 2 ? 'caution' : 'risky' };
 }
 function guideCheckToggle() { guideState.chkOpen = !guideState.chkOpen; guideCheckRender(); }
 function guideCheckPick(k) { guideState.chk = k; guideCheckRender(); }
@@ -7517,7 +7726,7 @@ async function guideCheckRender() {
     const types = await Promise.all(t.m.map(([sp]) => guideTypesOf(String(sp).toLowerCase())));
     if (tok !== _gcTok || guideState.ti !== ti || !document.getElementById('guideCheck')) return;
     const cap = guideCapOf(t);
-    const r = guideCheckCalc(t.m.map(([sp, lv], i) => ({ sp, lv, types: types[i] })), team.mons.map(p => ({ name: p.nickname || p.name, types: p._data.type, ability: p.ability, level: p.level })), cap);
+    const r = guideCheckCalc(t.m.map(([sp, lv, x], i) => ({ sp, lv, ab: x && x.a ? cxTitle(x.a) : '', types: types[i] })), team.mons.map(p => ({ name: p.nickname || p.name, types: p._data.type, ability: p.ability, level: p.level })), cap);
     const label = { ready: 'Looks ready', caution: 'A few gaps', risky: 'Risky' }[r.verdict];
     const tp = ty => `<span class="gc-ty" style="color:${(typeColors[ty] || {}).text || '#aaa'}">${ty}</span>`;
     const rows = r.rows.map(x => `<div class="gc-row"><div class="gc-t"><b>${calcEsc(guideCap(x.sp))}</b> <small>Lv ${x.lv}</small>${x.types.map(tp).join('')}</div><div>${
@@ -7527,14 +7736,16 @@ async function guideCheckRender() {
         : '<span class="gc-bad">Nothing on your team hits this well</span>'}</div></div>`).join('');
     const lv = r.levelWarn ? `<div class="gc-sum gc-bad">Your highest level is ${r.umax} but their top Pokémon is Lv ${cap}. You're under the level cap.</div>`
         : `<div class="gc-sum">Your levels: ${r.umin === r.umax ? r.umax : r.umin + '–' + r.umax} · their top Pokémon: Lv ${cap}.</div>`;
+    const unkMsg = r.unk ? `<div class="gc-sum gc-meh">Couldn't load types for ${r.unk} of their Pokémon, so this check is incomplete.</div>` : '';
     const ex = r.exposed.length ? `<div class="gc-sum gc-meh">Most exposed: ${r.exposed.slice(0, 3).map(e => `${calcEsc(e.name)} (weak to ${e.n} of their Pokémon)`).join(', ')}.</div>` : '';
-    box.innerHTML = `<div class="gc-box"><div class="gc-top">${sel}<span class="gc-v ${r.verdict}">${label}</span></div>${lv}${ex}${rows}
+    box.innerHTML = `<div class="gc-box"><div class="gc-top">${sel}<span class="gc-v ${r.verdict}">${label}</span></div>${lv}${unkMsg}${ex}${rows}
         <div class="gc-sum">Type-based only: it compares STAB types and abilities, not moves, items or stats. Use the Damage Calc for real numbers.</div></div>`;
 }
 let _gdTok = 0;
 async function guideDetail() {
     const el = document.getElementById('guideDetail'); if (!el) return;
     const gid = guideState.game, i = guideState.ti, t = GAME_TEAMS[gid].trainers[i];
+    { const fb = document.querySelector('.gv-factbox'); if (fb) fb.style.display = t ? 'none' : ''; }
     if (!t) { const gp = GAME_TEAMS[gid].trainers.map((x, k) => [x, k]).filter(([x]) => !guideNoProg(x.c)), dn = guideDone(); const rg = document.getElementById('guideRegion'), html = guideRegionHtml(gid, GAME_TEAMS[gid], gp, gp.find(([x, k]) => !dn[gid + ':' + k])); if (rg) { rg.innerHTML = html; el.innerHTML = ''; } else el.innerHTML = html; return; }
     { const rg = document.getElementById('guideRegion'); if (rg) rg.innerHTML = ''; }
     const gm = GAME_TEAMS[gid], needDef = !!gm.vg, tok = ++_gdTok, full = t.m.some(m => m[2] && m[2].m), mm = (full || needDef) ? await cxMoveMap() : {};
@@ -7547,9 +7758,7 @@ async function guideDetail() {
         return `<div class="guide-mon"><img class="dx-link" title="Open in Dex" onclick="openInDex('${slug}${x.mg ? '-mega' : ''}')" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" alt="" onerror="this.style.visibility='hidden'">
             <div class="gm-name dx-link" title="Open in Dex" onclick="openInDex('${slug}${x.mg ? '-mega' : ''}')">${calcEsc(guideCap(sp))}${x.mg ? ' (Mega)' : ''} <small>Lv ${lv}</small></div><div class="gm-types" data-sp="${slug}"></div>${bits}<div class="gm-mvs" data-i="${mi}">${(x.m || []).map(m => `<span class="guide-mv">${calcEsc(pretty(m))}</span>`).join('')}</div></div>`;
     }).join('');
-    el.innerHTML = `<div class="guide-head">${img ? `<img src="${img}" data-a="${cxSprAlt(t)}" data-n="${calcEsc(String(t.n).charAt(0))}" alt="" onerror="cxSprErr(this)">` : ''}<div><div class="gh-name">${calcEsc(t.n)}</div><div class="gh-sub">${calcEsc(GAME_TEAMS[gid].name)} · ${calcEsc(t.c)}</div>${guideBadgeHtml(t)}<div class="gh-row"><span class="guide-cap">Level cap ${cap}</span>${loc ? `<span class="gh-loc">${calcEsc(loc[0])} · ${calcEsc(loc[1])}</span>` : `<span class="gh-loc none">Location not confirmed</span>`}</div></div>
-        <label class="guide-def"><input type="checkbox" ${guideDone()[k] ? 'checked' : ''} onchange="guideToggle('${k}')"> Defeated</label>
-        <button class="guide-send" onclick="guideSend('opp')">Load as Opponent</button><button class="guide-send alt" onclick="guideSend('you')">Load as Your Team</button><button class="guide-send alt" onclick="guideCheckToggle()">✅ Is my team ready?</button><button class="guide-send alt" onclick="guideCounterToggle()">Counter team</button></div>
+    el.innerHTML = `<div class="guide-head gh2"><div class="gh-top"><div class="gh-txt"><div class="gh-name">${calcEsc(t.n)}</div><div class="gh-sub">${calcEsc(GAME_TEAMS[gid].name)} · ${calcEsc(t.c)}</div>${guideBadgeHtml(t)}<div class="gh-row"><span class="guide-cap">Level cap ${cap}</span>${loc ? `<span class="gh-loc">${calcEsc(loc[0])} · ${calcEsc(loc[1])}</span>` : `<span class="gh-loc none">Location not confirmed</span>`}</div></div>${img ? `<img src="${img}" data-a="${cxSprAlt(t)}" data-n="${calcEsc(String(t.n).charAt(0))}" alt="" onerror="cxSprErr(this)">` : ''}</div><div class="gh-btns"><label class="guide-def"><input type="checkbox" ${guideDone()[k] ? 'checked' : ''} onchange="guideToggle('${k}')"> Defeated</label><button class="guide-send" onclick="guideSend('opp')">Load as Opponent</button><button class="guide-send alt" onclick="guideCounterToggle()">Counter team</button><button class="guide-send alt" onclick="guideCheckToggle()">✅ Is my team ready?</button></div></div>
         <div id="guideCheck"></div><div id="guideCounter"></div>
         ${full ? '' : needDef ? '<div class="guide-hint" id="guidePredHint">Dashed moves are predicted (last four level-up moves at that level). Items and abilities aren\'t filled in for this trainer yet.</div>' : '<div class="guide-hint">Moves, items and abilities aren\'t filled in for this game yet — only species and levels.</div>'}<div id="guideWeak" class="gw-strip"></div><div class="guide-team">${cards}</div><div class="gn-box"><label for="guideNote">My notes</label><textarea id="guideNote" rows="6" maxlength="600" placeholder="e.g. bring a Ground type, save before this fight" oninput="guideNoteSave(this.value)"></textarea></div>`;
     { const nt = el.querySelector('#guideNote'); if (nt) nt.value = guideNotesAll()[k] || ''; }
@@ -8597,6 +8806,7 @@ const GS_IC = (() => { const u = x => x.replace('<svg ', '<svg width="30" height
   backup: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="8" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 16v14c0 4.4 9 8 20 8s20-3.6 20-8V16" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 30v14c0 4.4 9 8 20 8s20-3.6 20-8V30" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><circle cx="46" cy="46" r="13" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/><path d="M40 46a6 6 0 0 1 10-4.4M52 46a6 6 0 0 1-10 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M50.5 38.5v4.5H46M41.5 53.5V49H46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
   showdown: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="22" cy="32" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><circle cx="42" cy="32" r="19" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5" fill-opacity=".92"/><path d="M32 15.2a19 19 0 0 1 0 33.6 19 19 0 0 1 0-33.6z" fill="#7c3aed" opacity=".9"/><text x="32" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="900" fill="#fff" stroke="#111827" stroke-width="2.4" paint-order="stroke">VS</text></svg>'),
   ability: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><rect x="8" y="21" width="48" height="22" rx="11" fill="#fff" stroke="#334155" stroke-width="2.5"/><path d="M32 21H19a11 11 0 0 0 0 22h13z" fill="#a855f7" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 27a6 6 0 0 1 4-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/></g></svg>'),
+  item: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#334155" stroke-width="3"/><path d="M8 32a24 24 0 0 1 48 0z" fill="#ef4444" stroke="#334155" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="7" fill="#fff" stroke="#334155" stroke-width="3"/></svg>'),
   google: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.01-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>')
 }; })();
 async function dexAbilHidden(a) {   // true when nobody has this ability as a normal one (hidden-only)
@@ -8619,7 +8829,7 @@ const GS_TOOLS = [
     [GS_IC.google, 'Google sync', 'Sync across devices', 'google sync login sign in drive', () => { try { syncOpen(); } catch (e) {} }]
 ];
 function gsOpen() {
-    const ui = tkOverlay(`<h3>Search</h3><input class="tk-in gs-in" id="gsQ" placeholder="Pokémon, trainers, moves, abilities, your teams…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search"><div class="gs-res" id="gsRes" aria-live="polite"></div>`);
+    const ui = tkOverlay(`<h3>Search</h3><input class="tk-in gs-in" id="gsQ" placeholder="Pokémon, trainers, moves, abilities, items, your teams…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search"><div class="gs-res" id="gsRes" aria-live="polite"></div>`);
     const q = ui.box.querySelector('#gsQ'), out = ui.box.querySelector('#gsRes');
     const rank = (name, nq) => { const n = dexNorm(name); if (!nq) return -1; if (n === nq) return 0; if (n.startsWith(nq)) return 1; return n.includes(nq) ? 2 : -1; };
     const pick = (list, getName, nq, max) => { const h = list.map(x => [rank(getName(x), nq), x]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0]); return { n: h.length, items: h.slice(0, max).map(a => a[1]) }; };
@@ -8640,15 +8850,20 @@ function gsOpen() {
         if (tr.length) h += `<div class="gs-h">Trainers</div>` + tr.slice(0, 6).map(t => item('tr', t.id + '|' + t.ti, '@.guide-card .mode-img', t.n, guideFullGameName(t.id))).join('') + (tr.length > 6 ? `<div class="dx-note" style="font-size:.72rem;color:var(--muted);padding:2px 8px">${tr.length - 6} more. Add a game name or a bit more of the name to narrow it down.</div>` : '');
         const mv = pick(dexCache.moves || [], m => dexName(m), nq, 4); if (mv.items.length) h += `<div class="gs-h">Moves</div>` + mv.items.map(m => item('mv', m, tmSvg('', 30), dexName(m), 'Open in the Pokédex')).join('');
         const ab = pick(dexCache.abils || [], a => dexName(a), nq, 4); if (ab.items.length) h += `<div class="gs-h">Abilities</div>` + ab.items.map(a => item('ab', a, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ability-capsule.png||ability', dexName(a), 'Open in the Pokédex')).join('');
+        const itl = (typeof itemCache !== 'undefined' && itemCache) ? itemCache : [], it = pick(itl, n => n, nq, 4);
+        if (it.items.length) h += `<div class="gs-h">Items</div>` + it.items.map(n => { const sl = itemNorm(n); return item('it', sl, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/' + sl + '.png||item', n, 'Tap for details'); }).join('');
         const tm = savedTeams.filter(t => rank(t.name || '', nq) >= 0 || (t.pokemonList || []).some(p => rank(p.name || '', nq) >= 0)).slice(0, 4);
         if (tm.length) h += `<div class="gs-h">Your teams</div>` + tm.map(t => item('team', t.id, '@.draft-card .mode-img', t.name || 'Unnamed team', `${(t.pokemonList || []).length} Pokémon`)).join('');
         if (!h) h = `<div class="dx-note" style="padding:10px 4px">${(dexCache.species ? '' : 'Still loading the Pokémon list… ')}No matches for "${calcEsc(raw)}".</div>`;
         out.innerHTML = h;
         out.querySelectorAll('.gs-item[data-k="ab"]').forEach(el => { dexAbilHidden(el.dataset.v).then(hid => { if (!hid || !el.isConnected) return; const old = el.querySelector('img, .gs-i'); if (old) old.outerHTML = '<img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/ability-patch.png" alt="" onerror="gsFb(this,\'ability\')">'; }).catch(() => {}); });
+        out.querySelectorAll('.gs-item[data-k="it"]').forEach(el => { fetchItemDetail(el.dataset.v).then(d => { if (!d || !d.sprite || !el.isConnected) return; const old = el.querySelector('img, .gs-i'); if (old) old.outerHTML = '<img src="' + d.sprite + '" alt="">'; }).catch(() => {}); });
         out.querySelectorAll('.gs-item[data-k="mv"]').forEach(el => { const n = el.dataset.v; dexMoveInfo(n).then(i => { const sp = el.querySelector('.gs-i'); if (i && sp && el.isConnected) sp.innerHTML = tmIcon(i.t, 30); }).catch(() => {}); });
     };
     const go = b => {
-        const k = b.dataset.k, v = b.dataset.v; ui.close();
+        const k = b.dataset.k, v = b.dataset.v;
+        if (k === 'it') { const sm = b.querySelector('small'); if (!sm) return; if (b.dataset.open) { delete b.dataset.open; sm.textContent = 'Tap for details'; return; } sm.textContent = 'Loading…'; fetchItemDetail(v).then(d => { sm.textContent = getItemDesc(itemNorm(v), d && d.desc) || 'No description found.'; b.dataset.open = '1'; }).catch(() => { sm.textContent = 'No description found.'; }); return; }
+        ui.close();
         if (k === 'tool') GS_TOOLS[+v][4]();
         else if (k === 'mon') openInDex(v);
         else if (k === 'dexq') { dexState.q = v; dexState.sel = null; dexState.move = null; dexState.abil = null; dexState.ret = null; openSection('dex'); }
@@ -8666,6 +8881,7 @@ function gsOpen() {
         if (e.key === 'ArrowDown') (all[i + 1] || all[i]).focus(); else if (i === 0) q.focus(); else all[i - 1].focus();
     });
     run(); dexLists().then(() => { if (ui.o.isConnected) run(); });
+    try { loadItems().then(() => { if (ui.o.isConnected && q.value.trim()) run(); }); } catch (e) {}
     setTimeout(() => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }, 30);
 }
 document.addEventListener('keydown', e => {
@@ -8694,6 +8910,7 @@ const RG_SIG = {
 const RG_REGION = { hgss: [152, 251], frlg: [1, 151], oras: [252, 386], bdsp: [387, 493], cb_kanto: [1, 151], cb_johto: [152, 251], cb_hoenn: [252, 386], cb_sinnoh: [387, 493] };
 const rgTier = id => RG_LEGS.has(id) ? 2 : RG_PSEUDO.has(id) ? 1 : 0;   // 2 = legendary/mythical boss, 1 = mini-boss
 const rgIsBoss = id => rgTier(id) > 0;
+const RG_GEN = { normal:['Hyper Beam','beam','#e5e7eb','h'], fire:['Fire Blast','blast','#fb923c'], water:['Hydro Pump','beam','#60a5fa','h'], electric:['Thunder','rain','#fde047'], grass:['Solar Beam','beam','#86efac','v'], ice:['Blizzard','ring','#bae6fd'], fighting:['Close Combat','dash','#f87171'], poison:['Sludge Bomb','blast','#c084fc'], ground:['Earthquake','ring','#e2bf65'], flying:['Hurricane','beam','#a5b4fc','x'], psychic:['Psychic','vanish','#f0abfc'], bug:['Bug Buzz','ring','#bef264'], rock:['Stone Edge','rain','#d6d3d1','up'], ghost:['Shadow Ball','blast','#a78bfa'], dragon:['Dragon Pulse','beam','#818cf8','h'], dark:['Dark Pulse','beam','#a8a29e','v'], steel:['Flash Cannon','beam','#cbd5e1','x'], fairy:['Moonblast','blast','#f9a8d4'] };   // fallback special move by type for any boss / 600+ BST without its own
 const RG_ENV = { normal:['','Open field','#a8a77a'], fire:['','Volcano','#ee8130'], water:['','Shoreline','#6390f0'], electric:['','Power plant','#f7d02c'], grass:['','Tall grass','#7ac74c'], ice:['','Snowfield','#96d9d6'], fighting:['','Dojo','#c22e28'], poison:['','Swamp','#a33ea1'], ground:['','Canyon','#e2bf65'], flying:['','Sky','#a98ff3'], psychic:['','Mystic ruins','#f95587'], bug:['','Forest','#a6b91a'], rock:['','Cave','#b6a136'], ghost:['','Haunted tower','#735797'], dragon:['','Dragon’s den','#6f35fc'], dark:['','Night alley','#705746'], steel:['','Iron works','#b7b7ce'], fairy:['','Flower meadow','#d685ad'] };
 const RG_SC = { plains:['','Open plains'], forest:['','Forest'], cave:['','Cave'], sky:['','Open sky'], ocean:['','Ocean'], swamp:['','Swamp'], cliffs:['','Cliffs'], savanna:['','Savanna'], desert:['','Desert'], city:['','City'], snow:['','Snowfield'], volcano:['','Volcano'], night:['','Haunted night'] };
 const RG_T2S = { normal:'plains', fire:'volcano', water:'ocean', electric:'city', grass:'forest', ice:'snow', fighting:'cliffs', poison:'swamp', ground:'desert', flying:'sky', psychic:'sky', bug:'forest', rock:'cave', ghost:'night', dragon:'cliffs', dark:'night', steel:'city', fairy:'plains' };
@@ -8879,7 +9096,7 @@ function rgBattle(id, shiny, opt) {
     const shake = () => { if (calm) return; cv.classList.remove('rg-shake'); void cv.offsetWidth; cv.classList.add('rg-shake'); try { navigator.vibrate && navigator.vibrate(20); } catch (er) {} };
     const burst = () => { jit = 6; const col = tier === 2 ? ['#ff8a80', '#ffd180', '#fff'] : ['#ffb74d', '#ffe082', '#fff']; for (let q = 0; q < 12; q++) { const a = Math.random() * 6.283, v = 50 + Math.random() * 90; parts.push({ x: m.x, y: m.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.3, c: col[q % 3] }); } };
     const confetti = () => { if (calm) return; const d = document.createElement('div'); d.className = 'rg-conf'; const cs = ['#ffd54f', '#ff8a65', '#4fc3f7', '#ba68c8', '#81c784']; for (let q = 0; q < 28; q++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100) + '%'; e.style.background = cs[q % 5]; e.style.animationDelay = (Math.random() * 0.5) + 's'; d.appendChild(e); } box.appendChild(d); setTimeout(() => d.remove(), 3000); };
-    const sig = RG_SIG[id]; let nextS = 2.5, proj = [], beams = [], drops = [], vanish = 0, tele = false, dash = 0, trail = []; const dv = { x: 0, y: 0 }; let chg = null, nextC = 3 + Math.random() * 2;   // boss charge: windup (ph 0) then a straight rush (ph 1) at where your finger was
+    let sig = RG_SIG[id]; let nextS = 2.5, proj = [], beams = [], drops = [], vanish = 0, tele = false, dash = 0, trail = []; const dv = { x: 0, y: 0 }; let chg = null, nextC = 3 + Math.random() * 2;   // boss charge: windup (ph 0) then a straight rush (ph 1) at where your finger was
     const brk = () => { path = []; flash = 10; hitW = true; try { navigator.vibrate && navigator.vibrate(25); } catch (er) {} };
     const sigGo = () => { banner(sig[0] + '!', 'sig', sig[2]); const p = sig[1];
         if (p === 'beam') { if (sig[3] === 'x') { beams.push({ o: 'h', pos: 50 + Math.random() * 220, age: 0 }, { o: 'v', pos: 50 + Math.random() * 220, age: 0 }); } else beams.push({ o: sig[3] || 'h', pos: 50 + Math.random() * 220, age: 0 }); }
@@ -8889,6 +9106,7 @@ function rgBattle(id, shiny, opt) {
         else if (p === 'dash') { dash = 0.55; const a = Math.random() * 6.283; dv.x = Math.cos(a) * 320; dv.y = Math.sin(a) * 320; }
         else { waves.push({ x: m.x, y: m.y, age: 0 }); setTimeout(() => { if (!done) waves.push({ x: m.x, y: m.y, age: 0 }); }, 700); } };   // ring: a double shockwave
     if (boss) { box.classList.add(tier === 2 ? 'rg-t2' : 'rg-t1'); banner(tier === 2 ? 'Boss' : 'Mini-boss', tier === 2 ? '' : 'mini'); }
+    if (!sig) Promise.all([rgTypes(id), rgBstLoad(id)]).then(([ty, b]) => { if (done || sig) return; if (b >= 600 || rgTier(id) > 0) sig = RG_GEN[(ty && ty[0]) || 'normal'] || RG_GEN.normal; });
     const close = () => { if (closed) return; closed = true; if (!done) rgMiss(id, true, shiny); done = true; cancelAnimationFrame(raf); ov.remove(); document.removeEventListener('keydown', esc); rgUnlock(); }, esc = e => { if (e.key === 'Escape') close(); };
     Promise.all([rgTypes(id), rgHab(id)]).then(([ty, hab]) => {            // the background is a scene that matches the Pokémon's habitat
         if (done) return; const sc = rgScene(ty, hab, id); rgPreload(sc[0]); box.dataset.env = sc[0];
@@ -8952,7 +9170,7 @@ function rgBattle(id, shiny, opt) {
                     if (drawing) for (let i = 0; i < path.length; i++) if (Math.abs(Math.hypot(path[i].x - w.x, path[i].y - w.y) - rad) < 8) { path = []; flash = 10; hitW = true; try { navigator.vibrate && navigator.vibrate(25); } catch (er) {} break; }
                 } }
         }
-        if (sig && started) { nextS -= dt; if (nextS <= 0) { nextS = 4.6 + Math.random() * 1.6; sigGo(); } }
+        if (sig && started) { nextS -= dt; if (nextS <= 0) { nextS = 5; sigGo(); } }
         if (dash > 0) { dash -= dt; tv.x = dv.x; tv.y = dv.y; nt = 0.2; trail.push({ x: m.x, y: m.y }); if (trail.length > 6) trail.shift(); } else if (trail.length && !(chg && chg.ph === 1)) trail.shift();
         if (vanish > 0) { vanish -= dt; if (!tele && vanish < 0.6) { tele = true; burst(); m.x = 70 + Math.random() * 180; m.y = 70 + Math.random() * 180; burst(); } if (vanish <= 0) tele = false; }
         for (let q = beams.length - 1; q >= 0; q--) { const b = beams[q]; b.age += dt; if (b.age > 1.5) { beams.splice(q, 1); continue; }
