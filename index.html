@@ -25,6 +25,7 @@
 <meta name="twitter:title" content="PokéBean: Team Builder, Pokédex, Damage Calc &amp; Trainer Guide">
 <meta name="twitter:description" content="PokéBean, all-in-one Pokémon companion: team builder, damage calc, Pokédex, trainer guides + Cobbleverse, Soul Link, Rangers minigame. Add friends and build.">
 <link rel="canonical" href="https://pokebean.net/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PokéBean","alternateName":["PokeBean","Poké Bean","pokebean.net"],"url":"https://pokebean.net/"}</script>
 <meta property="og:url" content="https://pokebean.net/">
 <meta property="og:image" content="https://pokebean.net/og-image.png">
 <meta name="twitter:image" content="https://pokebean.net/og-image.png">
@@ -8584,12 +8585,13 @@ function thOpen() {
 }
 
 
-const GS_IC = (() => { const u = x => 'data:image/svg+xml,' + encodeURIComponent(x); return {
+const GS_IC = (() => { const u = x => x.replace('<svg ', '<svg width="30" height="30" aria-hidden="true" focusable="false" '); return {
   badge: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><path d="M32 4l8 6 10-1 3 9 8 6-4 9 1 10-10 3-6 8-10-4-10 4-6-8-10-3 1-10-4-9 8-6 3-9 10 1z" fill="url(#g)" stroke="#7c4a03" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="13" fill="#ef4444" stroke="#7c4a03" stroke-width="2.5"/><path d="M32 22l3 7 7 .6-5.3 4.7 1.7 7.2-6.4-3.9-6.4 3.9 1.7-7.2-5.3-4.7 7-.6z" fill="#fff"/></svg>'),
   backup: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="32" cy="16" rx="20" ry="8" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 16v14c0 4.4 9 8 20 8s20-3.6 20-8V16" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/><path d="M12 30v14c0 4.4 9 8 20 8s20-3.6 20-8V30" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><circle cx="46" cy="46" r="13" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/><path d="M40 46a6 6 0 0 1 10-4.4M52 46a6 6 0 0 1-10 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M50.5 38.5v4.5H46M41.5 53.5V49H46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
   showdown: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="22" cy="32" r="19" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><circle cx="42" cy="32" r="19" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5" fill-opacity=".92"/><path d="M32 15.2a19 19 0 0 1 0 33.6 19 19 0 0 1 0-33.6z" fill="#7c3aed" opacity=".9"/><text x="32" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="900" fill="#fff" stroke="#111827" stroke-width="2.4" paint-order="stroke">VS</text></svg>'),
   google: u('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.39-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.01-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/></svg>')
 }; })();
+function gsFb(img, k) { const sp = document.createElement('span'); sp.className = 'gs-i'; sp.setAttribute('aria-hidden', 'true'); sp.style.cssText = 'width:34px;flex:0 0 auto'; sp.innerHTML = GS_IC[k] || ''; img.replaceWith(sp); }
 const GS_TOOLS = [
     ['@.calc-card .mode-img', 'Damage Calc', 'Run damage calcs', 'calc damage calculator', () => openSection('calc')],
     ['@.draft-card .mode-img', 'Draft Pool & Team Builder', 'Build and save teams', 'draft pool team builder teams', () => openSection('draft')],
@@ -8597,10 +8599,10 @@ const GS_TOOLS = [
     ['@.dex-card .mode-img', 'Pokédex', 'Browse, sort and compare', 'pokedex dex pokemon', () => openSection('dex')],
     ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png', 'Randomizer', 'Roll random Pokémon & abilities', 'randomizer random roll nuzlocke', () => rzOpen()],
     ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-radar.png', 'Hunts & Dex', 'Shiny counter, living dex', 'shiny hunt counter living dex catch log', () => tkOpen()],
-    ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/235.png', 'Theme', 'Change the accent colour', 'theme colour color accent', () => thOpen()],
-    [GS_IC.backup, 'Backup & Restore', 'Save or load your data', 'backup restore export import data', () => bkOpen()],
-    [GS_IC.showdown, 'Showdown import / export', 'Teams as Showdown text', 'showdown import export paste', () => sdOpen()],
-    ['@profile', 'Profile', 'Your name, title and badges', 'profile title badge avatar', () => { try { profileOpen(); } catch (e) {} }],
+    ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/235.png', 'Theme', 'Change the accent color and background', 'theme colour color accent background page style', () => thOpen()],
+    ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/oran-berry.png||backup', 'Backup & Restore', 'Save or load your data', 'backup restore export import data', () => bkOpen()],
+    ['https://play.pokemonshowdown.com/sprites/trainers/red.png||showdown', 'Showdown import / export', 'Teams as Showdown text', 'showdown import export paste', () => sdOpen()],
+    ['https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges/1.png||badge', 'Profile', 'Your name, title and badges', 'profile title badge avatar', () => { try { profileOpen(); } catch (e) {} }],
     [GS_IC.google, 'Google sync', 'Sync across devices', 'google sync login sign in drive', () => { try { syncOpen(); } catch (e) {} }]
 ];
 function gsOpen() {
@@ -8608,7 +8610,7 @@ function gsOpen() {
     const q = ui.box.querySelector('#gsQ'), out = ui.box.querySelector('#gsRes');
     const rank = (name, nq) => { const n = dexNorm(name); if (!nq) return -1; if (n === nq) return 0; if (n.startsWith(nq)) return 1; return n.includes(nq) ? 2 : -1; };
     const pick = (list, getName, nq, max) => { const h = list.map(x => [rank(getName(x), nq), x]).filter(a => a[0] >= 0).sort((a, b) => a[0] - b[0]); return { n: h.length, items: h.slice(0, max).map(a => a[1]) }; };
-    const item = (k, v, icon, label, sub, extra) => { if (icon === '@profile') { try { const pv = profileGet(); icon = pv.av ? profileImg(pv.av, false) : GS_IC.badge; } catch (e) { icon = ''; } } else if (icon && icon[0] === '@') { const el = document.querySelector(icon.slice(1)); icon = el ? el.src : ''; } return `<button type="button" class="gs-item ${extra || ''}" data-k="${k}" data-v="${calcEsc(String(v))}">${/^(https?:|data:)/.test(icon) ? `<img src="${icon}" alt="" loading="lazy">` : `<span class="gs-i" aria-hidden="true" style="width:34px;flex:0 0 auto">${icon}</span>`}<span><span>${calcEsc(label)}</span>${sub ? `<small>${calcEsc(sub)}</small>` : ''}</span></button>`; };
+    const item = (k, v, icon, label, sub, extra) => { let fb = ''; if (typeof icon === 'string' && icon.indexOf('||') > 0) { fb = icon.split('||')[1]; icon = icon.split('||')[0]; } if (icon === '@profile') { try { const pv = profileGet(); icon = pv.av ? profileImg(pv.av, false) : GS_IC.badge; } catch (e) { icon = ''; } } else if (icon && icon[0] === '@') { const el = document.querySelector(icon.slice(1)); icon = el ? el.src : ''; } return `<button type="button" class="gs-item ${extra || ''}" data-k="${k}" data-v="${calcEsc(String(v))}">${/^(https?:|data:)/.test(icon) ? `<img src="${icon}" alt="" loading="lazy"${fb ? ` onerror="gsFb(this,'${fb}')"` : ''}>` : `<span class="gs-i" aria-hidden="true" style="width:34px;flex:0 0 auto">${icon}</span>`}<span><span>${calcEsc(label)}</span>${sub ? `<small>${calcEsc(sub)}</small>` : ''}</span></button>`; };
     const run = () => {
         const raw = q.value.trim(), nq = dexNorm(raw); let h = '';
         if (!nq) {
