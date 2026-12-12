@@ -1437,6 +1437,13 @@ canvas.rg-shake{animation:rgShake .32s linear}
 /* ===== guide: badge + taller notes; Dex return button stays in reach ===== */
 .gn-box textarea{min-height:130px;line-height:1.4}
 .guide-team{margin-bottom:10px}
+@media(min-width:900px){
+.gh2{display:flex;align-items:center;gap:24px;padding:10px 16px;margin:10px 0 6px}
+.gh2 .gh-top{flex:1;min-width:0}.gh2 .gh-top>img{order:-1;height:92px;max-width:110px;margin:0 8px 0 0}
+.gh-btns{flex:none;margin:0;grid-template-columns:repeat(2,164px);gap:8px}.gh-btns>*{height:40px;min-height:40px}
+.gw-strip{min-height:0;margin:4px 0}.guide-hint{margin:4px 0}
+.gn-box{max-width:760px}.gn-box textarea{min-height:72px}
+}
 .gh-badge{display:flex;align-items:center;gap:8px;margin:6px 0 2px}
 .gh-badge img{width:34px;height:34px;object-fit:contain;flex:none}
 .gb-name{font-weight:800;font-size:.8rem;color:var(--text)}
@@ -1789,7 +1796,7 @@ html[data-page="dusk"]{--bg:#1d2033;--bg2:#262a40;--bg3:#3d4468;--bg4:#12141f;--
             <div id="pool"></div>
         </div>
         <div class="panel">
-            <h2><img class="hd-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/scope-lens.png" alt="" onerror="this.style.display='none'"> Team Analysis <button class="tc-open" onclick="openTypeChart()">Type chart</button></h2>
+            <h2><img class="hd-img" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/scope-lens.png" alt="" onerror="this.style.display='none'"> Team Analysis <button class="tc-open" onclick="openTypeChart()">Type Chart</button></h2>
             <div class="weakness-panels">
                 <div class="weakness-section weakness-left-col">
                     <h3>Overall Team Weaknesses</h3>
@@ -1875,7 +1882,7 @@ function openTypeChart() {
     const col = t => (typeof typeColors !== 'undefined' && typeColors[t]) ? typeColors[t].border : '#888';
     const head = ALL_TYPES.map(t => `<th style="color:${col(t)}" title="${t}">${t.slice(0, 3)}</th>`).join('');
     const rows = ALL_TYPES.map(a => `<tr><th class="tc-r" style="color:${col(a)}" title="${a}">${a.slice(0, 3)}</th>${ALL_TYPES.map(d => { const m = typeMult(a, [d]); return `<td class="tc-${m === 2 ? 'se' : m === 0.5 ? 'nv' : m === 0 ? 'no' : 'n'}" data-a="${a}" data-d="${d}">${m === 2 ? '2' : m === 0.5 ? '½' : m === 0 ? '0' : ''}</td>`; }).join('')}</tr>`).join('');
-    o.innerHTML = `<div class="modal-box tc-box"><div class="tc-top"><h3>Type chart</h3><button class="tc-x" aria-label="Close">Close</button></div><p class="tc-cap" id="tcCap">Rows are the attacking type. Columns are the defending type. Tap a square for details.</p><div class="tc-wrap"><table class="tc"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="tc-leg"><span class="tc-se">2 super effective</span><span class="tc-nv">½ not very effective</span><span class="tc-no">0 no effect</span></div></div>`;
+    o.innerHTML = `<div class="modal-box tc-box"><div class="tc-top"><h3>Type Chart</h3><button class="tc-x" aria-label="Close">Close</button></div><p class="tc-cap" id="tcCap">Rows are the attacking type. Columns are the defending type. Tap a square for details.</p><div class="tc-wrap"><table class="tc"><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="tc-leg"><span class="tc-se">2 super effective</span><span class="tc-nv">½ not very effective</span><span class="tc-no">0 no effect</span></div></div>`;
     document.body.appendChild(o);
     const close = () => o.remove();
     o.onclick = e => { if (e.target === o) close(); };
@@ -3392,7 +3399,7 @@ function renderCalc() {
     calcFillLists();
     const n = calcState.format === '2v2' ? 2 : 1;
     root.innerHTML = `<h2><svg class="h2-svg" aria-hidden="true"><use href="#ico-calc"/></svg> Damage Calc</h2>
-        <div class="cx-toolrow">${calcState.back ? `<button class="btn btn-new cx-back" onclick="calcBack()">Back to ${calcState.back.label}</button>` : ''}<button class="btn btn-new" onclick="openTypeChart()">Type chart</button></div>
+        <div class="cx-toolrow">${calcState.back ? `<button class="btn btn-new cx-back" onclick="calcBack()">Back to ${calcState.back.label}</button>` : ''}<button class="btn btn-new" onclick="openTypeChart()">Type Chart</button></div>
         <div class="calc-format">
             <button class="calc-fmt-btn ${calcState.format === '1v1' ? 'on' : ''}" onclick="setCalcFormat('1v1')">1v1</button>
             <button class="calc-fmt-btn ${calcState.format === '2v2' ? 'on' : ''}" onclick="setCalcFormat('2v2')">2v2</button>
@@ -7532,10 +7539,10 @@ function guideEquipTitle(t) { const p = profileGet(); p.title = t; profileSave(p
 function guideAllFull() { return Object.keys(GAME_TEAMS).every(guideGameFull); }
 const guideMainIds = () => Object.keys(GAME_TEAMS).filter(id => GAME_YEAR[id]);   // the main series games (no Cobbleverse)
 function guideChampFull() { return guideMainIds().every(guideGameFull); }
-function guideAdvance(gid, k, d) {   // after beating someone, jump to the next trainer of the same kind (gym leaders -> next gym leader) until the last one
+function guideAdvance(gid, k, d) {   // after beating someone, always load the next trainer in the list (gym leaders -> elite four -> champion), only stopping after the very last one
     const tr = (GAME_TEAMS[gid] || {}).trainers || [], i0 = +k.split(':')[1], cur = tr[i0];
     if (!cur || guideState.game !== gid || guideState.ti !== i0) return;
-    const after = tr.map((x, j) => j).filter(j => j > i0 && tr[j].c === cur.c && !guideNoProg(tr[j].c));
+    const after = tr.map((x, j) => j).filter(j => j > i0 && !guideNoProg(tr[j].c));
     const nx = after.find(j => !d[gid + ':' + j]);
     const to = nx !== undefined ? nx : after[0];
     if (to !== undefined) { guideState.ti = to; guideState.sx = null; }
@@ -9434,7 +9441,7 @@ const rc = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for
 let fnd = {}, found = [], searched = false, myUser = '', me = null, ov = null, tab = 'acct', myCode = '', friends = {}, incoming = {}, fData = {}, soulId = '', soul = null, soulRef = null, manual = null, lastSoul = '', lastPub = '';
 try { soulId = localStorage.getItem('beanSoulId') || ''; } catch (e) {}
 const list = () => (typeof pokemonList !== 'undefined' ? pokemonList : []);
-let boSel = {}, soulUndo = null, undoT = 0, nameEdit = '', gyOpen = false, invs = {};
+let boSel = {}, soulUndo = null, undoT = 0, nameEdit = '', gyOpen = false, invs = {}, wkOpen = {};
 let sentInv = {}; try { sentInv = JSON.parse(localStorage.getItem('beanSentInv') || '{}') || {}; } catch (e) {}
 const saveSent = () => { try { localStorage.setItem('beanSentInv', JSON.stringify(sentInv)); } catch (e) {} };
 const invPending = u => { const v = sentInv[u]; return !!(v && soulId && v.soul === soulId && Date.now() - v.t < 48 * 3600 * 1000); };
@@ -9518,6 +9525,11 @@ setInterval(checkSent, 20000);
 auth.onAuthStateChanged(u => { me = u; if (u) ensure().then(() => draw()).catch(e => toast('Online setup failed: ' + (e.code || e.message))); else { friends = {}; incoming = {}; fData = {}; soul = null; badge(); draw(); } });
 
 const sprIds = n => { let h = String(n || '').toLowerCase().trim().replace(/[.'’:%]/g, '').replace(/\s+/g, '-').replace(/-(male|incarnate|standard|ordinary|average|plant|solo|altered|land|overcast|shield|disguised|baile|amped|single-strike|midday|normal|aria|natural|50|red-striped|full-belly)$/, '').replace(/-female$/, '-f').replace(/-male-/, '-').replace(/-female-/, '-f-').replace(/[^a-z0-9-]/g, ''), j = h.replace(/-/g, ''); return h === j ? [h] : [h, j]; };
+/* Animated sprite for the expanded view: Showdown's animated set first, then its older animated set, then the still image */
+window.boAniErr = function (im) { const a = (im.dataset.a || '').split('|'), i = (+im.dataset.i || 0) + 1; if (i < a.length) { im.dataset.i = i; im.src = a[i]; } else im.style.display = 'none'; };
+const aniSprite = m => { const c = sprIds(m.n), still = 'https://play.pokemonshowdown.com/sprites/gen5/' + c[0] + '.png', reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const list = reduce ? [still] : [...c.slice(0, 2).map(x => 'https://play.pokemonshowdown.com/sprites/ani/' + x + '.gif'), ...c.slice(0, 2).map(x => 'https://play.pokemonshowdown.com/sprites/gen5ani/' + x + '.gif'), still];
+  return `<img class="bo-det-sp${m.f ? ' dead' : ''}" data-a="${esc(list.join('|'))}" src="${esc(list[0])}" onerror="boAniErr(this)" alt="">`; };
 window.boSpr = function (im) { const c = (im.dataset.c || '').split(','), S = ['gen5', 'gen6', 'dex'], k = (+im.dataset.k || 0) + 1; im.dataset.k = k; const si = Math.floor(k / c.length); if (si >= S.length) { im.onerror = null; try { im.src = PROFILE_BALL; } catch (e) { im.style.visibility = 'hidden'; } return; } if (si > 0) im.style.imageRendering = 'auto'; im.src = 'https://play.pokemonshowdown.com/sprites/' + S[si] + '/' + c[k % c.length] + '.png'; };
 const tyCache = {};
 function monTy(n) {   // primary type of a Pokémon by name (cached; fetched once, then the screen redraws)
@@ -9533,7 +9545,7 @@ window.boIsFounder = () => !!(me && fnd[me.uid]);
 window.boFounderHTML = () => (me && fnd[me.uid]) ? FBADGE : '';
 function pushSoulNow() { if (soulId && soulRef && me) { const sm = slim(soulList()); lastSoul = JSON.stringify(sm); db.ref('soul/' + soulId + '/teams/' + me.uid).set({ n: myName(), mons: sm }).catch(() => {}); } }
 function persistSoul() { try { if (soulLive()) render(); else localStorage.setItem('pokeTeams', JSON.stringify(savedTeams)); } catch (e) {} pushSoulNow(); lastDraw = ''; draw(); }
-const sDet = (m, side) => { const nw = m.nt !== undefined; return `<div class="bo-det bo-det-in"><div class="bo-dh"><b>${esc(m.nn || m.n)}</b>${m.nn ? ` <small>${esc(m.n)}</small>` : ''}${m.lv ? ` <small>Lv ${esc(m.lv)}</small>` : ''}${m.f ? ' <span class="bo-pill">Fainted</span>' : ''}${side === 'm' ? ` <button class="bo-mini bo-fz${m.f ? ' rv' : ''}" onclick="BO.faint('${esc(m.id)}')">${m.f ? 'Revive' : 'Mark fainted'}</button>` : ''}</div>
+const sDet = (m, side) => { const nw = m.nt !== undefined; return `<div class="bo-det bo-det-in">${aniSprite(m)}<div class="bo-dh"><b>${esc(m.nn || m.n)}</b>${m.nn ? ` <small>${esc(m.n)}</small>` : ''}${m.lv ? ` <small>Lv ${esc(m.lv)}</small>` : ''}${m.f ? ' <span class="bo-pill">Fainted</span>' : ''}${side === 'm' ? ` <button class="bo-mini bo-fz${m.f ? ' rv' : ''}" onclick="BO.faint('${esc(m.id)}')">${m.f ? 'Revive' : 'Mark fainted'}</button>` : ''}</div>
 <div class="bo-d2"><div><span>Ability</span><b>${esc(m.ab || 'Not set')}</b></div><div><span>Item</span><b>${esc(m.it || 'None')}</b></div><div><span>Nature</span><b>${nw ? esc(m.nt || 'Not set') : '—'}</b></div></div>
 <div class="bo-ev"><span>EVs</span><b>${nw ? esc(evTxt(m.ev) || 'None') : '—'}</b></div><div class="bo-ev"><span>IVs</span><b>${nw ? esc(ivTxt(m.iv) || 'All 31') : '—'}</b></div>
 <div class="bo-mv">${(m.mv || []).length ? m.mv.map(x => `<span>${esc(x)}</span>`).join('') : '<small>No moves set</small>'}</div></div>`; };
@@ -9579,7 +9591,7 @@ function rq() {
 }
 const tyChip = t => { const c = typeColors[t] || {}; return `<i class="bo-ty" style="background:${c.bg || '#333'};border-color:${c.border || '#666'};color:${c.text || '#ddd'}">${esc(t)}</i>`; };
 const weakSet = ty => { const o = new Set(); if (!ty || !ty.length) return o; ALL_TYPES.forEach(a => { if (typeMult(a, ty) > 1) o.add(a); }); return o; };
-const pairWeak = (x, y) => { if (!x || !y || !x.ty || !y.ty) return ''; const a = weakSet(x.ty), b = weakSet(y.ty), both = [...a].filter(t => b.has(t)); return `<div class="bo-pw"><span>Shared weak</span>${both.length ? both.map(tyChip).join('') : '<em>none</em>'}</div>`; };
+const pairBoth = (x, y) => { if (!x || !y || !x.ty || !y.ty) return []; const a = weakSet(x.ty), b = weakSet(y.ty); return [...a].filter(t => b.has(t)); };
 const invCards = () => Object.entries(invs || {}).map(([u, v]) => `<div class="bo-inv"><span><b>${esc(v.n || 'A friend')}</b> invited you to their Soul Link</span><span class="bo-invb"><button class="bo-mini bo-go" onclick="BO.acceptInv('${esc(u)}')">Join</button><button class="bo-mini ghost" onclick="BO.declineInv('${esc(u)}')">Decline</button></span></div>`).join('');
 const inviteList = startFirst => { const fr = Object.keys(friends || {}).filter(u => friends[u] === true); if (!fr.length) return '<small>Add a friend in the Friends tab to invite them with one tap.</small>';
   return fr.map(u => { const d = fData[u] || {}; return `<div class="bo-invr"><span>${esc(d.name || 'Friend')}</span>${!startFirst && invPending(u) ? `<span class="bo-invs"><span class="bo-invd">Invited</span><button class="bo-mini ghost" onclick="BO.cancelInvite('${esc(u)}')">Cancel</button></span>` : `<button class="bo-mini" onclick="BO.invite('${esc(u)}',${startFirst ? 'true' : 'false'})">${startFirst ? 'Start and invite' : 'Invite'}</button>`}</div>`; }).join(''); };
@@ -9590,19 +9602,22 @@ function gyHTML(mine, theirs, pu) {
     rows.push(`<div class="bo-gr"><b>${p.nm ? esc(p.nm) : 'Pair #' + (i + 1)}</b><div>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}</div></div>`); });
   [...mine.filter(m => m.f && !seen.has('m' + m.id)).map(m => ['You', m]), ...theirs.filter(m => m.f && !seen.has('t' + m.id)).map(m => ['Friend', m])]
     .forEach(([w, m]) => rows.push(`<div class="bo-gr"><b>Unpaired (${w})</b><div>${mon(m)}</div></div>`));
-  return `<details class="bo-sec bo-gy" ${gyOpen ? 'open' : ''} ontoggle="BO.gy(this.open)"><summary>Graveyard <small>${rows.length ? rows.length + ' lost' : 'nothing lost yet'}</small></summary>${rows.length ? rows.join('') : '<small>Fainted Pokémon will be listed here with their pair name.</small>'}</details>`;
+  return `<details class="bo-sec bo-gy" ${gyOpen ? 'open' : ''} ontoggle="BO.gy(this.open)"><summary>Graveyard</summary>${rows.length ? rows.join('') : '<small>Fainted Pokémon will be listed here with their pair name.</small>'}</details>`;
 }
 function sl() {
   const exp = `<hr><b>Manual sync code</b><br><small>Backup if live sync isn't working: copy yours, send it to your friend, paste theirs here to view their team.</small><div class="bo-row"><button onclick="BO.copy()">Copy my code</button><button onclick="BO.paste()">Paste friend's code</button></div>`;
   if (!soulId) return `${invCards()}<p>Pair Pokémon with a friend. Both teams are shared live, and when one faints its partner is flagged too.</p>${soulPick()}${(() => { let l = ''; try { l = localStorage.getItem('beanSoulLast') || ''; } catch (e) {} return l ? `<div class="bo-row"><button class="bo-p" onclick="BO.rejoin()">Rejoin last run (${esc(l)})</button></div>` : ''; })()}<button class="bo-p" onclick="BO.mk()">Start a Soul Link</button><div class="bo-row"><input id="boSc" placeholder="Join code" maxlength="6" style="text-transform:uppercase"><button onclick="BO.join()">Join</button></div>` + `<div class="bo-sec"><h4>Invite a friend</h4>${inviteList(true)}</div>` + SOUL_HOW + exp + (manual ? `<hr><b>${esc(manual.n)} (manual)</b>${team(manual.mons)}` : '');
   const pu = partner(), pt = soul && soul.teams && soul.teams[pu], theirs = (pt && pt.mons) || [], mine = slim(soulList()), usedM = new Set(Object.values((soul && soul.pairs) || {}).map(q => q[me.uid])), usedT = new Set(Object.values((soul && soul.pairs) || {}).map(q => q[pu])), opt = (a, used) => a.filter(m => !used.has(m.id)).map(m => `<option value="${esc(m.id)}">${esc(m.nn || m.n)}</option>`).join('') || '<option value="">All paired</option>';
   const fn = esc((pt && pt.n) || 'Friend'), mt = soulTeam();
-  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]); return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}">${nameEdit === k ? `<form class="bo-pned" onsubmit="BO.saveName('${k}');return false"><input id="boPnIn" maxlength="24" placeholder="Pair nickname" value="${esc(p.nm || '')}" autocomplete="off"><button type="submit" class="bo-mini">Save</button><button type="button" class="bo-mini ghost" onclick="BO.cancelName()">Cancel</button></form>` : `<button class="bo-pnm" onclick="BO.namePair('${k}')">${p.nm ? esc(p.nm) + ' <span>Edit</span>' : 'Name this pair'}</button>`}<b class="bo-pn">#${i + 1}</b>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button>${pairWeak(x, y)}</div>`; }).join('');
+  const prs = Object.entries((soul && soul.pairs) || {}).map(([k, p], i) => { const x = mine.find(q => q.id === p[me.uid]), y = theirs.find(q => q.id === p[pu]), both = pairBoth(x, y), open = wkOpen[k];
+    const body = nameEdit === k ? `<form class="bo-pned" onsubmit="BO.saveName('${k}');return false"><input id="boPnIn" maxlength="24" placeholder="Pair nickname" value="${esc(p.nm || '')}" autocomplete="off"><button type="submit" class="bo-mini">Save</button><button type="button" class="bo-mini ghost" onclick="BO.cancelName()">Cancel</button></form>`
+      : `<div class="bo-prr"><button class="bo-pnm" title="${p.nm ? esc(p.nm) + ' (tap to rename)' : 'Tap to name this pair'}" onclick="BO.namePair('${k}')">${p.nm ? esc(p.nm) : '#' + (i + 1)}</button>${x ? mon(x) : '?'}<span class="bo-ar">↔</span>${y ? mon(y) : '?'}${both.length ? `<button class="bo-wk${open ? ' on' : ''}" onclick="BO.wk('${k}')" aria-expanded="${!!open}" title="Types both are weak to">Weak ${both.length}</button>` : ''}<button onclick="BO.unpair('${k}')" aria-label="Unpair">✕</button></div>${open && both.length ? `<div class="bo-pw"><span>Shared weak</span>${both.map(tyChip).join('')}</div>` : ''}`;
+    return `<div class="bo-pr${(x && x.f) || (y && y.f) ? ' dead' : ''}">${body}</div>`; }).join('');
   const inv = !pu ? `<div class="bo-sec"><h4>Invite a friend</h4>${inviteList(false)}</div>` : '';
   return `${invCards()}${soulUndo ? `<div class="bo-undo"><span><b>${esc(soulUndo.nm)}</b> ${soulUndo.was.f ? 'was revived' : 'fainted'}</span><button onclick="BO.undo()">Undo</button></div>` : ''}<div class="bo-sec bo-hd"><div><small>Soul Link code</small><div class="bo-code">${esc(soulId)}</div><small>You stay in this run if you close or reload the page.</small></div><span class="bo-pill${pu ? ' ok' : ''}">${pu ? 'Friend connected' : 'Waiting for friend'}</span></div>
   <div class="bo-sec">${soulPick()}</div>
   ${inv}
-  <div class="bo-sec"><h4>Pairs <small>You and ${fn}</small></h4>${prs || `<small>${pu ? 'No pairs yet. Pick one Pokémon from each team and tap Pair.' : 'Pairs will show up here once your friend joins.'}</small>`}
+  <div class="bo-sec"><h4>Pairs <small>You and ${fn}</small></h4>${prs ? prs + '<small class="bo-hint">Tap a pair number to name it.</small>' : `<small>${pu ? 'No pairs yet. Pick one Pokémon from each team and tap Pair.' : 'Pairs will show up here once your friend joins.'}</small>`}
   ${pu ? `<div class="bo-row"><select id="boA" onchange="BO.selp(this.id,this.value)">${opt(mine, usedM)}</select><select id="boB" onchange="BO.selp(this.id,this.value)">${opt(theirs, usedT)}</select><button class="bo-p" onclick="BO.pair()">Pair</button></div>` : ''}</div>
   ${lostRow(mine, theirs, fn)}
   ${gyHTML(mine, theirs, pu)}
@@ -9662,6 +9677,7 @@ window.BO = {
   openSoulTeam() { const t = soulTeam(); if (!t) return; BO.close(); try { loadTeamById(t.id); } catch (e) {} },
   selp(id, v) { boSel[id] = v; },
   gy(o) { gyOpen = !!o; },
+  wk(k) { wkOpen[k] = !wkOpen[k]; lastDraw = ''; draw(); },
   async invite(u, startFirst) {
     try { if (startFirst || !soulId) await BO.mk(); if (!soulId) return;
       await db.ref('invites/' + u + '/' + me.uid).set({ soul: soulId, n: myName(), t: Date.now() });
@@ -9716,6 +9732,7 @@ window.BO = {
 .bo-cw .bo-m{width:100%;transition:border-color .15s,box-shadow .15s}
 .bo-cw:focus-visible .bo-m,.bo-cw.sel .bo-m{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)}
 .bo-hint{display:block;margin-top:8px;color:var(--muted)}
+.bo-det-sp{float:right;height:64px;max-width:84px;margin:-2px 0 2px 8px;object-fit:contain}.bo-det-sp.dead{filter:grayscale(1);opacity:.55}
 .bo-det.bo-det-in{grid-column:1/-1;margin:2px 0;padding:8px 10px;font-size:.78rem}
 .bo-det-in .bo-dh{margin-bottom:4px}
 .bo-d2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 8px;border-top:1px solid var(--border);padding:4px 0}
@@ -9746,7 +9763,7 @@ window.BO = {
 .tc td{width:22px;height:22px;border-radius:4px;text-align:center;font-size:.7rem;font-weight:800;cursor:pointer;background:var(--bg3);padding:0}
 .tc td.tc-se,.tc-leg .tc-se{background:#14532d;color:#86efac}.tc td.tc-nv,.tc-leg .tc-nv{background:#5b1b1b;color:#fca5a5}.tc td.tc-no,.tc-leg .tc-no{background:#000;color:#9ca3af;border:1px solid #333}
 .tc-leg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:.66rem}.tc-leg span{padding:3px 8px;border-radius:6px}
-.bo-pnm{flex:1 0 100%;text-align:left;background:none;border:none;padding:0 0 2px;margin:0;color:var(--accent);font-size:.74rem;font-weight:700;cursor:pointer;width:auto;height:auto}
+.bo-pnm{flex:none;max-width:60px;min-width:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:none;padding:0 2px;margin:0;color:var(--accent);font-size:.74rem;font-weight:700;cursor:pointer;width:auto;height:auto}
 .bo-undo{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;background:#3b1d1d;border:1px solid #b91c1c;border-radius:10px;font-size:.8rem}
 .bo-undo button{margin:0;padding:4px 14px;font-weight:700}
 .bo-fz{border-color:#b91c1c;color:#fca5a5}.bo-fz.rv{border-color:#16a34a;color:#86efac}
@@ -9756,7 +9773,7 @@ window.BO = {
 .bo-mini{margin-left:8px;height:28px;padding:0 12px;font-size:.72rem;font-weight:600;letter-spacing:.01em;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);cursor:pointer;text-transform:none;vertical-align:middle;transition:background .15s,border-color .15s}
 .bo-mini:hover{border-color:var(--accent);background:var(--bg5)}.bo-mini:active{transform:scale(.97)}
 .bo-mini.ghost{background:transparent;color:var(--muted2)}
-.bo-pnm span{margin-left:6px;font-size:.66rem;font-weight:600;color:var(--muted2)}
+.bo-wk{flex:none;margin:0;height:22px;padding:0 7px;border-radius:999px;border:1px solid #b45309;background:#2a1a05;color:#fbbf24;font-size:.62rem;font-weight:700;cursor:pointer;white-space:nowrap}.bo-wk.on{background:#b45309;color:#fff}.bo-pw{margin:6px 0 0}
 .bo-pned{flex:1 0 100%;display:flex;gap:6px;align-items:center;margin:0 0 4px}
 .bo-pned input{flex:1;min-width:0;height:32px;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid var(--border2);background:#0a1d40;color:#fff;font-size:.8rem;outline:none}
 .bo-pned input:focus{border-color:var(--accent)}
@@ -9795,7 +9812,11 @@ window.BO = {
 .bo-pc .bo-m img{width:52px;height:52px;object-fit:contain}
 .bo-mn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
 .bo-pr{background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:6px 8px;gap:8px;flex-wrap:nowrap;margin:6px 0}
-.bo-pr .bo-m{flex:1;min-width:0;justify-content:center;padding:1px 6px 1px 2px}.bo-pr .bo-mn{max-width:90px}.bo-pr button{margin:0 0 0 auto;width:30px;height:30px;padding:0;flex:none}
+.bo-pr .bo-m{flex:1;min-width:0;justify-content:center;padding:1px 6px 1px 2px}.bo-pr .bo-mn{max-width:90px}.bo-prr>button{margin:0 0 0 auto;width:30px;height:30px;padding:0;flex:none}
+.bo-pr{display:block}.bo-prr{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}.bo-prh{margin:0 0 4px}.bo-prh:empty{display:none}
+.bo-pnm{display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bo-lost{flex-wrap:wrap}.bo-lost>span{display:block;margin:0;padding:0;width:auto}
+@media(max-width:480px){.tc td,.tc th{width:15px;height:19px;font-size:.5rem}.tc th.tc-r{width:22px}.tc{border-spacing:1px}.tc-box{padding:10px}}
 .bo-pn{color:var(--muted2);font-size:.75rem}.bo-ar{color:var(--accent);font-weight:800}
 .bo-f{display:inline-flex;align-items:center;gap:4px;margin:3px 6px 3px 0;vertical-align:middle;font-size:.62rem;font-weight:800;letter-spacing:.14em;padding:2px 9px 2px 6px;border-radius:999px;color:#3a2400;-webkit-text-fill-color:#3a2400;background:linear-gradient(110deg,#e8a317 0%,#fde68a 30%,#fff7d1 50%,#fde68a 70%,#e8a317 100%);background-size:240% 100%;animation:boShine 3.2s linear infinite;box-shadow:0 0 9px rgba(250,204,21,.45),inset 0 0 0 1px rgba(255,255,255,.55);-webkit-background-clip:border-box;background-clip:border-box}
 .bo-f svg{width:14px;height:14px;flex:none}.bo-f .am-c{fill:#8a5a00}.bo-f .am-g{fill:#bff3ff;stroke:#0b5a78;stroke-width:.8}.bo-f .am-s{fill:#fff}.bo-f .am-d{fill:#38bdf8}
